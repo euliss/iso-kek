@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Registration;
+use App\Mail\RegistrationConfirmed;
+use App\Mail\AlreadyRegistered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -74,8 +76,13 @@ class RegistrationController extends Controller
             // Render email pemberitahuan "sudah terdaftar"
             $emailHtml = view('emails.already_registered', ['registration' => $existing])->render();
 
-            // Log / Kirim email
-            Log::info("Duplicate registration attempted for email {$cleanEmail}. Sent duplicate notification email.");
+            // Kirim email notifikasi sudah terdaftar
+            try {
+                Mail::to($cleanEmail)->send(new AlreadyRegistered($existing));
+                Log::info("Duplicate registration notification sent to {$cleanEmail}.");
+            } catch (\Throwable $e) {
+                Log::error("Failed to send duplicate registration email to {$cleanEmail}: " . $e->getMessage());
+            }
 
             return response()->json([
                 'status' => 'already_registered',
@@ -108,9 +115,15 @@ class RegistrationController extends Controller
             'status' => $initialStatus,
         ]);
 
-        // 3. Render Email Konfirmasi Resmi
+        // 3. Render Email Konfirmasi Resmi & Kirim via SMTP
         $emailHtml = view('emails.registration_confirmed', ['registration' => $registration])->render();
-        Log::info("New registration created: {$regCode} for {$cleanEmail}. Confirmation email generated.");
+        
+        try {
+            Mail::to($cleanEmail)->send(new RegistrationConfirmed($registration));
+            Log::info("Confirmation email successfully sent to {$cleanEmail} for {$regCode}.");
+        } catch (\Throwable $e) {
+            Log::error("Failed to send confirmation email to {$cleanEmail}: " . $e->getMessage());
+        }
 
         return response()->json([
             'status' => 'success',
