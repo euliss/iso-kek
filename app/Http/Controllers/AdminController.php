@@ -28,10 +28,12 @@ class AdminController extends Controller
      */
     public function login(Request $request)
     {
-        $password = $request->input('password');
+        $password = (string) $request->input('password');
+        $adminPassword = (string) config('app.admin_password');
 
-        // Simple default credential (bisa diatur lewat env atau config)
-        if ($password === env('ADMIN_PASSWORD', 'admin123')) {
+        // Password diambil dari config (ADMIN_PASSWORD di .env), tanpa default
+        if ($adminPassword !== '' && hash_equals($adminPassword, $password)) {
+            $request->session()->regenerate();
             session(['admin_authenticated' => true]);
             return redirect()->route('admin.dashboard')->with('success', 'Selamat datang di CMS Indonesia SEZ Outlook 2026');
         }

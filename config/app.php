@@ -86,6 +86,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Admin CMS Password
+    |--------------------------------------------------------------------------
+    |
+    | Kata sandi CMS panitia (/admin). Wajib diisi lewat ADMIN_PASSWORD di .env.
+    | Jika kosong, login admin ditolak (tidak ada password default).
+    |
+    */
+
+    'admin_password' => env('ADMIN_PASSWORD'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |

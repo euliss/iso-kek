@@ -1,0 +1,20 @@
+{
+	frankenphp
+}
+
+# SERVER_NAME diatur di docker-compose.yml
+#   ":80"              -> HTTP saja, akses lewat IP (tahap sekarang)
+#   "outlook.kek.go.id" -> HTTPS otomatis (Let's Encrypt) setelah domain diarahkan ke VPS
+{$SERVER_NAME::80} {
+	root * /app/public
+	encode zstd br gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	php_server
+}

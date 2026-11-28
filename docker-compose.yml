@@ -1,0 +1,26 @@
+services:
+  app:
+    build: .
+    image: iso-kek:latest
+    container_name: iso-kek
+    restart: unless-stopped
+    environment:
+      # Tahap IP: ":80". Setelah domain siap, ganti jadi nama domain, mis. "outlook.kek.go.id"
+      SERVER_NAME: ":80"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Konfigurasi production (tidak ikut ke git / image)
+      - ./.env:/app/.env:ro
+      # Data permanen: database SQLite & log. Folder ./data inilah yang WAJIB di-backup
+      - ./data/database:/app/database/data
+      - ./data/logs:/app/storage/logs
+      # Sertifikat SSL (dipakai nanti saat pakai domain)
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

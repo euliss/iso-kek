@@ -6,13 +6,13 @@ use App\Http\Controllers\AdminController;
 
 // Public Landing Page & Registration API
 Route::get('/', [RegistrationController::class, 'index'])->name('landing');
-Route::post('/api/register', [RegistrationController::class, 'store'])->name('api.register');
-Route::post('/api/check-email', [RegistrationController::class, 'checkEmail'])->name('api.check_email');
+Route::post('/api/register', [RegistrationController::class, 'store'])->middleware('throttle:20,1')->name('api.register');
+Route::post('/api/check-email', [RegistrationController::class, 'checkEmail'])->middleware('throttle:30,1')->name('api.check_email');
 
 // CMS Admin Routes
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AdminController::class, 'login'])->name('login.submit');
+    Route::post('/login', [AdminController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
     Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
 
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
