@@ -204,7 +204,7 @@
       @error('form_token')<p class="text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
     </div>
 
-    <button type="submit" id="submitButton" class="w-full rounded-xl bg-brand-blue px-5 py-3.5 transition-colors text-sm font-bold text-white shadow-md hover:bg-blue-800 disabled:opacity-60">
+    <button type="submit" id="submitButton" class="w-full rounded-xl bg-brand-blue px-5 py-3.5 transition-colors text-sm font-bold text-white shadow-md hover:bg-brand-kvdeep disabled:opacity-60">
       {{ __('rsvp.submit') }}
     </button>
   </form>

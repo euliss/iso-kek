@@ -12,7 +12,7 @@
     tailwind.config = {
       theme: {
         extend: {
-          colors: { brand: { navy: '#0B1640', deep: '#060D27', blue: '#1A3BC7', light: '#F0F4FD', amber: '#F59E0B' } },
+          colors: { brand: { navy: '#0B1640', deep: '#060D27', blue: '#2D3B82', kvdeep: '#1F2A66', light: '#F0F4FD', amber: '#F59E0B' } },
           fontFamily: { display: ['Manrope', 'sans-serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] }
         }
       }
@@ -44,6 +44,18 @@
       @endif
     </div>
   </header>
+
+  {{-- Strip key visual resmi, sama dengan hero halaman depan --}}
+  <div class="bg-brand-blue bg-[url('/img/kv-bg.jpg')] bg-cover bg-center text-white">
+    <div class="max-w-3xl mx-auto flex items-center gap-4 px-4 sm:px-6 py-5">
+      <img src="{{ asset('img/logo-iso-white.png') }}" width="180" height="210" alt="" class="h-14 sm:h-16 w-auto shrink-0">
+      <span class="w-px self-stretch bg-white/70" aria-hidden="true"></span>
+      <div class="min-w-0">
+        <p class="font-display text-xl sm:text-2xl font-extrabold leading-none">SEZ OUTLOOK</p>
+        <p class="mt-1.5 text-xs sm:text-sm text-blue-100">Jakarta · {{ config('forum.event.date')[($lang ?? 'id') === 'en' ? 1 : 0] }}</p>
+      </div>
+    </div>
+  </div>
 
   <main id="main" class="flex-1">
     @yield('content')

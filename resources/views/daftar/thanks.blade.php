@@ -29,7 +29,7 @@
       <dt class="text-slate-500">{{ __('form.contact') }}</dt><dd>{{ $event['contact_email'] }} · {{ $event['contact_phone'] }}</dd>
     </dl>
 
-    <a href="{{ route('landing') }}" class="mt-8 inline-flex rounded-xl bg-brand-blue px-5 py-3 text-sm font-bold text-white hover:bg-blue-800">{{ __('form.back') }}</a>
+    <a href="{{ route('landing') }}" class="mt-8 inline-flex rounded-xl bg-brand-blue px-5 py-3 text-sm font-bold text-white hover:bg-brand-kvdeep">{{ __('form.back') }}</a>
   </div>
 </div>
 @endsection
