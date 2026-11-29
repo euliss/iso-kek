@@ -17,6 +17,8 @@ services:
       # Data permanen: database SQLite & log. Folder ./data inilah yang WAJIB di-backup
       - ./data/database:/app/database/data
       - ./data/logs:/app/storage/logs
+      # Foto yang di-upload lewat CMS "Tampilan Depan" (ikut di-backup bersama ./data)
+      - ./data/uploads:/app/storage/app/public
       # Sertifikat SSL (dipakai nanti saat pakai domain)
       - caddy_data:/data
       - caddy_config:/config

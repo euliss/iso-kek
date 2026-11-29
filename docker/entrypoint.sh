@@ -15,6 +15,7 @@ fi
 # Folder yang wajib ada & bisa ditulis
 mkdir -p database/data \
     storage/logs \
+    storage/app/public \
     storage/framework/cache/data \
     storage/framework/sessions \
     storage/framework/views \
@@ -26,6 +27,11 @@ if [ "$ROLE" = "web" ]; then
     if [ ! -f "$DB_FILE" ]; then
         echo "Membuat database SQLite baru: $DB_FILE"
         touch "$DB_FILE"
+    fi
+
+    # Link public/storage -> storage/app/public supaya foto upload CMS bisa dibuka browser
+    if [ ! -e public/storage ]; then
+        php artisan storage:link --no-interaction
     fi
 
     # Migration aman diulang (hanya menambah tabel yang belum ada). TIDAK menjalankan seeder.

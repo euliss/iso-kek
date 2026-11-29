@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminBlastController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminInvitationController;
+use App\Http\Controllers\AdminLandingController;
 use App\Http\Controllers\InvitationRsvpController;
 use App\Http\Controllers\PublicRegistrationController;
 use App\Http\Controllers\RegistrationController;
@@ -46,4 +47,16 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::post('/blasting', [AdminBlastController::class, 'send'])->middleware('throttle:10,1')->name('blasts.send');
     Route::get('/blasting/{campaign}', [AdminBlastController::class, 'show'])->name('blasts.show');
     Route::post('/blasting/{campaign}/kirim-ulang', [AdminBlastController::class, 'retryFailed'])->name('blasts.retry');
+
+    // Tampilan depan (teks per section + daftar narasumber, agenda, tanya jawab)
+    $landingGroups = array_keys(config('landing.groups'));
+    $landingLists = array_keys(config('landing.lists'));
+    Route::get('/tampilan', [AdminLandingController::class, 'edit'])->name('landing.edit');
+    Route::put('/tampilan/teks/{group}', [AdminLandingController::class, 'updateTexts'])->whereIn('group', $landingGroups)->name('landing.texts.update');
+    Route::post('/tampilan/teks/{group}/reset', [AdminLandingController::class, 'resetTexts'])->whereIn('group', $landingGroups)->name('landing.texts.reset');
+    Route::put('/tampilan/item/{item}', [AdminLandingController::class, 'updateItem'])->name('landing.items.update');
+    Route::post('/tampilan/item/{item}/pindah', [AdminLandingController::class, 'moveItem'])->name('landing.items.move');
+    Route::delete('/tampilan/item/{item}', [AdminLandingController::class, 'destroyItem'])->name('landing.items.destroy');
+    Route::post('/tampilan/daftar/{list}', [AdminLandingController::class, 'storeItem'])->whereIn('list', $landingLists)->name('landing.items.store');
+    Route::post('/tampilan/daftar/{list}/reset', [AdminLandingController::class, 'resetList'])->whereIn('list', $landingLists)->name('landing.items.reset');
 });

@@ -1,0 +1,205 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\LandingItem;
+use App\Models\LandingText;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminLandingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function asAdmin(): self
+    {
+        return $this->withSession(['admin_authenticated' => true]);
+    }
+
+    /**
+     * Foto JPEG kecil sungguhan (tidak butuh ekstensi GD).
+     */
+    private function portraitPhoto(): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'foto').'.jpg';
+        file_put_contents($path, base64_decode('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAEAAMDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDlqKKK9Y5j/9k='));
+
+        return new UploadedFile($path, 'foto.jpg', 'image/jpeg', null, true);
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function speakerPayload(array $overrides = []): array
+    {
+        return array_replace_recursive([
+            'content' => [
+                'badge' => ['id' => 'Sesi 7', 'en' => 'Session 7'],
+                'name' => 'Menteri Kelautan',
+                'role' => ['id' => 'Kementerian Kelautan dan Perikanan RI', 'en' => ''],
+                'topic' => ['id' => 'Blue Economy in SEZs', 'en' => ''],
+                'description' => ['id' => '', 'en' => ''],
+                'photo_url' => '',
+            ],
+        ], $overrides);
+    }
+
+    public function test_guest_is_redirected_to_login(): void
+    {
+        $this->get(route('admin.landing.edit'))->assertRedirect(route('admin.login'));
+        $this->put(route('admin.landing.texts.update', 'hero'), [])->assertRedirect(route('admin.login'));
+        $this->post(route('admin.landing.items.store', 'faqs'), [])->assertRedirect(route('admin.login'));
+        $this->assertSame(5, LandingItem::query()->where('list', 'faqs')->count());
+    }
+
+    public function test_landing_shows_initial_content_from_database(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('Keynote dan Enam Sesi Menteri')
+            ->assertSee('Airlangga Hartarto')
+            ->assertSee('Executive Luncheon &amp; Bilateral Networking', false)
+            ->assertSee('Apa itu Indonesia SEZ Outlook 2026?')
+            ->assertSee('youtube-nocookie.com/embed/yYtU1Z_wDhs', false);
+    }
+
+    public function test_every_cms_tab_renders(): void
+    {
+        foreach (['teks', 'speakers', 'agenda', 'faqs'] as $section) {
+            $this->asAdmin()->get(route('admin.landing.edit', ['bagian' => $section]))->assertOk()->assertSee('Tampilan Depan');
+        }
+    }
+
+    public function test_updating_texts_changes_landing_and_empty_field_returns_to_initial_text(): void
+    {
+        $this->asAdmin()->put(route('admin.landing.texts.update', 'speakers'), [
+            'texts' => [
+                'sec2_title' => ['id' => 'Keynote dan Tujuh Sesi Menteri', 'en' => 'Keynote and Seven Ministerial Sessions'],
+                'sec2_desc' => ['id' => config('landing.texts.sec2_desc.id'), 'en' => ''],
+            ],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertSame(['sec2_title'], LandingText::query()->pluck('key')->all());
+        $this->get('/')->assertSee('Keynote dan Tujuh Sesi Menteri')->assertSee('Keynote and Seven Ministerial Sessions');
+
+        $this->asAdmin()->put(route('admin.landing.texts.update', 'speakers'), [
+            'texts' => ['sec2_title' => ['id' => '', 'en' => ''], 'sec2_desc' => ['id' => '', 'en' => '']],
+        ]);
+
+        $this->assertSame(0, LandingText::query()->count());
+        $this->get('/')->assertSee('Keynote dan Enam Sesi Menteri');
+    }
+
+    public function test_texts_are_escaped_on_the_landing_page(): void
+    {
+        $this->asAdmin()->put(route('admin.landing.texts.update', 'contact'), [
+            'texts' => ['contact_title' => ['id' => '<script>alert(1)</script>', 'en' => '']],
+        ]);
+
+        $this->get('/')->assertDontSee('<script>alert(1)</script>', false)
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
+    }
+
+    public function test_reset_returns_a_group_to_initial_texts(): void
+    {
+        LandingText::store('hero_date', 'Rabu, 9 Desember 2026', null);
+        LandingText::store('sec1_title', 'Judul lain', null);
+
+        $this->asAdmin()->post(route('admin.landing.texts.reset', 'hero'))->assertRedirect();
+
+        $this->assertSame(['sec1_title'], LandingText::query()->pluck('key')->all());
+    }
+
+    public function test_video_and_contact_fields_are_validated_and_applied(): void
+    {
+        $this->asAdmin()->put(route('admin.landing.texts.update', 'kek'), [
+            'texts' => ['sec4_video' => ['id' => 'https://example.com/video']],
+        ])->assertSessionHasErrors('texts.sec4_video.id');
+
+        $this->asAdmin()->put(route('admin.landing.texts.update', 'contact'), [
+            'texts' => ['contact_email' => ['id' => 'bukan-email']],
+        ])->assertSessionHasErrors('texts.contact_email.id');
+
+        $this->asAdmin()->put(route('admin.landing.texts.update', 'kek'), [
+            'texts' => ['sec4_video' => ['id' => 'https://youtu.be/dQw4w9WgXcQ']],
+        ])->assertSessionHasNoErrors();
+
+        $this->get('/')->assertSee('youtube-nocookie.com/embed/dQw4w9WgXcQ', false);
+    }
+
+    public function test_admin_can_add_a_faq_and_required_fields_are_checked(): void
+    {
+        $this->asAdmin()->post(route('admin.landing.items.store', 'faqs'), [
+            'content' => ['question' => ['id' => '', 'en' => ''], 'answer' => ['id' => '', 'en' => '']],
+        ])->assertSessionHasErrors(['content.question.id', 'content.answer.id']);
+
+        $this->asAdmin()->post(route('admin.landing.items.store', 'faqs'), [
+            'content' => [
+                'question' => ['id' => 'Apakah ada parkir?', 'en' => 'Is parking available?'],
+                'answer' => ['id' => 'Ya, di basement hotel.', 'en' => ''],
+            ],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $faq = LandingItem::query()->ofList('faqs')->get()->last();
+        $this->assertSame('Apakah ada parkir?', $faq->text('question'));
+        $this->assertSame('Ya, di basement hotel.', $faq->text('answer', 'en'));
+
+        $this->get('/')->assertSee('Apakah ada parkir?')->assertSee('Is parking available?');
+    }
+
+    public function test_admin_can_update_a_speaker_with_photo_and_remove_it(): void
+    {
+        Storage::fake('public');
+        $speaker = LandingItem::factory()->speaker()->create();
+
+        $this->asAdmin()->put(route('admin.landing.items.update', $speaker), $this->speakerPayload([
+            'content' => ['featured' => '1'],
+            'photo' => $this->portraitPhoto(),
+        ]))->assertRedirect()->assertSessionHasNoErrors();
+
+        $speaker->refresh();
+        $this->assertSame('Menteri Kelautan', $speaker->text('name'));
+        $this->assertTrue($speaker->flag('featured'));
+        $this->assertNotNull($speaker->photo_path);
+        Storage::disk('public')->assertExists($speaker->photo_path);
+        $this->get('/')->assertSee('storage/'.$speaker->photo_path, false);
+
+        $oldPhoto = $speaker->photo_path;
+        $this->asAdmin()->put(route('admin.landing.items.update', $speaker), $this->speakerPayload(['remove_photo' => '1']));
+
+        $this->assertNull($speaker->refresh()->photo_path);
+        $this->assertFalse($speaker->flag('featured'));
+        Storage::disk('public')->assertMissing($oldPhoto);
+    }
+
+    public function test_non_image_upload_is_rejected(): void
+    {
+        Storage::fake('public');
+        $speaker = LandingItem::factory()->speaker()->create();
+
+        $this->asAdmin()->put(route('admin.landing.items.update', $speaker), $this->speakerPayload([
+            'photo' => UploadedFile::fake()->create('virus.php', 10, 'application/x-php'),
+        ]))->assertSessionHasErrorsIn('item'.$speaker->id, 'photo');
+
+        $this->assertNull($speaker->refresh()->photo_path);
+    }
+
+    public function test_items_can_be_moved_deleted_and_list_restored(): void
+    {
+        $agenda = LandingItem::query()->ofList('agenda')->get();
+        [$first, $second] = [$agenda[0], $agenda[1]];
+
+        $this->asAdmin()->post(route('admin.landing.items.move', $second), ['direction' => 'up'])->assertRedirect();
+        $this->assertSame([$second->id, $first->id], LandingItem::query()->ofList('agenda')->take(2)->pluck('id')->all());
+
+        $this->asAdmin()->delete(route('admin.landing.items.destroy', $first))->assertRedirect();
+        $this->assertSame(3, LandingItem::query()->where('list', 'agenda')->count());
+        $this->get('/')->assertDontSee('Sesi Pembukaan &amp; Sambutan MC', false);
+
+        $this->asAdmin()->post(route('admin.landing.items.reset', 'agenda'))->assertRedirect();
+        $this->assertSame(4, LandingItem::query()->where('list', 'agenda')->count());
+        $this->get('/')->assertSee('Sesi Pembukaan &amp; Sambutan MC', false);
+    }
+}
