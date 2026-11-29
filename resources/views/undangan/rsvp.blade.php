@@ -3,7 +3,7 @@
 @php
     $li = $lang === 'en' ? 1 : 0;
     $pick = fn (array $list): array => array_map(fn (array $labels): string => $labels[$li], $list);
-    $input = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30';
+    $input = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30';
     $short = $invitation->usesShortForm();
     $answer = old('rsvp_status', $invitation->rsvp_status === 'belum_menjawab' ? null : $invitation->rsvp_status);
     $statusText = [
@@ -64,21 +64,21 @@
       </div>
 
       <x-form.field name="full_name" :label="__('form.full_name')" required>
-        <input type="text" name="full_name" id="full_name" value="{{ old('full_name', $invitation->full_name) }}" required maxlength="150" class="{{ $input }}">
+        <input type="text" name="full_name" id="full_name" autocomplete="name" value="{{ old('full_name', $invitation->full_name) }}" required maxlength="150" class="{{ $input }}">
       </x-form.field>
       <x-form.field name="job_title" :label="__('form.job_title')" required>
-        <input type="text" name="job_title" id="job_title" value="{{ old('job_title', $invitation->job_title) }}" required maxlength="150" class="{{ $input }}">
+        <input type="text" name="job_title" id="job_title" autocomplete="organization-title" value="{{ old('job_title', $invitation->job_title) }}" required maxlength="150" class="{{ $input }}">
       </x-form.field>
       <x-form.field name="organization" :label="__('form.organization')" required>
-        <input type="text" name="organization" id="organization" value="{{ old('organization', $invitation->organization) }}" required maxlength="200" class="{{ $input }}">
+        <input type="text" name="organization" id="organization" autocomplete="organization" value="{{ old('organization', $invitation->organization) }}" required maxlength="200" class="{{ $input }}">
       </x-form.field>
 
       @unless($short)
         <x-form.field name="email" :label="__('form.email')" required :hint="__('form.email_hint')">
-          <input type="email" name="email" id="email" value="{{ old('email', $invitation->email) }}" required maxlength="150" class="{{ $input }}">
+          <input type="email" name="email" id="email" spellcheck="false" autocapitalize="off" value="{{ old('email', $invitation->email) }}" required maxlength="150" class="{{ $input }}">
         </x-form.field>
         <x-form.field name="phone" :label="__('form.phone')" required :hint="__('form.phone_hint')">
-          <input type="tel" name="phone" id="phone" value="{{ old('phone', $invitation->phone) }}" required maxlength="30" class="{{ $input }}">
+          <input type="tel" name="phone" id="phone" autocomplete="tel" value="{{ old('phone', $invitation->phone) }}" required maxlength="30" class="{{ $input }}">
         </x-form.field>
         <x-form.radio-group name="email_lang" :label="__('form.email_lang')" required :checked="$invitation->email_lang ?: $lang"
           :options="['id' => 'Bahasa Indonesia', 'en' => 'English']" />
@@ -146,7 +146,7 @@
         <p class="text-xs text-slate-500">{{ __('rsvp.representative_hint') }}</p>
       </div>
       <x-form.field name="rep_name" :label="__('rsvp.rep_name')" required>
-        <input type="text" name="rep_name" id="rep_name" value="{{ old('rep_name', $invitation->rep_name) }}" maxlength="150" data-required class="{{ $input }}">
+        <input type="text" name="rep_name" id="rep_name" autocomplete="off" value="{{ old('rep_name', $invitation->rep_name) }}" maxlength="150" data-required class="{{ $input }}">
       </x-form.field>
       <x-form.field name="rep_job_title" :label="__('rsvp.rep_job_title')" required>
         <input type="text" name="rep_job_title" id="rep_job_title" value="{{ old('rep_job_title', $invitation->rep_job_title) }}" maxlength="150" data-required class="{{ $input }}">
@@ -155,10 +155,10 @@
         <input type="text" name="rep_role" id="rep_role" value="{{ old('rep_role', $invitation->rep_role) }}" maxlength="150" data-required class="{{ $input }}">
       </x-form.field>
       <x-form.field name="rep_email" :label="__('rsvp.rep_email')" required>
-        <input type="email" name="rep_email" id="rep_email" value="{{ old('rep_email', $invitation->rep_email) }}" maxlength="150" data-required class="{{ $input }}">
+        <input type="email" name="rep_email" id="rep_email" spellcheck="false" autocomplete="off" value="{{ old('rep_email', $invitation->rep_email) }}" maxlength="150" data-required class="{{ $input }}">
       </x-form.field>
       <x-form.field name="rep_phone" :label="__('rsvp.rep_phone')" required :hint="__('form.phone_hint')">
-        <input type="tel" name="rep_phone" id="rep_phone" value="{{ old('rep_phone', $invitation->rep_phone) }}" maxlength="30" data-required class="{{ $input }}">
+        <input type="tel" name="rep_phone" id="rep_phone" autocomplete="off" value="{{ old('rep_phone', $invitation->rep_phone) }}" maxlength="30" data-required class="{{ $input }}">
       </x-form.field>
     </section>
 
@@ -180,13 +180,13 @@
         <p class="text-xs text-slate-500">{{ $short ? __('rsvp.aide_hint_required') : __('rsvp.aide_hint_optional') }}</p>
       </div>
       <x-form.field name="aide_name" :label="__('rsvp.aide_name')" :required="$short">
-        <input type="text" name="aide_name" id="aide_name" value="{{ old('aide_name', $invitation->aide_name) }}" maxlength="150" @if($short) required @endif class="{{ $input }}">
+        <input type="text" name="aide_name" id="aide_name" autocomplete="off" value="{{ old('aide_name', $invitation->aide_name) }}" maxlength="150" @if($short) required @endif class="{{ $input }}">
       </x-form.field>
       <x-form.field name="aide_phone" :label="__('rsvp.aide_phone')" :required="$short">
-        <input type="tel" name="aide_phone" id="aide_phone" value="{{ old('aide_phone', $invitation->aide_phone) }}" maxlength="30" @if($short) required @endif class="{{ $input }}">
+        <input type="tel" name="aide_phone" id="aide_phone" autocomplete="off" value="{{ old('aide_phone', $invitation->aide_phone) }}" maxlength="30" @if($short) required @endif class="{{ $input }}">
       </x-form.field>
       <x-form.field name="aide_email" :label="__('rsvp.aide_email')" :required="$short">
-        <input type="email" name="aide_email" id="aide_email" value="{{ old('aide_email', $invitation->aide_email) }}" maxlength="150" @if($short) required @endif class="{{ $input }}">
+        <input type="email" name="aide_email" id="aide_email" spellcheck="false" autocomplete="off" value="{{ old('aide_email', $invitation->aide_email) }}" maxlength="150" @if($short) required @endif class="{{ $input }}">
       </x-form.field>
     </section>
 
@@ -204,13 +204,26 @@
       @error('form_token')<p class="text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
     </div>
 
-    <button type="submit" id="submitButton" class="w-full rounded-xl bg-brand-blue px-5 py-3.5 text-sm font-bold text-white shadow-md hover:bg-blue-800 disabled:opacity-60">
+    <button type="submit" id="submitButton" class="w-full rounded-xl bg-brand-blue px-5 py-3.5 transition-colors text-sm font-bold text-white shadow-md hover:bg-blue-800 disabled:opacity-60">
       {{ __('rsvp.submit') }}
     </button>
   </form>
 </div>
 
 <script>
+
+  // Fokus ke kolom pertama yang bermasalah & tandai aria-invalid
+  (function () {
+    const errors = document.querySelectorAll('[data-field-error]');
+    errors.forEach(function (error) {
+      document.querySelectorAll('[name="' + error.dataset.fieldError + '"], [name="' + error.dataset.fieldError + '[]"]').forEach(function (field) {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+      });
+    });
+    const first = errors.length ? document.querySelector('[aria-invalid="true"]') : null;
+    if (first) { first.focus(); }
+  })();
   // Tampilkan hanya bagian yang sesuai jawaban. Tanpa JavaScript, semua bagian tetap tampil.
   (function () {
     const form = document.getElementById('rsvpForm');

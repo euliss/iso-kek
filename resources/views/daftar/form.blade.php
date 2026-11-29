@@ -3,7 +3,7 @@
 @php
     $li = $lang === 'en' ? 1 : 0;
     $pick = fn (array $list): array => array_map(fn (array $labels): string => $labels[$li], $list);
-    $input = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30';
+    $input = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30';
     $origin = old('company_origin', request('origin', $lang === 'en' ? 'luar_negeri' : 'indonesia'));
 @endphp
 
@@ -59,7 +59,7 @@
 
     @if($type === 'media')
       <x-form.field name="media_name" :label="__('form.media_name')" required>
-        <input type="text" name="media_name" id="media_name" value="{{ old('media_name') }}" required maxlength="150" class="{{ $input }}">
+        <input type="text" name="media_name" id="media_name" autocomplete="organization" value="{{ old('media_name') }}" required maxlength="150" class="{{ $input }}">
       </x-form.field>
     @else
       <x-form.field name="organization" :label="$type === 'investor' ? __('form.company') : __('form.organization')" required>
@@ -68,7 +68,7 @@
     @endif
 
     <x-form.field name="email" :label="__('form.email')" required :hint="__('form.email_hint')">
-      <input type="email" name="email" id="email" value="{{ old('email') }}" required maxlength="150" autocomplete="email" class="{{ $input }}">
+      <input type="email" name="email" id="email" spellcheck="false" autocapitalize="off" value="{{ old('email') }}" required maxlength="150" autocomplete="email" class="{{ $input }}">
     </x-form.field>
 
     <x-form.field name="phone" :label="__('form.phone')" required :hint="__('form.phone_hint')">
@@ -80,11 +80,11 @@
 
     @if($type === 'investor')
       <x-form.field name="company_website" :label="__('form.company_website')" required>
-        <input type="url" name="company_website" id="company_website" value="{{ old('company_website') }}" required maxlength="255" placeholder="https://" class="{{ $input }}">
+        <input type="url" name="company_website" id="company_website" spellcheck="false" autocomplete="url" value="{{ old('company_website') }}" required maxlength="255" placeholder="https://perusahaan.com" class="{{ $input }}">
       </x-form.field>
 
       <x-form.field name="linkedin_url" :label="__('form.linkedin')" optional>
-        <input type="url" name="linkedin_url" id="linkedin_url" value="{{ old('linkedin_url') }}" maxlength="255" placeholder="https://www.linkedin.com/..." class="{{ $input }}">
+        <input type="url" name="linkedin_url" id="linkedin_url" spellcheck="false" autocomplete="url" value="{{ old('linkedin_url') }}" maxlength="255" placeholder="https://www.linkedin.com/company/…" class="{{ $input }}">
       </x-form.field>
 
       <x-form.field name="business_sector" :label="__('form.business_sector')" required>
@@ -122,7 +122,7 @@
       <x-form.radio-group name="media_type" :label="__('form.media_type')" required :options="$pick($options['media_types'])" />
 
       <x-form.field name="media_desk" :label="__('form.media_desk')" required :hint="__('form.media_desk_hint')">
-        <input type="text" name="media_desk" id="media_desk" value="{{ old('media_desk') }}" required maxlength="100" class="{{ $input }}">
+        <input type="text" name="media_desk" id="media_desk" autocomplete="off" value="{{ old('media_desk') }}" required maxlength="100" class="{{ $input }}">
       </x-form.field>
     @endif
 
@@ -139,7 +139,7 @@
 
     @if(in_array($type, ['umum', 'media'], true))
       <x-form.field name="country" :label="__('form.country')" required>
-        <select name="country" id="country" required class="{{ $input }}">
+        <select name="country" id="country" autocomplete="country" required class="{{ $input }}">
           @foreach($pick($options['countries']) as $code => $text)
             <option value="{{ $code }}" @selected(old('country', 'ID') === $code)>{{ $text }}</option>
           @endforeach
@@ -174,13 +174,26 @@
       @error('form_token')<p class="text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
     </div>
 
-    <button type="submit" id="submitButton" class="w-full rounded-xl bg-brand-blue px-5 py-3.5 text-sm font-bold text-white shadow-md hover:bg-blue-800 disabled:opacity-60">
+    <button type="submit" id="submitButton" class="w-full rounded-xl bg-brand-blue px-5 py-3.5 transition-colors text-sm font-bold text-white shadow-md hover:bg-blue-800 disabled:opacity-60">
       {{ __('form.submit') }}
     </button>
   </form>
 </div>
 
 <script>
+
+  // Fokus ke kolom pertama yang bermasalah & tandai aria-invalid
+  (function () {
+    const errors = document.querySelectorAll('[data-field-error]');
+    errors.forEach(function (error) {
+      document.querySelectorAll('[name="' + error.dataset.fieldError + '"], [name="' + error.dataset.fieldError + '[]"]').forEach(function (field) {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+      });
+    });
+    const first = errors.length ? document.querySelector('[aria-invalid="true"]') : null;
+    if (first) { first.focus(); }
+  })();
   // Cegah kirim ganda saat koneksi lambat
   document.getElementById('registrationForm').addEventListener('submit', function () {
     const button = document.getElementById('submitButton');

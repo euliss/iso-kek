@@ -6,5 +6,5 @@
   </label>
   @if($hint)<p class="mt-0.5 text-xs text-slate-500">{{ $hint }}</p>@endif
   <div class="mt-1.5">{{ $slot }}</div>
-  @error($name)<p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
+  @error($name)<p id="{{ $name }}-error" class="mt-1 text-xs font-medium text-rose-600" data-field-error="{{ $name }}">{{ $message }}</p>@enderror
 </div>

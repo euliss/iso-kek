@@ -37,15 +37,15 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
         <!-- Toast Notification Area -->
-        <div id="toastNotification" class="fixed top-20 right-6 z-50 hidden transition-all">
+        <div id="toastNotification" class="fixed top-20 right-6 z-50 hidden" role="status" aria-live="polite">
             <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700 text-xs font-semibold">
-                <span id="toastIcon">✅</span>
+                <span id="toastIcon" aria-hidden="true">✅</span>
                 <span id="toastMessage">Pembaruan berhasil!</span>
             </div>
         </div>
 
         <!-- Metric KPI Cards Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 tabular-nums">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="text-[11px] font-bold uppercase text-slate-400">Total Pendaftar</div>
                 <div class="text-2xl font-black text-slate-900 mt-1">{{ $metrics['total'] }}</div>
@@ -95,13 +95,13 @@
                 <div class="flex flex-wrap items-center gap-3 flex-1">
                     <!-- Search Input -->
                     <div class="relative flex-1 min-w-[220px]">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, instansi, atau ID..."
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, instansi, atau ID…" aria-label="Cari pendaftar"
                             class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none">
                         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
 
                     <!-- Type Filter -->
-                    <select name="type" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-600">
+                    <select name="type" aria-label="Filter kategori" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-600">
                         <option value="all" {{ request('type') == 'all' ? 'selected' : '' }}>Semua Kategori</option>
                         <option value="umum" {{ request('type') == 'umum' ? 'selected' : '' }}>Hanya Umum</option>
                         <option value="investor" {{ request('type') == 'investor' ? 'selected' : '' }}>Hanya Investor</option>
@@ -109,7 +109,7 @@
                     </select>
 
                     <!-- Status Filter -->
-                    <select name="status" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-600">
+                    <select name="status" aria-label="Filter status" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-600">
                         <option value="all" {{ request('status') == 'all' ? 'selected' : '' }}>Semua Status</option>
                         <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
                         <option value="under_review" {{ request('status') == 'under_review' ? 'selected' : '' }}>Under Review</option>
@@ -127,7 +127,7 @@
 
                 <!-- Export Excel Button & status antrean email -->
                 <div class="flex flex-col items-stretch md:items-end gap-1.5">
-                    <a href="{{ route('admin.export.excel', request()->all()) }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all">
+                    <a href="{{ route('admin.export.excel', request()->all()) }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                         <span>Tarik Data Excel (.xlsx)</span>
                     </a>
@@ -208,7 +208,7 @@
                                     </span>
                                 </td>
                                 <td class="py-3 px-4">
-                                    <select onchange="updateStatus({{ $item->id }}, this.value)" class="text-xs font-bold rounded-lg border px-2 py-1 focus:ring-2 focus:ring-blue-600 cursor-pointer
+                                    <select aria-label="Status {{ $item->full_name }}" onchange="updateStatus({{ $item->id }}, this.value)" class="text-xs font-bold rounded-lg border px-2 py-1 focus:ring-2 focus:ring-blue-600 cursor-pointer
                                         {{ $item->status === 'confirmed' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : '' }}
                                         {{ $item->status === 'under_review' ? 'bg-amber-50 text-amber-700 border-amber-300' : '' }}
                                         {{ $item->status === 'approved' ? 'bg-blue-50 text-blue-700 border-blue-300' : '' }}
@@ -221,7 +221,7 @@
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     <button onclick="toggleCheckIn({{ $item->id }})" id="checkin-btn-{{ $item->id }}"
-                                        class="px-3 py-1 rounded-lg text-xs font-bold transition-all
+                                        class="px-3 py-1 rounded-lg text-xs font-bold transition-colors
                                         {{ $item->is_checked_in ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                                         {{ $item->is_checked_in ? '✓ Hadir' : 'Belum' }}
                                     </button>
@@ -270,7 +270,7 @@
                     <h2 class="font-extrabold text-slate-900 text-sm">Kirim Email ke Peserta</h2>
                     <p class="text-[11px] text-slate-500">Dikirim dari {{ config('mail.from.address') }} · jeda 3 detik per email</p>
                 </div>
-                <button type="button" onclick="closeBlastModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+                <button type="button" onclick="closeBlastModal()" aria-label="Tutup" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
             </div>
 
             <div class="px-6 py-4 space-y-4 overflow-y-auto text-xs">
@@ -365,10 +365,10 @@
                 if (data.success) {
                     const btn = document.getElementById(`checkin-btn-${id}`);
                     if (data.is_checked_in) {
-                        btn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white';
+                        btn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition-colors bg-indigo-600 text-white';
                         btn.textContent = '✓ Hadir';
                     } else {
-                        btn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200';
+                        btn.className = 'px-3 py-1 rounded-lg text-xs font-bold transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200';
                         btn.textContent = 'Belum';
                     }
                     showToast(data.message, '📍');

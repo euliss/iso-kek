@@ -13,5 +13,5 @@
       </label>
     @endforeach
   </div>
-  @error($name)<p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
+  @error($name)<p id="{{ $name }}-error" class="mt-1 text-xs font-medium text-rose-600" data-field-error="{{ $name }}">{{ $message }}</p>@enderror
 </fieldset>

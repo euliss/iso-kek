@@ -50,12 +50,11 @@
             @csrf
             <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kata Sandi Administrator</label>
-                <input type="password" name="password" required autofocus placeholder="Masukkan kata sandi panitia (default: admin123)"
+                <input type="password" name="password" required autofocus autocomplete="current-password" aria-label="Kata sandi administrator"
                     class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-denas-yellow text-sm">
-                <p class="text-[11px] text-slate-500 mt-2">Password default: <code class="bg-slate-900 px-1.5 py-0.5 rounded text-amber-400 font-mono">admin123</code></p>
             </div>
 
-            <button type="submit" class="w-full py-3.5 px-4 rounded-full bg-denas-maroon hover:bg-denas-maroon-dark text-denas-yellow font-bold text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer">
+            <button type="submit" class="w-full py-3.5 px-4 rounded-full bg-denas-maroon hover:bg-denas-maroon-dark text-denas-yellow font-bold text-xs uppercase tracking-wider shadow-lg transition-colors cursor-pointer">
                 Masuk ke Dashboard CMS
             </button>
         </form>

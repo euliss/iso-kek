@@ -38,7 +38,7 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
         @if(session('success'))
-            <div class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-semibold">{{ session('success') }}</div>
+            <div role="status" class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-semibold">{{ session('success') }}</div>
         @endif
         @if($errors->any() && ! $errors->manual->any())
             <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-xs">
@@ -62,7 +62,7 @@
         @endif
 
         <!-- KPI -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 tabular-nums">
             @foreach([
                 ['Total Undangan', $metrics['total'], 'text-slate-900', 'all'],
                 ['Belum Menjawab', $metrics['belum_menjawab'], 'text-slate-700', 'belum_menjawab'],
@@ -84,7 +84,7 @@
                 <h2 class="text-sm font-extrabold text-slate-900">Rekap kursi hadir luring</h2>
                 <p class="text-[11px] text-slate-500">Undangan hadir + wakil terkurasi (menurut kategorinya). Tambahkan cadangan ±10% untuk Investor & Umum.</p>
             </div>
-            <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+            <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs tabular-nums">
                 @foreach([
                     ['vvip', 'VVIP · baris depan'], ['vip', 'VIP · baris depan'], ['undangan', 'Undangan'],
                     ['investor', 'Investor · blok tengah'], ['umum', 'Umum · blok belakang'], ['media', 'Media · area media'],
@@ -152,14 +152,14 @@
 
         <!-- Filter -->
         <form method="GET" action="{{ route('admin.invitations.index') }}" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3 text-xs">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, instansi, email, wakil..." class="{{ $input }} flex-1 min-w-[220px] !w-auto">
-            <select name="category" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, instansi, email, wakil…" aria-label="Cari undangan" class="{{ $input }} flex-1 min-w-[220px] !w-auto">
+            <select name="category" aria-label="Filter kategori" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
                 <option value="all">Semua kategori</option>
                 @foreach($categories as $key => $definition)
                     <option value="{{ $key }}" @selected(request('category') === $key)>{{ $definition['label'][0] }}</option>
                 @endforeach
             </select>
-            <select name="status" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+            <select name="status" aria-label="Filter status" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
                 @foreach(['all' => 'Semua status', 'belum_menjawab' => 'Belum menjawab', 'hadir' => 'Hadir', 'menunggu' => 'Menunggu kurasi', 'terkurasi' => 'Terkurasi', 'tidak_hadir' => 'Tidak hadir'] as $key => $label)
                     <option value="{{ $key }}" @selected(request('status', 'all') === $key)>{{ $label }}</option>
                 @endforeach
@@ -227,7 +227,7 @@
                                         <form method="POST" action="{{ route('admin.invitations.curate', $item->id) }}" class="flex items-center gap-1"
                                               onsubmit="return confirm('Tetapkan kategori dan kirim email kedua ke perwakilan?')">
                                             @csrf
-                                            <select name="rep_tier" required class="px-2 py-1.5 rounded-lg border border-slate-300 font-semibold">
+                                            <select name="rep_tier" aria-label="Kategori wakil" required class="px-2 py-1.5 rounded-lg border border-slate-300 font-semibold">
                                                 <option value="">Kategori wakil</option>
                                                 @foreach($tiers as $key => $labels)
                                                     <option value="{{ $key }}" @selected($item->rep_tier === $key)>{{ $labels[0] }}</option>
