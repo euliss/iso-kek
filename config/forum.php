@@ -23,6 +23,34 @@ return [
         'contact_phone' => '(021) 3912491',
     ],
 
+    /*
+    | Kategori undangan khusus (lewat link undangan, tidak tampil di microsite).
+    | label: [Indonesia, English] · tier: tingkat bawaan (null = wajib diisi panitia)
+    | form: 'ringkas' (diisi ajudan/protokol) atau 'lengkap' · online: boleh hadir daring
+    */
+    'invitation_categories' => [
+        'vvip' => ['label' => ['VVIP', 'VVIP'], 'tier' => 'vvip', 'form' => 'ringkas', 'online' => false],
+        'pejabat_negara' => ['label' => ['Pejabat Negara', 'State Official'], 'tier' => 'vvip', 'form' => 'ringkas', 'online' => false],
+        'pejabat_pemerintahan' => ['label' => ['Pejabat Pemerintahan', 'Government Official'], 'tier' => 'vip', 'form' => 'lengkap', 'online' => false],
+        'perwakilan_asing' => ['label' => ['Perwakilan Negara Asing / Organisasi Internasional', 'Foreign Mission / International Organization'], 'tier' => null, 'form' => 'lengkap', 'online' => false],
+        'tokoh_masyarakat' => ['label' => ['Tokoh Masyarakat Tertentu', 'Community Leader'], 'tier' => 'vip', 'form' => 'lengkap', 'online' => false],
+        'mitra_mou' => ['label' => ['Mitra MoU', 'MoU Partner'], 'tier' => null, 'form' => 'lengkap', 'online' => false],
+        'pengisi_acara' => ['label' => ['Pengisi Acara', 'Program Contributor'], 'tier' => null, 'form' => 'lengkap', 'online' => false],
+        'mitra_pemangku' => ['label' => ['Mitra dan Pemangku Kepentingan', 'Partners and Stakeholders'], 'tier' => 'undangan', 'form' => 'lengkap', 'online' => true],
+        'media_undangan' => ['label' => ['Media Undangan', 'Invited Media'], 'tier' => 'undangan', 'form' => 'lengkap', 'online' => false],
+    ],
+
+    'invitation_tiers' => [
+        'vvip' => ['VVIP', 'VVIP'],
+        'vip' => ['VIP', 'VIP'],
+        'undangan' => ['Undangan', 'Guest'],
+    ],
+
+    'special_needs' => [
+        'ruang_tunggu_vip' => ['Ruang tunggu VIP', 'VIP holding room'],
+        'akses_kendaraan' => ['Akses kendaraan ke lobi', 'Vehicle access to the lobby'],
+    ],
+
     'business_sectors' => [
         'manufaktur' => ['Industri Manufaktur', 'Manufacturing'],
         'pariwisata' => ['Pariwisata', 'Tourism'],
