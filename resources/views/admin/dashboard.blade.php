@@ -44,7 +44,7 @@
         </div>
 
         <!-- Metric KPI Cards Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="text-[11px] font-bold uppercase text-slate-400">Total Pendaftar</div>
                 <div class="text-2xl font-black text-slate-900 mt-1">{{ $metrics['total'] }}</div>
@@ -52,15 +52,21 @@
             </div>
 
             <div class="bg-white p-4 rounded-2xl border border-blue-200 bg-blue-50/30 shadow-sm">
-                <div class="text-[11px] font-bold uppercase text-blue-600">Kategori Umum</div>
+                <div class="text-[11px] font-bold uppercase text-blue-600">Umum</div>
                 <div class="text-2xl font-black text-blue-900 mt-1">{{ $metrics['umum'] }}</div>
-                <div class="text-[10px] text-blue-700 mt-1">K/L, Media, BUPP</div>
+                <div class="text-[10px] text-blue-700 mt-1">Form publik</div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-teal-200 bg-teal-50/30 shadow-sm">
+                <div class="text-[11px] font-bold uppercase text-teal-700">Media</div>
+                <div class="text-2xl font-black text-teal-900 mt-1">{{ $metrics['media'] }}</div>
+                <div class="text-[10px] text-teal-700 mt-1">Jurnalis &amp; redaksi</div>
             </div>
 
             <div class="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/30 shadow-sm">
-                <div class="text-[11px] font-bold uppercase text-amber-700">Investor (VIP)</div>
+                <div class="text-[11px] font-bold uppercase text-amber-700">Investor</div>
                 <div class="text-2xl font-black text-amber-900 mt-1">{{ $metrics['investor'] }}</div>
-                <div class="text-[10px] text-amber-800 mt-1">Jalur Prioritas Bisnis</div>
+                <div class="text-[10px] text-amber-800 mt-1">Form publik</div>
             </div>
 
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -72,7 +78,7 @@
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="text-[11px] font-bold uppercase text-amber-600">Perlu Kurasi</div>
                 <div class="text-2xl font-black text-amber-600 mt-1">{{ $metrics['under_review'] }}</div>
-                <div class="text-[10px] text-slate-500 mt-1">Investor Under Review</div>
+                <div class="text-[10px] text-slate-500 mt-1">Status under review</div>
             </div>
 
             <div class="bg-white p-4 rounded-2xl border border-indigo-200 bg-indigo-50/30 shadow-sm">
@@ -98,6 +104,7 @@
                         <option value="all" {{ request('type') == 'all' ? 'selected' : '' }}>Semua Kategori</option>
                         <option value="umum" {{ request('type') == 'umum' ? 'selected' : '' }}>Hanya Umum</option>
                         <option value="investor" {{ request('type') == 'investor' ? 'selected' : '' }}>Hanya Investor</option>
+                        <option value="media" {{ request('type') == 'media' ? 'selected' : '' }}>Hanya Media</option>
                     </select>
 
                     <!-- Status Filter -->
@@ -181,12 +188,17 @@
                                         <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase mb-1">
                                             INVESTOR
                                         </span>
-                                        <div class="text-[11px] text-slate-600 font-medium">{{ $item->business_sector ?? '-' }}</div>
+                                        <div class="text-[11px] text-slate-600 font-medium">{{ config("forum.business_sectors.{$item->business_sector}.0", $item->business_sector ?? '-') }}</div>
+                                    @elseif($item->type === 'media')
+                                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800 uppercase mb-1">
+                                            MEDIA
+                                        </span>
+                                        <div class="text-[11px] text-slate-600">{{ config("forum.media_types.{$item->media_type}.0", $item->media_type ?? '-') }} · {{ $item->media_desk ?? '-' }}</div>
                                     @else
                                         <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 uppercase mb-1">
                                             UMUM
                                         </span>
-                                        <div class="text-[11px] text-slate-600">{{ $item->category_type ?? '-' }}</div>
+                                        <div class="text-[11px] text-slate-600">{{ config("forum.institution_types.{$item->category_type}.0", $item->category_type ?? '-') }}</div>
                                     @endif
                                 </td>
                                 <td class="py-3 px-4">

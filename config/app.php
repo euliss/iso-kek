@@ -97,6 +97,12 @@ return [
     'admin_password' => env('ADMIN_PASSWORD'),
 
     /*
+    | Alamat CMS panitia, mis. ADMIN_PATH=panitia-iso26 -> https://domain/panitia-iso26
+    */
+
+    'admin_path' => env('ADMIN_PATH', 'admin'),
+
+    /*
     |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------

@@ -1,0 +1,10 @@
+@props(['name', 'label', 'required' => false, 'hint' => null, 'optional' => false])
+<div>
+  <label for="{{ $name }}" class="block text-sm font-semibold text-slate-800">
+    {{ $label }}@if($required)<span class="text-rose-600"> *</span>@endif
+    @if($optional)<span class="font-normal text-slate-400">({{ __('form.optional') }})</span>@endif
+  </label>
+  @if($hint)<p class="mt-0.5 text-xs text-slate-500">{{ $hint }}</p>@endif
+  <div class="mt-1.5">{{ $slot }}</div>
+  @error($name)<p class="mt-1 text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
+</div>

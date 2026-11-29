@@ -105,22 +105,4 @@ class AdminBlastTest extends TestCase
 
         Mail::assertNothingOutgoing();
     }
-
-    public function test_registration_form_no_longer_stores_business_matching(): void
-    {
-        Mail::fake();
-
-        $this->postJson(route('api.register'), [
-            'type' => 'umum',
-            'full_name' => 'Peserta Baru',
-            'job_title' => 'Staf',
-            'organization' => 'Instansi',
-            'email' => 'baru@example.com',
-            'phone' => '+628122222222',
-            'category_type' => 'Kementerian / Lembaga Pemerintah',
-            'business_matching_need' => true,
-        ])->assertOk();
-
-        $this->assertFalse((bool) Registration::where('email', 'baru@example.com')->value('business_matching_need'));
-    }
 }

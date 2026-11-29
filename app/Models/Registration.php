@@ -9,16 +9,29 @@ class Registration extends Model
 {
     use HasFactory;
 
+    /**
+     * Jenis pendaftar dari form publik.
+     */
+    public const PUBLIC_TYPES = ['investor', 'media', 'umum'];
+
     protected $guarded = ['id'];
 
     protected $casts = [
         'is_checked_in' => 'boolean',
         'checked_in_at' => 'datetime',
+        'is_operating_in_indonesia' => 'boolean',
+        'interested_sezs' => 'array',
+        'consented_at' => 'datetime',
+        'agrees_future_contact' => 'boolean',
     ];
 
     public static function generateRegCode(string $type): string
     {
-        $prefix = ($type === 'investor') ? 'SEZ-INV' : 'SEZ-GEN';
+        $prefix = match ($type) {
+            'investor' => 'SEZ-INV',
+            'media' => 'SEZ-MED',
+            default => 'SEZ-GEN',
+        };
         $year = date('Y');
         $randomNumber = rand(1000, 9999);
         $code = "{$prefix}-{$year}-{$randomNumber}";

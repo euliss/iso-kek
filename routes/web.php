@@ -1,16 +1,20 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PublicRegistrationController;
+use App\Http\Controllers\RegistrationController;
 
-// Public Landing Page & Registration API
+// Microsite
 Route::get('/', [RegistrationController::class, 'index'])->name('landing');
-Route::post('/api/register', [RegistrationController::class, 'store'])->middleware('throttle:20,1')->name('api.register');
-Route::post('/api/check-email', [RegistrationController::class, 'checkEmail'])->middleware('throttle:30,1')->name('api.check_email');
 
-// CMS Admin Routes
-Route::prefix('admin')->name('admin.')->group(function () {
+// Form publik: Investor, Media, Umum
+Route::get('/daftar/terima-kasih', [PublicRegistrationController::class, 'thanks'])->name('daftar.thanks');
+Route::get('/daftar/{type}', [PublicRegistrationController::class, 'show'])->whereIn('type', ['investor', 'media', 'umum'])->name('daftar.show');
+Route::post('/daftar/{type}', [PublicRegistrationController::class, 'store'])->whereIn('type', ['investor', 'media', 'umum'])->middleware('throttle:20,1')->name('daftar.store');
+
+// CMS Admin Routes (alamat bisa diganti lewat ADMIN_PATH di .env, tidak ditautkan dari halaman publik)
+Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::get('/login', [AdminController::class, 'showLogin'])->name('login');
     Route::post('/login', [AdminController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
     Route::post('/logout', [AdminController::class, 'logout'])->name('logout');

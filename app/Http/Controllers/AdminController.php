@@ -97,6 +97,7 @@ class AdminController extends Controller
             'total' => Registration::count(),
             'umum' => Registration::where('type', 'umum')->count(),
             'investor' => Registration::where('type', 'investor')->count(),
+            'media' => Registration::where('type', 'media')->count(),
             'confirmed' => Registration::where('status', 'confirmed')->count(),
             'under_review' => Registration::where('status', 'under_review')->count(),
             'approved' => Registration::where('status', 'approved')->count(),
@@ -285,6 +286,17 @@ class AdminController extends Controller
             'K1' => 'Status Verifikasi',
             'L1' => 'Check-in Onsite',
             'M1' => 'Waktu Pendaftaran',
+            'N1' => 'Negara / Asal',
+            'O1' => 'Bahasa Email',
+            'P1' => 'Nama Media',
+            'Q1' => 'Jenis Media',
+            'R1' => 'Desk Liputan',
+            'S1' => 'Website Perusahaan',
+            'T1' => 'LinkedIn',
+            'U1' => 'Beroperasi di Indonesia',
+            'V1' => 'KEK Diminati',
+            'W1' => 'Sumber Info',
+            'X1' => 'Bersedia Dihubungi',
         ];
 
         foreach ($headers as $cell => $text) {
@@ -314,15 +326,17 @@ class AdminController extends Controller
             ],
         ];
 
-        $sheet->getStyle('A1:M1')->applyFromArray($headerStyle);
+        $sheet->getStyle('A1:X1')->applyFromArray($headerStyle);
         $sheet->getRowDimension(1)->setRowHeight(28);
 
         // Fill data
         $row = 2;
         foreach ($items as $index => $item) {
-            $detailKategori = $item->type === 'investor' 
-                ? ($item->business_sector ?? '-') 
-                : ($item->category_type ?? '-');
+            $detailKategori = match ($item->type) {
+                'investor' => config("forum.business_sectors.{$item->business_sector}.0", $item->business_sector ?? '-'),
+                'media' => 'Media',
+                default => config("forum.institution_types.{$item->category_type}.0", $item->category_type ?? '-'),
+            };
 
             $sheet->setCellValue("A{$row}", $index + 1);
             $sheet->setCellValue("B{$row}", $item->reg_code);
@@ -337,10 +351,21 @@ class AdminController extends Controller
             $sheet->setCellValue("K{$row}", strtoupper($item->status));
             $sheet->setCellValue("L{$row}", $item->is_checked_in ? 'HADIR (' . ($item->checked_in_at ? $item->checked_in_at->format('H:i') : '') . ')' : 'BELUM');
             $sheet->setCellValue("M{$row}", $item->created_at->format('Y-m-d H:i:s'));
+            $sheet->setCellValue("N{$row}", $item->country);
+            $sheet->setCellValue("O{$row}", $item->email_lang === 'en' ? 'English' : 'Indonesia');
+            $sheet->setCellValue("P{$row}", $item->media_name);
+            $sheet->setCellValue("Q{$row}", config("forum.media_types.{$item->media_type}.0", $item->media_type));
+            $sheet->setCellValue("R{$row}", $item->media_desk);
+            $sheet->setCellValue("S{$row}", $item->company_website);
+            $sheet->setCellValue("T{$row}", $item->linkedin_url);
+            $sheet->setCellValue("U{$row}", $item->is_operating_in_indonesia === null ? '' : ($item->is_operating_in_indonesia ? 'YA' : 'BELUM'));
+            $sheet->setCellValue("V{$row}", implode(', ', $item->interested_sezs ?? []));
+            $sheet->setCellValue("W{$row}", config("forum.info_sources.{$item->info_source}.0", $item->info_source));
+            $sheet->setCellValue("X{$row}", $item->agrees_future_contact ? 'YA' : 'TIDAK');
 
             // Alternating zebra color
             if ($row % 2 == 0) {
-                $sheet->getStyle("A{$row}:M{$row}")->getFill()
+                $sheet->getStyle("A{$row}:X{$row}")->getFill()
                     ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('FFF8FAFC');
             }
@@ -349,7 +374,7 @@ class AdminController extends Controller
         }
 
         // Auto-fit column widths
-        foreach (range('A', 'M') as $col) {
+        foreach (range('A', 'X') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
