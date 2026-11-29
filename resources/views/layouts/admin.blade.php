@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>@yield('title') – CMS Indonesia SEZ Outlook 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-blue-700 [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-700">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold">Langsung ke konten</a>
+    <header class="bg-[#820000] text-white sticky top-0 z-30 shadow-md border-b-2 border-amber-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-sm.png" width="136" height="96" alt="Dewan Nasional KEK">
+                <span class="font-extrabold text-xs sm:text-sm tracking-tight uppercase">Indonesia SEZ Outlook 2026 – CMS Panitia</span>
+            </div>
+            <form action="{{ route('admin.logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="px-3 py-1.5 rounded-full bg-black/20 hover:bg-black/40 text-xs font-bold transition-colors">Keluar</button>
+            </form>
+        </div>
+    </header>
+    @include('admin.partials.nav')
+
+    <main id="main" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        @if(session('success'))
+            <div role="status" class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-semibold">{{ session('success') }}</div>
+        @endif
+        @yield('content')
+    </main>
+    @stack('scripts')
+</body>
+</html>

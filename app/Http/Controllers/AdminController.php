@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Mail\BlastMessage;
+use App\Models\BlastCampaign;
+use App\Models\BlastDelivery;
 use App\Models\Registration;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,10 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class AdminController extends Controller
 {
@@ -25,6 +27,7 @@ class AdminController extends Controller
         if (session('admin_authenticated')) {
             return redirect()->route('admin.dashboard');
         }
+
         return view('admin.login');
     }
 
@@ -40,6 +43,7 @@ class AdminController extends Controller
         if ($adminPassword !== '' && hash_equals($adminPassword, $password)) {
             $request->session()->regenerate();
             session(['admin_authenticated' => true]);
+
             return redirect()->route('admin.dashboard')->with('success', 'Selamat datang di CMS Indonesia SEZ Outlook 2026');
         }
 
@@ -52,6 +56,7 @@ class AdminController extends Controller
     public function logout()
     {
         session()->forget('admin_authenticated');
+
         return redirect()->route('admin.login')->with('info', 'Anda telah keluar dari CMS.');
     }
 
@@ -60,7 +65,7 @@ class AdminController extends Controller
      */
     public function dashboard(Request $request)
     {
-        if (!session('admin_authenticated')) {
+        if (! session('admin_authenticated')) {
             return redirect()->route('admin.login');
         }
 
@@ -68,11 +73,11 @@ class AdminController extends Controller
 
         // Filter search
         if ($search = $request->input('search')) {
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('organization', 'like', "%{$search}%")
-                  ->orWhere('reg_code', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('organization', 'like', "%{$search}%")
+                    ->orWhere('reg_code', 'like', "%{$search}%");
             });
         }
 
@@ -118,7 +123,7 @@ class AdminController extends Controller
      */
     public function updateStatus(Request $request, $id)
     {
-        if (!session('admin_authenticated')) {
+        if (! session('admin_authenticated')) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
@@ -128,9 +133,10 @@ class AdminController extends Controller
         if (in_array($status, ['confirmed', 'under_review', 'approved', 'rejected'])) {
             $registration->status = $status;
             $registration->save();
+
             return response()->json([
                 'success' => true,
-                'message' => "Status pendaftar {$registration->reg_code} berhasil diubah menjadi " . strtoupper($status)
+                'message' => "Status pendaftar {$registration->reg_code} berhasil diubah menjadi ".strtoupper($status),
             ]);
         }
 
@@ -142,21 +148,21 @@ class AdminController extends Controller
      */
     public function toggleCheckIn($id)
     {
-        if (!session('admin_authenticated')) {
+        if (! session('admin_authenticated')) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
         $registration = Registration::findOrFail($id);
-        $registration->is_checked_in = !$registration->is_checked_in;
+        $registration->is_checked_in = ! $registration->is_checked_in;
         $registration->checked_in_at = $registration->is_checked_in ? now() : null;
         $registration->save();
 
         return response()->json([
             'success' => true,
             'is_checked_in' => $registration->is_checked_in,
-            'message' => $registration->is_checked_in 
-                ? "{$registration->full_name} berhasil check-in on-site." 
-                : "Check-in {$registration->full_name} dibatalkan."
+            'message' => $registration->is_checked_in
+                ? "{$registration->full_name} berhasil check-in on-site."
+                : "Check-in {$registration->full_name} dibatalkan.",
         ]);
     }
 
@@ -165,7 +171,7 @@ class AdminController extends Controller
      */
     public function destroy($id)
     {
-        if (!session('admin_authenticated')) {
+        if (! session('admin_authenticated')) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
@@ -175,7 +181,7 @@ class AdminController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Data pendaftaran {$code} berhasil dihapus."
+            'message' => "Data pendaftaran {$code} berhasil dihapus.",
         ]);
     }
 
@@ -185,7 +191,7 @@ class AdminController extends Controller
      */
     public function blast(Request $request): JsonResponse
     {
-        if (!session('admin_authenticated')) {
+        if (! session('admin_authenticated')) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
@@ -207,13 +213,15 @@ class AdminController extends Controller
             $testRecipient = config('mail.from.address');
 
             try {
-                Mail::to($testRecipient)->sendNow(
-                    new BlastMessage($registrations->first(), $validated['subject'], $validated['body'])
-                );
+                Mail::to($testRecipient)->send(new BlastMessage(
+                    $validated['subject'],
+                    $validated['body'],
+                    BlastDelivery::placeholderValues($registrations->first()),
+                ));
             } catch (\Throwable $e) {
-                Log::error('Blast test email failed: ' . $e->getMessage());
+                Log::error('Blast test email failed: '.$e->getMessage());
 
-                return response()->json(['error' => 'Email uji gagal dikirim: ' . $e->getMessage()], 500);
+                return response()->json(['error' => 'Email uji gagal dikirim: '.$e->getMessage()], 500);
             }
 
             return response()->json([
@@ -222,23 +230,17 @@ class AdminController extends Controller
             ]);
         }
 
-        // Diberi jeda 3 detik per email supaya tidak dianggap spam oleh Gmail
-        foreach ($registrations->values() as $index => $registration) {
-            Mail::to($registration->email)->later(
-                now()->addSeconds($index * 3),
-                new BlastMessage($registration, $validated['subject'], $validated['body'])
-            );
-        }
-
         $count = $registrations->count();
-        $estimatedMinutes = max(1, (int) ceil($count * 3 / 60));
+        $campaign = BlastCampaign::launch($validated['subject'], $validated['body'], "Pilihan manual: {$count} pendaftar publik", $registrations);
+        $estimatedMinutes = max(1, (int) ceil($count * BlastCampaign::SECONDS_BETWEEN_EMAILS / 60));
 
-        Log::info("Blast email queued: {$count} recipients, subject: {$validated['subject']}");
+        Log::info("Blast campaign {$campaign->id} queued: {$count} recipients, subject: {$validated['subject']}");
 
         return response()->json([
             'success' => true,
             'count' => $count,
-            'message' => "{$count} email masuk antrean. Perkiraan selesai ± {$estimatedMinutes} menit.",
+            'campaign_url' => route('admin.blasts.show', $campaign),
+            'message' => "{$count} email masuk antrean. Perkiraan selesai ± {$estimatedMinutes} menit. Pantau di menu Blasting.",
         ]);
     }
 
@@ -247,7 +249,7 @@ class AdminController extends Controller
      */
     public function exportExcel(Request $request)
     {
-        if (!session('admin_authenticated')) {
+        if (! session('admin_authenticated')) {
             return redirect()->route('admin.login');
         }
 
@@ -267,7 +269,7 @@ class AdminController extends Controller
 
         $items = $query->latest()->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Data Peserta SEZ 2026');
 
@@ -349,7 +351,7 @@ class AdminController extends Controller
             $sheet->setCellValue("I{$row}", $detailKategori);
             $sheet->setCellValue("J{$row}", strtoupper($item->attendance_type ?? 'LURING'));
             $sheet->setCellValue("K{$row}", strtoupper($item->status));
-            $sheet->setCellValue("L{$row}", $item->is_checked_in ? 'HADIR (' . ($item->checked_in_at ? $item->checked_in_at->format('H:i') : '') . ')' : 'BELUM');
+            $sheet->setCellValue("L{$row}", $item->is_checked_in ? 'HADIR ('.($item->checked_in_at ? $item->checked_in_at->format('H:i') : '').')' : 'BELUM');
             $sheet->setCellValue("M{$row}", $item->created_at->format('Y-m-d H:i:s'));
             $sheet->setCellValue("N{$row}", $item->country);
             $sheet->setCellValue("O{$row}", $item->email_lang === 'en' ? 'English' : 'Indonesia');
@@ -379,9 +381,9 @@ class AdminController extends Controller
         }
 
         // Output file using Laravel StreamedResponse
-        $fileName = 'Pendaftar_Indonesia_SEZ_Outlook_2026_' . date('Ymd_His') . '.xlsx';
+        $fileName = 'Pendaftar_Indonesia_SEZ_Outlook_2026_'.date('Ymd_His').'.xlsx';
 
-        return response()->streamDownload(function() use ($spreadsheet) {
+        return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);
             $writer->save('php://output');
         }, $fileName, [

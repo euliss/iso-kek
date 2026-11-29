@@ -1,28 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Undangan Khusus – CMS Indonesia SEZ Outlook 2026</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
-</head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
-    <header class="bg-[#820000] text-white sticky top-0 z-30 shadow-md border-b-2 border-amber-400">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <img class="h-8 w-auto object-contain brightness-0 invert" src="/logo-denas.png" alt="Logo KEK">
-                <span class="font-extrabold text-xs sm:text-sm tracking-tight uppercase">Indonesia SEZ Outlook 2026 – CMS Panitia</span>
-            </div>
-            <form action="{{ route('admin.logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="px-3 py-1.5 rounded-full bg-black/20 hover:bg-black/40 text-xs font-bold">Keluar</button>
-            </form>
-        </div>
-    </header>
-    @include('admin.partials.nav')
+@extends('layouts.admin')
 
+@section('title', 'Undangan Khusus')
+
+@section('content')
     @php
         $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none';
         $statusStyles = [
@@ -35,11 +15,7 @@
         $tierStyles = ['vvip' => 'bg-[#820000] text-white', 'vip' => 'bg-amber-400 text-slate-900', 'undangan' => 'bg-slate-200 text-slate-800'];
     @endphp
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
-        @if(session('success'))
-            <div role="status" class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-semibold">{{ session('success') }}</div>
-        @endif
         @if($errors->any() && ! $errors->manual->any())
             <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-xs">
                 @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
@@ -252,8 +228,10 @@
         </div>
 
         <div>{{ $invitations->links() }}</div>
-    </main>
 
+@endsection
+
+@push('scripts')
     <script>
         async function copyLink(button, link) {
             try {
@@ -267,5 +245,4 @@
             setTimeout(() => { button.textContent = original; }, 1500);
         }
     </script>
-</body>
-</html>
+@endpush

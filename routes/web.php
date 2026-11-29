@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminBlastController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminInvitationController;
 use App\Http\Controllers\InvitationRsvpController;
@@ -39,4 +40,10 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::get('/undangan/export', [AdminInvitationController::class, 'export'])->name('invitations.export');
     Route::post('/undangan/{invitation:id}/kurasi', [AdminInvitationController::class, 'curate'])->name('invitations.curate');
     Route::delete('/undangan/{invitation:id}', [AdminInvitationController::class, 'destroy'])->name('invitations.destroy');
+
+    Route::get('/blasting', [AdminBlastController::class, 'index'])->name('blasts.index');
+    Route::post('/blasting/pratinjau', [AdminBlastController::class, 'preview'])->middleware('throttle:60,1')->name('blasts.preview');
+    Route::post('/blasting', [AdminBlastController::class, 'send'])->middleware('throttle:10,1')->name('blasts.send');
+    Route::get('/blasting/{campaign}', [AdminBlastController::class, 'show'])->name('blasts.show');
+    Route::post('/blasting/{campaign}/kirim-ulang', [AdminBlastController::class, 'retryFailed'])->name('blasts.retry');
 });

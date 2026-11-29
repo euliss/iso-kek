@@ -541,7 +541,7 @@
                         closeBlastModal();
                         document.getElementById('blastSubject').value = '';
                         document.getElementById('blastBody').value = '';
-                        setTimeout(() => location.reload(), 1500);
+                        setTimeout(() => { window.location.href = data.campaign_url || window.location.href; }, 1500);
                     }
                 } else if (res.status === 429) {
                     alert('Terlalu sering mengirim. Tunggu 1 menit lalu coba lagi.');

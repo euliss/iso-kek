@@ -1,0 +1,296 @@
+@extends('layouts.admin')
+
+@section('title', 'Blasting & Log')
+
+@php
+    $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none';
+    $check = 'rounded border-slate-300 text-blue-700 focus:ring-blue-600';
+    $source = old('source', 'invitations');
+@endphp
+
+@section('content')
+    @if($errors->any())
+        <div role="alert" class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-xs">
+            @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('admin.blasts.send') }}" id="blastForm" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        @csrf
+        <input type="hidden" name="confirm_count" id="confirmCount" value="">
+
+        <div class="space-y-6">
+            {{-- 1. Penerima --}}
+            <fieldset class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
+                <legend class="sr-only">Penerima</legend>
+                <h2 class="text-sm font-extrabold text-slate-900">1. Penerima</h2>
+
+                <div class="flex flex-wrap gap-2">
+                    @foreach(['invitations' => 'Undangan khusus', 'registrations' => 'Pendaftar publik'] as $value => $label)
+                        <label class="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 cursor-pointer has-[:checked]:border-blue-700 has-[:checked]:bg-blue-50 font-semibold">
+                            <input type="radio" name="source" value="{{ $value }}" class="text-blue-700 focus:ring-blue-600" @checked($source === $value) data-audience>
+                            {{ $label }}
+                        </label>
+                    @endforeach
+                </div>
+
+                <div data-source-panel="invitations" class="space-y-3">
+                    <div>
+                        <div class="font-bold text-slate-700 mb-1.5">Kategori <span class="font-normal text-slate-400">(kosong = semua)</span></div>
+                        <div class="grid gap-1.5 sm:grid-cols-2">
+                            @foreach($categories as $key => $definition)
+                                <label class="flex items-start gap-2">
+                                    <input type="checkbox" name="categories[]" value="{{ $key }}" class="{{ $check }} mt-0.5" @checked(in_array($key, old('categories', []), true)) data-audience>
+                                    <span>{{ $definition['label'][0] }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-700 mb-1.5">Status <span class="font-normal text-slate-400">(kosong = semua)</span></div>
+                        <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+                            @foreach($invitationStatuses as $key => $label)
+                                <label class="flex items-center gap-2">
+                                    <input type="checkbox" name="statuses[]" value="{{ $key }}" class="{{ $check }}" @checked(in_array($key, old('statuses', []), true)) data-audience>
+                                    <span>{{ $label }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                    <p class="text-slate-500">Undangan yang diwakilkan menerima email lewat perwakilannya. Ajudan/protokol selalu mendapat tembusan (CC).</p>
+                </div>
+
+                <div data-source-panel="registrations" class="space-y-2">
+                    <div class="font-bold text-slate-700">Kategori <span class="font-normal text-slate-400">(kosong = semua)</span></div>
+                    <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+                        @foreach($publicTypes as $key => $label)
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" name="public_types[]" value="{{ $key }}" class="{{ $check }}" @checked(in_array($key, old('public_types', []), true)) data-audience>
+                                <span>{{ $label }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <p class="text-slate-500">Untuk memilih pendaftar satu per satu, centang mereka di tab Pendaftar Publik.</p>
+                </div>
+            </fieldset>
+
+            {{-- 2. Pesan --}}
+            <fieldset class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
+                <legend class="sr-only">Pesan</legend>
+                <h2 class="text-sm font-extrabold text-slate-900">2. Pesan</h2>
+                <div>
+                    <label for="subject" class="block font-bold text-slate-700 mb-1">Subjek *</label>
+                    <input type="text" id="subject" name="subject" value="{{ old('subject') }}" required maxlength="200" autocomplete="off"
+                        placeholder="[Indonesia SEZ Outlook 2026] Undangan untuk {nama}" class="{{ $input }}" data-audience>
+                </div>
+                <div>
+                    <label for="body" class="block font-bold text-slate-700 mb-1">Isi pesan *</label>
+                    <textarea id="body" name="body" rows="11" required maxlength="10000" class="{{ $input }} leading-relaxed" data-audience
+                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Mohon konfirmasi kehadiran melalui tautan berikut:&#10;{link}&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Outlook 2026">{{ old('body') }}</textarea>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                        <span>Sisipkan:</span>
+                        @foreach(['{nama}', '{jabatan}', '{instansi}', '{link}', '{kode}'] as $tag)
+                            <button type="button" data-insert="{{ $tag }}" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100 hover:bg-blue-100">{{ $tag }}</button>
+                        @endforeach
+                    </div>
+                    <p class="mt-1 text-[11px] text-slate-500"><code>{link}</code> = link RSVP masing-masing undangan. <code>{kode}</code> = kode registrasi pendaftar publik.</p>
+                </div>
+            </fieldset>
+
+            {{-- 3. Kirim --}}
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+                <h2 class="text-sm font-extrabold text-slate-900">3. Periksa lalu kirim</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="previewButton" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold transition-colors">Lihat pratinjau</button>
+                    <button type="submit" name="test" value="1" formnovalidate id="testButton" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold transition-colors">Kirim uji ke panitia</button>
+                    <button type="submit" id="sendButton" disabled class="px-4 py-2.5 rounded-xl bg-[#820000] hover:bg-[#6a0000] text-white font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Kirim ke penerima</button>
+                </div>
+                <p class="text-slate-500" id="sendHint">Tombol kirim aktif setelah pratinjau. Email dikirim bertahap 3 detik per penerima dan tidak bisa dibatalkan setelah masuk antrean.</p>
+            </div>
+        </div>
+
+        {{-- Pratinjau --}}
+        <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-3 lg:sticky lg:top-24 lg:self-start" aria-labelledby="previewTitle">
+            <h2 id="previewTitle" class="text-sm font-extrabold text-slate-900">Pratinjau</h2>
+            <div id="previewStatus" role="status" aria-live="polite" class="text-slate-500">Atur penerima dan pesan, lalu klik "Lihat pratinjau".</div>
+            <ul id="previewWarnings" class="space-y-1 text-amber-800"></ul>
+            <div id="previewRecipients" class="hidden max-h-56 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100"></div>
+            <div id="previewEmail" class="hidden">
+                <div class="font-bold text-slate-700 mb-1">Contoh email untuk penerima pertama</div>
+                <div class="text-slate-500 mb-2">Subjek: <span id="previewSubject" class="font-semibold text-slate-800"></span></div>
+                <iframe id="previewFrame" title="Pratinjau email" sandbox="" class="w-full h-[480px] rounded-xl border border-slate-200 bg-slate-100"></iframe>
+            </div>
+        </section>
+    </form>
+
+    {{-- Log kampanye --}}
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto" aria-labelledby="logTitle">
+        <h2 id="logTitle" class="text-sm font-extrabold text-slate-900 px-5 pt-5">Log blasting</h2>
+        <table class="mt-3 w-full text-left text-xs">
+            <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-y border-slate-200">
+                <tr>
+                    <th class="py-3 px-5">Waktu</th>
+                    <th class="py-3 px-4">Subjek</th>
+                    <th class="py-3 px-4">Penerima</th>
+                    <th class="py-3 px-4 text-right">Terkirim</th>
+                    <th class="py-3 px-4 text-right">Menunggu</th>
+                    <th class="py-3 px-4 text-right">Gagal</th>
+                    <th class="py-3 px-5"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 tabular-nums">
+                @forelse($campaigns as $campaign)
+                    @php($counts = $campaign->statusCounts())
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-5 whitespace-nowrap text-slate-500">{{ $campaign->created_at->format('d M Y H:i') }}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900 max-w-xs break-words">{{ $campaign->subject }}</td>
+                        <td class="py-3 px-4 text-slate-600 max-w-xs break-words">{{ $campaign->audience }}</td>
+                        <td class="py-3 px-4 text-right font-bold text-emerald-700">{{ $counts['sent'] }}</td>
+                        <td class="py-3 px-4 text-right text-slate-600">{{ $counts['queued'] }}</td>
+                        <td class="py-3 px-4 text-right font-bold {{ $counts['failed'] ? 'text-rose-700' : 'text-slate-400' }}">{{ $counts['failed'] }}</td>
+                        <td class="py-3 px-5 text-right"><a href="{{ route('admin.blasts.show', $campaign) }}" class="font-bold text-blue-700 hover:underline">Lihat detail</a></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="py-10 text-center text-slate-400">Belum ada blasting.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+        <div class="p-4">{{ $campaigns->links() }}</div>
+    </section>
+@endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const form = document.getElementById('blastForm');
+        const sendButton = document.getElementById('sendButton');
+        const confirmCount = document.getElementById('confirmCount');
+        const status = document.getElementById('previewStatus');
+        const warnings = document.getElementById('previewWarnings');
+        const list = document.getElementById('previewRecipients');
+        const emailBox = document.getElementById('previewEmail');
+        let previewCount = null;
+
+        function currentSource() {
+            const checked = form.querySelector('input[name="source"]:checked');
+            return checked ? checked.value : 'invitations';
+        }
+
+        function showSourcePanel() {
+            form.querySelectorAll('[data-source-panel]').forEach(function (panel) {
+                panel.hidden = panel.dataset.sourcePanel !== currentSource();
+                panel.querySelectorAll('input').forEach(function (input) { input.disabled = panel.hidden; });
+            });
+        }
+
+        // Ubah penerima atau pesan = pratinjau lama tidak berlaku
+        function invalidatePreview() {
+            previewCount = null;
+            confirmCount.value = '';
+            sendButton.disabled = true;
+            sendButton.textContent = 'Kirim ke penerima';
+        }
+
+        form.querySelectorAll('[data-audience]').forEach(function (field) {
+            field.addEventListener('input', invalidatePreview);
+            field.addEventListener('change', function () { showSourcePanel(); invalidatePreview(); });
+        });
+
+        form.querySelectorAll('[data-insert]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const area = document.getElementById('body');
+                const tag = button.dataset.insert;
+                const start = area.selectionStart ?? area.value.length;
+                area.value = area.value.slice(0, start) + tag + area.value.slice(area.selectionEnd ?? start);
+                area.focus();
+                area.selectionStart = area.selectionEnd = start + tag.length;
+                invalidatePreview();
+            });
+        });
+
+        document.getElementById('previewButton').addEventListener('click', async function () {
+            status.textContent = 'Memuat pratinjau…';
+            warnings.innerHTML = '';
+            const data = new FormData(form);
+            data.delete('test');
+
+            let response;
+            try {
+                response = await fetch(@json(route('admin.blasts.preview')), {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token()) },
+                    body: data,
+                });
+            } catch (error) {
+                status.textContent = 'Gagal menghubungi server. Coba lagi.';
+                return;
+            }
+
+            const result = await response.json().catch(function () { return {}; });
+            if (!response.ok) {
+                status.textContent = result.message || 'Filter tidak valid.';
+                return;
+            }
+
+            previewCount = result.count;
+            status.textContent = result.count + ' penerima · ' + result.audience;
+
+            (result.warnings || []).forEach(function (text) {
+                const item = document.createElement('li');
+                item.textContent = '⚠ ' + text;
+                warnings.appendChild(item);
+            });
+
+            list.innerHTML = '';
+            (result.recipients || []).forEach(function (recipient) {
+                const row = document.createElement('div');
+                row.className = 'px-3 py-2';
+                const name = document.createElement('div');
+                name.className = 'font-semibold text-slate-800';
+                name.textContent = recipient.name;
+                const email = document.createElement('div');
+                email.className = 'text-slate-500 break-all';
+                email.textContent = recipient.email + (recipient.cc ? ' · CC ' + recipient.cc : '');
+                row.append(name, email);
+                list.appendChild(row);
+            });
+            if (result.count > 100) {
+                const more = document.createElement('div');
+                more.className = 'px-3 py-2 text-slate-500';
+                more.textContent = '… dan ' + (result.count - 100) + ' penerima lain';
+                list.appendChild(more);
+            }
+            list.classList.toggle('hidden', result.count === 0);
+
+            if (result.email_html) {
+                document.getElementById('previewSubject').textContent = result.email_subject || '';
+                document.getElementById('previewFrame').srcdoc = result.email_html;
+                emailBox.classList.remove('hidden');
+            } else {
+                emailBox.classList.add('hidden');
+            }
+
+            const canSend = result.count > 0 && result.count <= {{ \App\Models\BlastCampaign::MAX_RECIPIENTS }}
+                && document.getElementById('subject').value.trim() !== '' && document.getElementById('body').value.trim() !== '';
+            sendButton.disabled = !canSend;
+            confirmCount.value = canSend ? result.count : '';
+            sendButton.textContent = canSend ? 'Kirim ke ' + result.count + ' penerima' : 'Kirim ke penerima';
+        });
+
+        form.addEventListener('submit', function (event) {
+            const isTest = event.submitter && event.submitter.name === 'test';
+            if (isTest) {
+                return;
+            }
+            if (previewCount === null || !confirm('Kirim email ke ' + previewCount + ' penerima?\n\nSetelah masuk antrean, pengiriman tidak bisa dibatalkan.')) {
+                event.preventDefault();
+                return;
+            }
+            sendButton.disabled = true;
+            sendButton.textContent = 'Mengirim…';
+        });
+
+        showSourcePanel();
+    })();
+</script>
+@endpush

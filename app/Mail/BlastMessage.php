@@ -2,63 +2,52 @@
 
 namespace App\Mail;
 
-use App\Models\Registration;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
 
 /**
- * Email blasting panitia ke peserta terpilih.
- * Dikirim lewat antrean (queue) supaya halaman admin tidak menunggu ratusan email terkirim.
+ * Email blasting panitia. Dikirim oleh job SendBlastDelivery (yang mencatat terkirim/gagal),
+ * jadi mailable ini sendiri tidak masuk antrean.
  */
-class BlastMessage extends Mailable implements ShouldQueue
+class BlastMessage extends Mailable
 {
-    use Queueable, SerializesModels;
-
     /**
-     * Jumlah percobaan ulang bila SMTP gagal sementara.
+     * @param  array<string, string>  $values  Pengganti placeholder, mis. ['{nama}' => 'Budi']
      */
-    public int $tries = 3;
-
-    /**
-     * Jeda (detik) antar percobaan ulang.
-     *
-     * @var array<int, int>
-     */
-    public array $backoff = [60, 300];
-
-    /**
-     * Lewati (bukan gagal) bila peserta sudah dihapus sebelum email terkirim.
-     */
-    public bool $deleteWhenMissingModels = true;
-
     public function __construct(
-        public Registration $registration,
         public string $subjectTemplate,
         public string $bodyTemplate,
+        public array $values = [],
     ) {}
 
     /**
-     * Ganti placeholder {nama}, {kode}, {instansi}, {jabatan} dengan data peserta.
+     * Ganti {nama}, {jabatan}, {instansi}, {kode}, {link} dengan data penerima.
+     *
+     * @param  array<string, string>  $values
      */
-    public static function personalize(string $text, Registration $registration): string
+    public static function personalize(string $text, array $values): string
     {
-        return strtr($text, [
-            '{nama}' => (string) $registration->full_name,
-            '{kode}' => (string) $registration->reg_code,
-            '{instansi}' => (string) $registration->organization,
-            '{jabatan}' => (string) $registration->job_title,
-        ]);
+        return strtr($text, $values);
+    }
+
+    /**
+     * Isi pesan aman (di-escape), baris baru dipertahankan, URL dijadikan tautan.
+     */
+    public static function bodyHtml(string $text): string
+    {
+        $escaped = nl2br(e($text));
+
+        return (string) preg_replace(
+            '~(https?://[^\s<]+[^\s<.,;:!?)\]])~u',
+            '<a href="$1" style="color:#1A3BC7; font-weight:600;">$1</a>',
+            $escaped,
+        );
     }
 
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: self::personalize($this->subjectTemplate, $this->registration),
-        );
+        return new Envelope(subject: self::personalize($this->subjectTemplate, $this->values));
     }
 
     public function content(): Content
@@ -66,8 +55,10 @@ class BlastMessage extends Mailable implements ShouldQueue
         return new Content(
             view: 'emails.blast',
             with: [
-                'registration' => $this->registration,
-                'bodyText' => self::personalize($this->bodyTemplate, $this->registration),
+                'bodyHtml' => self::bodyHtml(self::personalize($this->bodyTemplate, $this->values)),
+                'lang' => 'id',
+                'showEventDetails' => false,
+                'showClosing' => false,
             ],
         );
     }

@@ -25,7 +25,9 @@
             @endif
 
             <p style="margin:18px 0 0;">{{ __('email.contact_line', ['email' => $event['contact_email'], 'phone' => $event['contact_phone']], $lang ?? 'id') }}</p>
-            <p style="margin:18px 0 0;">{{ __('email.closing', [], $lang ?? 'id') }}<br><strong>{{ __('email.signature', [], $lang ?? 'id') }}</strong></p>
+            @if($showClosing ?? true)
+                <p style="margin:18px 0 0;">{{ __('email.closing', [], $lang ?? 'id') }}<br><strong>{{ __('email.signature', [], $lang ?? 'id') }}</strong></p>
+            @endif
         </div>
         <div style="background:#f8fafc; border-top:1px solid #e2e8f0; padding:16px 24px; text-align:center; font-size:12px; color:#64748b;">
             {{ __('email.footer', [], $lang ?? 'id') }}
