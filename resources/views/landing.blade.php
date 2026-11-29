@@ -530,7 +530,6 @@
           </div>
 
         </div>
-        <p class="mt-6 text-center text-xs text-slate-500" data-i18n="reg_invite_note">Tamu undangan (pejabat, perwakilan negara, mitra, dan pengisi acara) mendaftar melalui link undangan yang dikirim panitia.</p>
       </div>
     </section>
 
@@ -714,7 +713,6 @@
         btn_reg_investor: 'Daftar sebagai Investor',
         btn_reg_media: 'Daftar sebagai Media',
         btn_reg_general: 'Daftar sebagai Peserta Umum',
-        reg_invite_note: 'Tamu undangan (pejabat, perwakilan negara, mitra, dan pengisi acara) mendaftar melalui link undangan yang dikirim panitia.',
         sec7_title: 'Informasi penting sebelum Anda hadir.',
         sec7_desc: 'Rincian informasi untuk membantu persiapan kehadiran Anda di Indonesia SEZ Outlook 2026.',
         faq_1_q: 'Apa itu Indonesia SEZ Outlook 2026?',
@@ -813,7 +811,6 @@
         btn_reg_investor: 'Register as Investor',
         btn_reg_media: 'Register as Media',
         btn_reg_general: 'Register as General Attendee',
-        reg_invite_note: 'Invited guests (officials, foreign representatives, partners, and speakers) register through the invitation link sent by the committee.',
         sec7_title: 'Good to know before you go.',
         sec7_desc: 'Details to help you prepare for Indonesia SEZ Outlook 2026.',
         faq_1_q: 'What is Indonesia SEZ Outlook 2026?',
