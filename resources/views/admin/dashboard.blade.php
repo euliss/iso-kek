@@ -117,12 +117,18 @@
                     @endif
                 </div>
 
-                <!-- Export Excel Button -->
-                <div>
+                <!-- Export Excel Button & status antrean email -->
+                <div class="flex flex-col items-stretch md:items-end gap-1.5">
                     <a href="{{ route('admin.export.excel', request()->all()) }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                         <span>Tarik Data Excel (.xlsx)</span>
                     </a>
+                    <div class="text-[10px] font-semibold text-slate-500" title="Email blasting yang masih menunggu dikirim / gagal setelah 3x percobaan">
+                        📨 Antrean email: <span class="text-slate-800">{{ $mailQueue['pending'] }} menunggu</span>
+                        @if($mailQueue['failed'] > 0)
+                            · <span class="text-rose-600">{{ $mailQueue['failed'] }} gagal</span>
+                        @endif
+                    </div>
                 </div>
             </form>
         </div>
@@ -133,6 +139,9 @@
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider">
+                            <th class="py-3 pl-4 pr-1 w-8">
+                                <input type="checkbox" id="checkAllPage" onchange="toggleAllOnPage(this.checked)" title="Pilih semua di halaman ini" class="rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer">
+                            </th>
                             <th class="py-3 px-4">No</th>
                             <th class="py-3 px-4">ID Registrasi</th>
                             <th class="py-3 px-4">Nama Lengkap & Kontak</th>
@@ -147,6 +156,11 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse($registrations as $index => $item)
                             <tr class="hover:bg-slate-50/80 transition-colors" id="row-{{ $item->id }}">
+                                <td class="py-3 pl-4 pr-1">
+                                    <input type="checkbox" class="blast-check rounded border-slate-300 text-blue-700 focus:ring-blue-600 cursor-pointer"
+                                        value="{{ $item->id }}" data-name="{{ $item->full_name }}" data-email="{{ $item->email }}" data-code="{{ $item->reg_code }}"
+                                        onchange="toggleOne(this)">
+                                </td>
                                 <td class="py-3 px-4 text-slate-400 font-medium">{{ $registrations->firstItem() + $index }}</td>
                                 <td class="py-3 px-4">
                                     <span class="font-mono font-bold text-blue-900 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
@@ -207,7 +221,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="py-8 text-center text-slate-400">
+                                <td colspan="10" class="py-8 text-center text-slate-400">
                                     Belum ada data pendaftar yang cocok dengan filter.
                                 </td>
                             </tr>
@@ -224,6 +238,72 @@
             @endif
         </div>
     </main>
+
+
+    <!-- Bar Pilihan Blasting (muncul bila ada peserta dipilih) -->
+    <div id="blastBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 px-5 py-3 flex items-center gap-4 text-xs font-semibold">
+        <span>✉️ <span id="blastCount">0</span> peserta dipilih</span>
+        <button type="button" onclick="clearSelection()" class="text-slate-300 hover:text-white underline">Kosongkan</button>
+        <button type="button" onclick="openBlastModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold">
+            Kirim Email
+        </button>
+    </div>
+
+    <!-- Modal Tulis Email Blasting -->
+    <div id="blastModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h2 class="font-extrabold text-slate-900 text-sm">Kirim Email ke Peserta</h2>
+                    <p class="text-[11px] text-slate-500">Dikirim dari {{ config('mail.from.address') }} · jeda 3 detik per email</p>
+                </div>
+                <button type="button" onclick="closeBlastModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+            </div>
+
+            <div class="px-6 py-4 space-y-4 overflow-y-auto text-xs">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="font-bold text-slate-700 uppercase">Penerima (<span id="blastModalCount">0</span>)</label>
+                        <span class="text-[10px] text-slate-400">Klik × untuk mengeluarkan dari daftar</span>
+                    </div>
+                    <div id="blastRecipients" class="max-h-32 overflow-y-auto border border-slate-200 rounded-xl p-2 flex flex-wrap gap-1.5 bg-slate-50"></div>
+                </div>
+
+                <div>
+                    <label for="blastSubject" class="block font-bold text-slate-700 uppercase mb-1">Subjek *</label>
+                    <input type="text" id="blastSubject" maxlength="200" placeholder="[Indonesia SEZ Outlook 2026] Informasi untuk {nama}"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="blastBody" class="block font-bold text-slate-700 uppercase mb-1">Isi Pesan *</label>
+                    <textarea id="blastBody" rows="9" maxlength="10000"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none leading-relaxed"
+                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Tulis pesan Anda di sini...&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Outlook 2026"></textarea>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
+                        <span>Sisipkan data peserta:</span>
+                        <button type="button" onclick="insertPlaceholder('{nama}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{nama}</button>
+                        <button type="button" onclick="insertPlaceholder('{kode}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{kode}</button>
+                        <button type="button" onclick="insertPlaceholder('{instansi}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{instansi}</button>
+                        <button type="button" onclick="insertPlaceholder('{jabatan}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{jabatan}</button>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2 text-[11px] leading-relaxed">
+                    ⚠️ Email yang sudah masuk antrean <strong>tidak bisa dibatalkan</strong> dari halaman ini. Biasakan klik <strong>Kirim Uji</strong> dulu untuk melihat hasilnya di inbox panitia.
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row justify-end gap-2">
+                <button type="button" id="blastTestBtn" onclick="sendBlast(true)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs">
+                    Kirim Uji ke Panitia
+                </button>
+                <button type="button" id="blastSendBtn" onclick="sendBlast(false)" class="px-5 py-2.5 rounded-xl bg-[#820000] hover:bg-[#6a0000] text-white font-bold text-xs">
+                    Kirim ke <span id="blastSendCount">0</span> Peserta
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- AJAX Scripts -->
     <script>
@@ -299,12 +379,173 @@
                 const data = await res.json();
                 if (data.success) {
                     document.getElementById(`row-${id}`).remove();
+                    delete blastSelection[id];
+                    saveSelection();
                     showToast(data.message, '🗑️');
                 }
             } catch (e) {
                 alert('Gagal menghapus data');
             }
         }
+
+        // ===== Email Blasting: pilihan disimpan di browser supaya tetap ada saat pindah halaman/filter =====
+        const BLAST_KEY = 'isoKekBlastSelection';
+        let blastSelection = loadSelection();
+
+        function loadSelection() {
+            try {
+                return JSON.parse(localStorage.getItem(BLAST_KEY) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveSelection() {
+            try {
+                localStorage.setItem(BLAST_KEY, JSON.stringify(blastSelection));
+            } catch (e) { /* storage penuh/dinonaktifkan: pilihan hanya bertahan di halaman ini */ }
+            renderSelection();
+        }
+
+        function toggleOne(checkbox) {
+            if (checkbox.checked) {
+                blastSelection[checkbox.value] = { name: checkbox.dataset.name, email: checkbox.dataset.email, code: checkbox.dataset.code };
+            } else {
+                delete blastSelection[checkbox.value];
+            }
+            saveSelection();
+        }
+
+        function toggleAllOnPage(checked) {
+            document.querySelectorAll('.blast-check').forEach(cb => {
+                cb.checked = checked;
+                if (checked) {
+                    blastSelection[cb.value] = { name: cb.dataset.name, email: cb.dataset.email, code: cb.dataset.code };
+                } else {
+                    delete blastSelection[cb.value];
+                }
+            });
+            saveSelection();
+        }
+
+        function clearSelection() {
+            blastSelection = {};
+            saveSelection();
+        }
+
+        function removeFromSelection(id) {
+            delete blastSelection[id];
+            saveSelection();
+            if (Object.keys(blastSelection).length === 0) {
+                closeBlastModal();
+            }
+        }
+
+        function renderSelection() {
+            const ids = Object.keys(blastSelection);
+            const count = ids.length;
+
+            document.querySelectorAll('.blast-check').forEach(cb => { cb.checked = !!blastSelection[cb.value]; });
+            const pageBoxes = document.querySelectorAll('.blast-check');
+            const checkAll = document.getElementById('checkAllPage');
+            if (checkAll) {
+                checkAll.checked = pageBoxes.length > 0 && [...pageBoxes].every(cb => cb.checked);
+            }
+
+            document.getElementById('blastBar').classList.toggle('hidden', count === 0);
+            ['blastCount', 'blastModalCount', 'blastSendCount'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.textContent = count; }
+            });
+
+            const list = document.getElementById('blastRecipients');
+            list.innerHTML = '';
+            ids.forEach(id => {
+                const person = blastSelection[id];
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg pl-2 pr-1 py-0.5 text-[11px]';
+                chip.title = person.email;
+                const label = document.createElement('span');
+                label.textContent = person.name;
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'text-slate-400 hover:text-rose-600 px-1 font-bold';
+                remove.textContent = '×';
+                remove.onclick = () => removeFromSelection(id);
+                chip.append(label, remove);
+                list.appendChild(chip);
+            });
+        }
+
+        function openBlastModal() {
+            if (Object.keys(blastSelection).length === 0) return;
+            document.getElementById('blastModal').classList.remove('hidden');
+        }
+
+        function closeBlastModal() {
+            document.getElementById('blastModal').classList.add('hidden');
+        }
+
+        function insertPlaceholder(tag) {
+            const area = document.getElementById('blastBody');
+            const start = area.selectionStart ?? area.value.length;
+            area.value = area.value.slice(0, start) + tag + area.value.slice(area.selectionEnd ?? start);
+            area.focus();
+            area.selectionStart = area.selectionEnd = start + tag.length;
+        }
+
+        async function sendBlast(isTest) {
+            const ids = Object.keys(blastSelection).map(Number);
+            const subject = document.getElementById('blastSubject').value.trim();
+            const body = document.getElementById('blastBody').value.trim();
+
+            if (ids.length === 0) { alert('Belum ada peserta yang dipilih.'); return; }
+            if (!subject || !body) { alert('Subjek dan isi pesan wajib diisi.'); return; }
+            if (ids.length > 500) { alert('Maksimal 500 penerima sekali kirim (batas harian Gmail ±2.000). Kurangi pilihan dulu.'); return; }
+            if (!isTest && !confirm(`Kirim email "${subject}" ke ${ids.length} peserta?\n\nSetelah masuk antrean, pengiriman tidak bisa dibatalkan.`)) return;
+
+            const btn = document.getElementById(isTest ? 'blastTestBtn' : 'blastSendBtn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.textContent = 'Mengirim...';
+
+            try {
+                const res = await fetch('{{ route('admin.blast') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ ids, subject, body, test: isTest })
+                });
+                const data = await res.json().catch(() => ({}));
+
+                if (res.ok && data.success) {
+                    showToast(data.message, isTest ? '🧪' : '📨');
+                    if (!isTest) {
+                        clearSelection();
+                        closeBlastModal();
+                        document.getElementById('blastSubject').value = '';
+                        document.getElementById('blastBody').value = '';
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                } else if (res.status === 429) {
+                    alert('Terlalu sering mengirim. Tunggu 1 menit lalu coba lagi.');
+                } else {
+                    const firstError = data.errors ? Object.values(data.errors)[0][0] : null;
+                    alert(data.error || firstError || data.message || 'Gagal mengirim email.');
+                }
+            } catch (e) {
+                alert('Gagal menghubungkan ke server');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                renderSelection();
+            }
+        }
+
+        renderSelection();
     </script>
 </body>
 </html>

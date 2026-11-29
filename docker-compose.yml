@@ -21,6 +21,23 @@ services:
       - caddy_data:/data
       - caddy_config:/config
 
+  # Kurir email: mengambil antrean email blasting & mengirimnya satu per satu
+  worker:
+    image: iso-kek:latest
+    container_name: iso-kek-worker
+    restart: unless-stopped
+    pull_policy: never
+    command: ["worker"]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    volumes:
+      - ./.env:/app/.env:ro
+      - ./data/database:/app/database/data
+      - ./data/logs:/app/storage/logs
+
 volumes:
   caddy_data:
   caddy_config:

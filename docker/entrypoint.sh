@@ -1,7 +1,11 @@
 #!/bin/sh
-# Dijalankan setiap container start: siapkan folder, migrate database, cache config, lalu jalankan web server
+# Dijalankan setiap container start.
+#   tanpa argumen  -> web   : siapkan folder, migrate database, cache config, jalankan FrankenPHP
+#   argumen worker -> worker: proses antrean email (blasting), TIDAK menjalankan migrate
 set -e
 cd /app
+
+ROLE="${1:-web}"
 
 if [ ! -f .env ]; then
     echo "ERROR: file .env tidak ditemukan. Mount .env ke /app/.env (lihat docker-compose.yml)."
@@ -16,19 +20,25 @@ mkdir -p database/data \
     storage/framework/views \
     bootstrap/cache
 
-# Buat file SQLite kosong kalau belum ada (deploy pertama)
-DB_FILE="${DB_DATABASE:-/app/database/data/database.sqlite}"
-if [ ! -f "$DB_FILE" ]; then
-    echo "Membuat database SQLite baru: $DB_FILE"
-    touch "$DB_FILE"
+if [ "$ROLE" = "web" ]; then
+    # Buat file SQLite kosong kalau belum ada (deploy pertama)
+    DB_FILE="${DB_DATABASE:-/app/database/data/database.sqlite}"
+    if [ ! -f "$DB_FILE" ]; then
+        echo "Membuat database SQLite baru: $DB_FILE"
+        touch "$DB_FILE"
+    fi
+
+    # Migration aman diulang (hanya menambah tabel yang belum ada). TIDAK menjalankan seeder.
+    php artisan migrate --force --no-interaction
 fi
 
-# Jalankan migration (aman diulang, hanya menambah tabel yang belum ada). TIDAK menjalankan seeder.
-php artisan migrate --force --no-interaction
-
-# Cache config/route/view supaya cepat. .env dibaca ulang setiap container restart.
-php artisan optimize:clear > /dev/null
+# Cache config/route/view. config:cache selalu membaca ulang .env, jadi perubahan .env ikut setelah restart.
 php artisan optimize
+
+if [ "$ROLE" = "worker" ]; then
+    echo "Worker antrean email siap."
+    exec php artisan queue:work --sleep=3 --tries=3 --max-time=3600 --no-interaction
+fi
 
 echo "Aplikasi siap. Menjalankan FrankenPHP..."
 exec frankenphp run --config /etc/caddy/Caddyfile --adapter caddyfile

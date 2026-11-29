@@ -20,4 +20,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/registrations/{id}/check-in', [AdminController::class, 'toggleCheckIn'])->name('registrations.checkin');
     Route::delete('/registrations/{id}', [AdminController::class, 'destroy'])->name('registrations.destroy');
     Route::get('/export-excel', [AdminController::class, 'exportExcel'])->name('export.excel');
+    Route::post('/blast', [AdminController::class, 'blast'])->middleware('throttle:10,1')->name('blast');
 });
