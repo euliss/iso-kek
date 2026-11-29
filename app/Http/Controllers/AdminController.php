@@ -208,10 +208,9 @@ class AdminController extends Controller
             'H1' => 'No Kontak / WhatsApp',
             'I1' => 'Kategori / Sektor Usaha',
             'J1' => 'Tipe Kehadiran',
-            'K1' => '1-on-1 Matching',
-            'L1' => 'Status Verifikasi',
-            'M1' => 'Check-in Onsite',
-            'N1' => 'Waktu Pendaftaran',
+            'K1' => 'Status Verifikasi',
+            'L1' => 'Check-in Onsite',
+            'M1' => 'Waktu Pendaftaran',
         ];
 
         foreach ($headers as $cell => $text) {
@@ -241,7 +240,7 @@ class AdminController extends Controller
             ],
         ];
 
-        $sheet->getStyle('A1:N1')->applyFromArray($headerStyle);
+        $sheet->getStyle('A1:M1')->applyFromArray($headerStyle);
         $sheet->getRowDimension(1)->setRowHeight(28);
 
         // Fill data
@@ -261,14 +260,13 @@ class AdminController extends Controller
             $sheet->setCellValue("H{$row}", "'".$item->phone);
             $sheet->setCellValue("I{$row}", $detailKategori);
             $sheet->setCellValue("J{$row}", strtoupper($item->attendance_type ?? 'LURING'));
-            $sheet->setCellValue("K{$row}", $item->business_matching_need ? 'YA' : 'TIDAK');
-            $sheet->setCellValue("L{$row}", strtoupper($item->status));
-            $sheet->setCellValue("M{$row}", $item->is_checked_in ? 'HADIR (' . ($item->checked_in_at ? $item->checked_in_at->format('H:i') : '') . ')' : 'BELUM');
-            $sheet->setCellValue("N{$row}", $item->created_at->format('Y-m-d H:i:s'));
+            $sheet->setCellValue("K{$row}", strtoupper($item->status));
+            $sheet->setCellValue("L{$row}", $item->is_checked_in ? 'HADIR (' . ($item->checked_in_at ? $item->checked_in_at->format('H:i') : '') . ')' : 'BELUM');
+            $sheet->setCellValue("M{$row}", $item->created_at->format('Y-m-d H:i:s'));
 
             // Alternating zebra color
             if ($row % 2 == 0) {
-                $sheet->getStyle("A{$row}:N{$row}")->getFill()
+                $sheet->getStyle("A{$row}:M{$row}")->getFill()
                     ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('FFF8FAFC');
             }
@@ -277,7 +275,7 @@ class AdminController extends Controller
         }
 
         // Auto-fit column widths
-        foreach (range('A', 'N') as $col) {
+        foreach (range('A', 'M') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 

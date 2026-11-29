@@ -37,7 +37,7 @@
             <div class="greeting">Yth. Bapak/Ibu {{ $registration->full_name }},</div>
             <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 16px;">
                 @if($registration->type === 'investor')
-                    Terima kasih telah mendaftar pada jalur <strong>Investor & Mitra Strategis</strong>. Pendaftaran Anda telah kami terima dan saat ini sedang dalam proses kurasi oleh Tim Business Matching Sekretariat Dewan KEK.
+                    Terima kasih telah mendaftar pada jalur <strong>Investor & Mitra Strategis</strong>. Pendaftaran Anda telah kami terima dan saat ini sedang dalam proses kurasi oleh Panitia Indonesia SEZ Outlook 2026.
                 @else
                     Terima kasih atas partisipasi Anda. Pendaftaran Anda untuk menghadiri <strong>Indonesia SEZ Outlook 2026</strong> telah <strong>BERHASIL TERKONFIRMASI</strong>.
                 @endif

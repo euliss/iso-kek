@@ -24,7 +24,6 @@ class DatabaseSeeder extends Seeder
             'email_lang' => 'en',
             'business_sector' => 'Industri Manufaktur & Hilirisasi',
             'attendance_type' => 'luring',
-            'business_matching_need' => true,
             'investment_range' => '> 500 Miliar IDR',
             'status' => 'under_review',
         ]);
@@ -41,7 +40,6 @@ class DatabaseSeeder extends Seeder
             'email_lang' => 'id',
             'business_sector' => 'Pelayanan Kesehatan & Medical Tourism',
             'attendance_type' => 'luring',
-            'business_matching_need' => true,
             'investment_range' => '200 - 500 Miliar IDR',
             'status' => 'approved',
         ]);

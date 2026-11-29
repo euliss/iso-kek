@@ -179,9 +179,6 @@
                                     <span class="font-semibold uppercase text-slate-700">
                                         {{ $item->attendance_type }}
                                     </span>
-                                    @if($item->business_matching_need)
-                                        <div class="text-[10px] text-blue-600 font-bold mt-0.5">⭐ 1-on-1 Meeting</div>
-                                    @endif
                                 </td>
                                 <td class="py-3 px-4">
                                     <select onchange="updateStatus({{ $item->id }}, this.value)" class="text-xs font-bold rounded-lg border px-2 py-1 focus:ring-2 focus:ring-blue-600 cursor-pointer

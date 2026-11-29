@@ -742,7 +742,7 @@
               <option value="luring">Luring (Tatap Muka di Hotel Borobudur)</option>
               <option value="daring">Daring (Online Interactive)</option>
             </select>
-            <p class="text-[10px] text-amber-700 mt-1 font-normal" data-i18n="form_att_hint">*Kehadiran luring melewati kurasi Tim Business Matching KEK.</p>
+            <p class="text-[10px] text-amber-700 mt-1 font-normal" data-i18n="form_att_hint">*Kehadiran luring melewati kurasi Panitia Indonesia SEZ Outlook 2026.</p>
           </div>
 
           <div>
@@ -756,12 +756,6 @@
             </select>
           </div>
 
-          <div class="bg-blue-50/70 p-3 rounded-xl border border-blue-200 flex items-start gap-2">
-            <input type="checkbox" id="matchNeed" name="business_matching_need" value="1" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue">
-            <label for="matchNeed" class="text-xs text-slate-700 font-semibold cursor-pointer" data-i18n="form_match">
-              Saya berminat mengikuti konsultasi bisnis 1-on-1 dengan Pengelola KEK.
-            </label>
-          </div>
         </div>
 
         <div>
@@ -956,9 +950,8 @@
         form_country: 'Negara Asal',
         form_sector: 'Sektor Usaha Investasi *',
         form_att: 'Jenis Kehadiran *',
-        form_att_hint: '*Kehadiran luring melewati kurasi Tim Business Matching KEK.',
+        form_att_hint: '*Kehadiran luring melewati kurasi Panitia Indonesia SEZ Outlook 2026.',
         form_inv_range: 'Perkiraan Nilai Investasi (Opsional)',
-        form_match: 'Saya berminat mengikuti konsultasi bisnis 1-on-1 dengan Pengelola KEK.',
         form_lang: 'Bahasa Email',
         btn_cancel: 'Batal',
         btn_submit: 'Kirim Pendaftaran'
@@ -1071,9 +1064,8 @@
         form_country: 'Country of Origin',
         form_sector: 'Investment Sector *',
         form_att: 'Attendance Type *',
-        form_att_hint: '*In-person attendance is subject to SEZ Business Matching Team curation.',
+        form_att_hint: '*In-person attendance is subject to curation by the Indonesia SEZ Outlook 2026 Committee.',
         form_inv_range: 'Estimated Investment Value (Optional)',
-        form_match: 'I am interested in a 1-on-1 business consultation with SEZ management.',
         form_lang: 'Email Language',
         btn_cancel: 'Cancel',
         btn_submit: 'Submit Registration'

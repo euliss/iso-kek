@@ -63,7 +63,6 @@ class RegistrationController extends Controller
             // Specific for Investor
             'business_sector' => 'nullable|string|max:255',
             'attendance_type' => 'nullable|in:luring,daring',
-            'business_matching_need' => 'nullable|boolean',
             'investment_range' => 'nullable|string|max:100',
         ]);
 
@@ -110,7 +109,6 @@ class RegistrationController extends Controller
             'country' => $validated['country'] ?? 'Indonesia',
             'business_sector' => $validated['business_sector'] ?? null,
             'attendance_type' => $validated['attendance_type'] ?? 'luring',
-            'business_matching_need' => (bool) ($request->business_matching_need ?? false),
             'investment_range' => $validated['investment_range'] ?? null,
             'status' => $initialStatus,
         ]);
@@ -129,7 +127,7 @@ class RegistrationController extends Controller
             'status' => 'success',
             'title' => 'Pendaftaran Berhasil!',
             'message' => $registration->type === 'investor' 
-                ? 'Terima kasih telah mendaftar. Data profil investasi Anda telah kami terima untuk proses kurasi oleh Tim Business Matching KEK.'
+                ? 'Terima kasih telah mendaftar. Data profil investasi Anda telah kami terima untuk proses kurasi oleh Panitia Indonesia SEZ Outlook 2026.'
                 : 'Pendaftaran Anda telah berhasil terkonfirmasi. Bukti registrasi dan E-Pass telah dikirimkan ke email Anda.',
             'registration' => $registration,
             'email_preview_html' => $emailHtml,

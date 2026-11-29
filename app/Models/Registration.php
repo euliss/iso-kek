@@ -12,7 +12,6 @@ class Registration extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'business_matching_need' => 'boolean',
         'is_checked_in' => 'boolean',
         'checked_in_at' => 'datetime',
     ];
