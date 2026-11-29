@@ -11,15 +11,17 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
     <!-- Top Admin Bar -->
-    <header class="bg-[#820000] text-white sticky top-0 z-30 shadow-md border-b-2 border-amber-400">
+    <header class="bg-[#2D3B82] bg-[url('/img/kv-bg.jpg')] bg-cover bg-center text-white sticky top-0 z-30 shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <img class="h-8 w-auto object-contain brightness-0 invert" src="/logo-denas.png" alt="Logo KEK">
+                <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-01-sm.png" width="334" height="96" alt="Dewan Nasional KEK">
+                <span class="h-7 w-px bg-white/60" aria-hidden="true"></span>
+                <img class="h-9 w-auto object-contain" src="/img/logo-iso-white.png" width="180" height="210" alt="Indonesia SEZ Outlook 2026">
                 <span class="font-extrabold text-xs sm:text-sm tracking-tight text-white uppercase">Indonesia SEZ Outlook 2026 – CMS Panitia</span>
             </div>
 
             <div class="flex items-center gap-4 text-xs font-semibold">
-                <a href="{{ route('landing') }}" target="_blank" class="text-amber-200 hover:text-white flex items-center gap-1 font-bold">
+                <a href="{{ route('landing') }}" target="_blank" class="text-blue-100 hover:text-white flex items-center gap-1 font-bold">
                     <span>Lihat Halaman Publik</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                 </a>
@@ -311,7 +313,7 @@
                 <button type="button" id="blastTestBtn" onclick="sendBlast(true)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs">
                     Kirim Uji ke Panitia
                 </button>
-                <button type="button" id="blastSendBtn" onclick="sendBlast(false)" class="px-5 py-2.5 rounded-xl bg-[#820000] hover:bg-[#6a0000] text-white font-bold text-xs">
+                <button type="button" id="blastSendBtn" onclick="sendBlast(false)" class="px-5 py-2.5 rounded-xl bg-[#2D3B82] hover:bg-[#1F2A66] text-white font-bold text-xs">
                     Kirim ke <span id="blastSendCount">0</span> Peserta
                 </button>
             </div>

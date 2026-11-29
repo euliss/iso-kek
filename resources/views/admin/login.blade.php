@@ -3,67 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#2D3B82">
     <title>CMS Login – Indonesia SEZ Outlook 2026</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        denas: {
-                            maroon: '#820000',
-                            'maroon-dark': '#5a0000',
-                            yellow: '#FFD900',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>body { font-family: 'Montserrat', sans-serif; }</style>
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4">
-    <div class="max-w-md w-full bg-slate-800 rounded-3xl p-8 border border-slate-700 shadow-2xl">
-        <div class="text-center mb-8">
-            <a href="/" class="inline-block mb-4">
-                <img class="h-12 w-auto mx-auto object-contain" src="/logo-denas-white.png" alt="Dewan Nasional KEK" onerror="this.src='/logo-denas.png'">
-            </a>
-            <h1 class="text-xl font-extrabold text-white">CMS Panel Meja Panitia</h1>
-            <p class="text-xs text-slate-400 mt-1 uppercase tracking-wider">Indonesia SEZ Outlook 2026</p>
-        </div>
-
-        @if(session('error'))
-            <div class="p-3 mb-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-semibold text-center">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        @if(session('info'))
-            <div class="p-3 mb-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-semibold text-center">
-                {{ session('info') }}
-            </div>
-        @endif
-
-        <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-4">
-            @csrf
+<body class="min-h-screen flex items-center justify-center p-4 bg-[#2D3B82] bg-[url('/img/kv-bg.jpg')] bg-cover bg-center text-slate-800">
+    <main class="w-full max-w-md">
+        <div class="flex items-center justify-center gap-5 mb-8 text-white">
+            <img class="h-24 w-auto" src="/img/logo-iso-white.png" width="180" height="210" alt="Indonesia SEZ Outlook 2026">
+            <span class="w-px self-stretch bg-white/70" aria-hidden="true"></span>
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Kata Sandi Administrator</label>
-                <input type="password" name="password" required autofocus autocomplete="current-password" aria-label="Kata sandi administrator"
-                    class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-denas-yellow text-sm">
+                <p class="text-2xl font-extrabold leading-none">SEZ OUTLOOK</p>
+                <p class="mt-2 text-sm text-blue-100">CMS Panitia · Jakarta, 8 Desember 2026</p>
             </div>
-
-            <button type="submit" class="w-full py-3.5 px-4 rounded-full bg-denas-maroon hover:bg-denas-maroon-dark text-denas-yellow font-bold text-xs uppercase tracking-wider shadow-lg transition-colors cursor-pointer">
-                Masuk ke Dashboard CMS
-            </button>
-        </form>
-
-        <div class="mt-8 pt-6 border-t border-slate-700/60 text-center">
-            <a href="{{ route('landing') }}" class="text-xs text-slate-400 hover:text-white transition-colors flex items-center justify-center gap-1">
-                &larr; <span>Kembali ke Halaman Acara</span>
-            </a>
         </div>
-    </div>
+
+        <div class="bg-white rounded-3xl p-8 shadow-2xl shadow-black/30">
+            <h1 class="text-lg font-extrabold text-[#1F2A66]">Masuk ke CMS</h1>
+            <p class="text-xs text-slate-500 mt-1 mb-6">Khusus operator panitia Indonesia SEZ Outlook 2026.</p>
+
+            @if(session('error'))
+                <div role="alert" class="p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if(session('info'))
+                <div role="status" class="p-3 mb-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold">
+                    {{ session('info') }}
+                </div>
+            @endif
+
+            <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-4">
+                @csrf
+                <div>
+                    <label for="password" class="block text-xs font-bold text-slate-600 mb-2">Kata sandi administrator</label>
+                    <input type="password" id="password" name="password" required autofocus autocomplete="current-password"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2D3B82] focus:border-[#2D3B82] text-sm">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-[#2D3B82] hover:bg-[#1F2A66] active:scale-[0.98] text-white font-bold text-sm shadow-lg transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2D3B82]">
+                    Masuk ke Dashboard
+                </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-slate-200 text-center">
+                <a href="{{ route('landing') }}" class="text-xs font-semibold text-slate-500 hover:text-[#2D3B82] transition-colors">
+                    &larr; Kembali ke halaman acara
+                </a>
+            </div>
+        </div>
+    </main>
 </body>
 </html>

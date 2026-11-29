@@ -103,7 +103,7 @@
                 <div class="flex flex-wrap gap-2">
                     <button type="button" id="previewButton" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold transition-colors">Lihat pratinjau</button>
                     <button type="submit" name="test" value="1" formnovalidate id="testButton" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold transition-colors">Kirim uji ke panitia</button>
-                    <button type="submit" id="sendButton" disabled class="px-4 py-2.5 rounded-xl bg-[#820000] hover:bg-[#6a0000] text-white font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Kirim ke penerima</button>
+                    <button type="submit" id="sendButton" disabled class="px-4 py-2.5 rounded-xl bg-[#2D3B82] hover:bg-[#1F2A66] text-white font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Kirim ke penerima</button>
                 </div>
                 <p class="text-slate-500" id="sendHint">Tombol kirim aktif setelah pratinjau. Email dikirim bertahap 3 detik per penerima dan tidak bisa dibatalkan setelah masuk antrean.</p>
             </div>

@@ -6,7 +6,7 @@
   <title>Indonesia Special Economic Zone Outlook 2026</title>
   <meta name="description" content="Ministerial Perspectives on Investment, Economic Growth & Strategic Partnership Signing. Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus.">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <meta name="theme-color" content="#0B1640">
+  <meta name="theme-color" content="#2D3B82">
   <link rel="preconnect" href="https://upload.wikimedia.org">
 
   <!-- Tailwind CSS & Fonts -->
@@ -18,6 +18,8 @@
           colors: {
             brand: {
               navy: '#0B1640',
+              kv: '#2D3B82',
+              kvdeep: '#1F2A66',
               deep: '#060D27',
               blue: '#1A3BC7',
               accent: '#2F5BFF',
@@ -56,7 +58,7 @@
 <body class="[&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-brand-blue [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-brand-blue bg-slate-50 font-sans text-slate-800 antialiased selection:bg-brand-blue selection:text-white flex flex-col min-h-screen">
 
   <!-- TOP BAR -->
-  <div class="bg-brand-deep text-white text-[11px] py-2 px-4 border-b border-white/10 font-medium">
+  <div class="bg-brand-kvdeep text-white text-[11px] py-2 px-4 border-b border-white/10 font-medium">
     <div class="max-w-6xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="font-semibold text-slate-300" data-i18n="top_bar_title">Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus</span>
@@ -99,53 +101,50 @@
   </header>
 
   <main id="top">
-    <!-- HERO SECTION (Vibrant Navy Gradient with Gold Badges) -->
-    <section class="relative overflow-hidden bg-brand-navy text-white py-16 sm:py-24">
-      <!-- Glow & Geometric accents -->
+    <!-- HERO: key visual resmi (latar gelombang biru) -->
+    <section class="relative overflow-hidden bg-brand-kv text-white">
+      <div class="absolute inset-0 bg-[url('/img/kv-bg.jpg')] bg-cover bg-center" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-brand-kv/70 via-brand-kv/30 to-transparent" aria-hidden="true"></div>
 
-      <div class="relative max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 text-brand-amber text-sm font-semibold mb-6">
-            <span data-i18n="hero_tag">Forum nasional · Jakarta</span>
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-12">
+          <img src="{{ asset('img/logo-iso-white.png') }}" width="180" height="210" alt="Logo Indonesia SEZ Outlook 2026" class="h-32 w-auto sm:h-40 lg:h-52 shrink-0 self-start lg:self-center" fetchpriority="high">
+          <span class="hidden lg:block w-px self-stretch bg-white/80" aria-hidden="true"></span>
+
+          <div class="min-w-0">
+            <h1 class="font-display font-extrabold tracking-tight leading-none">
+              <span class="sr-only">Indonesia Special Economic Zone Outlook 2026 – </span>
+              <span class="block text-5xl sm:text-6xl lg:text-7xl">SEZ OUTLOOK</span>
+            </h1>
+            <p class="mt-4 max-w-2xl font-display text-lg sm:text-2xl font-bold leading-snug" data-i18n="hero_subhead">
+              Ministerial Perspectives on Investment, Economic Growth &amp; Strategic Partnership Signing
+            </p>
+            <p class="mt-3 text-base sm:text-xl text-blue-100" data-i18n="hero_city_date">Jakarta, 8 Desember 2026</p>
           </div>
+        </div>
 
-          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] mb-6">
-            Indonesia<br>
-            Special Economic Zone<br>
-            Outlook 2026
-          </h1>
-
-          <p class="font-medium text-base sm:text-lg text-blue-100/90 leading-relaxed mb-8" data-i18n="hero_subhead">
-            Ministerial Perspectives on Investment, Economic Growth &amp; Strategic Partnership Signing
-          </p>
-
-          <div class="flex flex-wrap gap-3 sm:gap-6 text-xs text-slate-200 mb-10">
-            <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/15 font-semibold">
-              <svg class="w-4 h-4 text-brand-amber shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18"/></svg>
-              <span data-i18n="hero_date">Selasa, 8 Desember 2026</span>
-            </div>
-            <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/15 font-semibold">
-              <svg class="w-4 h-4 text-brand-amber shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.1-7-11.5a7 7 0 1114 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-              <span data-i18n="hero_venue">Hotel Borobudur Jakarta</span>
-            </div>
-            <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/15 font-semibold">
-              <svg class="w-4 h-4 text-brand-amber shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V10m14 11V10M12 3l9 5H3l9-5zM9 21v-7m6 7v-7"/></svg>
-              <span data-i18n="hero_format">Sesi pleno dan penandatanganan MoU</span>
-            </div>
+        <div class="mt-10 lg:mt-14 flex flex-wrap gap-3 text-xs text-white">
+          <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/20 font-semibold">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18"/></svg>
+            <span data-i18n="hero_date">Selasa, 8 Desember 2026</span>
           </div>
-
-          <div class="flex flex-wrap items-center gap-4">
-            <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-brand-amber hover:bg-amber-400 active:scale-[0.98] text-brand-deep font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition">
-              <span data-i18n="btn_register">Daftar Sekarang</span> <span aria-hidden="true">↗</span>
-            </a>
-            <a class="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="#about" data-i18n="btn_explore">
-              Lihat agenda ↓
-            </a>
+          <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/20 font-semibold">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.1-7-11.5a7 7 0 1114 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <span data-i18n="hero_venue">Hotel Borobudur Jakarta</span>
           </div>
+          <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/20 font-semibold">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V10m14 11V10M12 3l9 5H3l9-5zM9 21v-7m6 7v-7"/></svg>
+            <span data-i18n="hero_format">Sesi pleno dan penandatanganan MoU</span>
+          </div>
+        </div>
 
-          <p class="mt-12 text-sm text-slate-300 max-w-xl" data-i18n="hero_slogan">
-            Keynote Menko Perekonomian, enam sesi menteri, dan penandatanganan MoU dalam satu hari.
-          </p>
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
+            <span data-i18n="btn_register">Daftar Sekarang</span> <span aria-hidden="true">↗</span>
+          </a>
+          <a class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="#about" data-i18n="btn_explore">
+            Lihat agenda ↓
+          </a>
         </div>
       </div>
     </section>
@@ -219,7 +218,7 @@
         <div class="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
             <h2 class="mt-2 font-display text-2xl sm:text-4xl font-extrabold text-brand-navy leading-tight" data-i18n="sec2_title">
-              Keynote dan enam sesi menteri.
+              Keynote dan Enam Sesi Menteri
             </h2>
           </div>
           <p class="max-w-md text-xs sm:text-sm leading-relaxed text-slate-600" data-i18n="sec2_desc">
@@ -418,7 +417,7 @@
     </section>
 
     <!-- SECTION 04: VIDEO TEASER & DIRECTORY (RICH COLOR) -->
-    <section class="py-16 sm:py-24 bg-brand-navy text-white">
+    <section class="relative py-16 sm:py-24 bg-brand-kv bg-[url('/img/kv-bg.jpg')] bg-cover bg-center text-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
@@ -604,7 +603,7 @@
     </section>
 
     <!-- CONTACT BANNER -->
-    <section class="bg-brand-navy py-12 text-white">
+    <section class="bg-brand-kvdeep py-12 text-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
           <span class="text-sm font-semibold text-brand-amber" data-i18n="contact_tag">Kontak Panitia</span>
@@ -643,13 +642,12 @@
         nav_venue: 'Lokasi',
         nav_faq: 'Tanya Jawab',
         btn_register: 'Daftar Sekarang',
-        hero_tag: 'Forum nasional · Jakarta',
         hero_subhead: 'Ministerial Perspectives on Investment, Economic Growth & Strategic Partnership Signing',
+        hero_city_date: 'Jakarta, 8 Desember 2026',
         hero_date: 'Selasa, 8 Desember 2026',
         hero_venue: 'Hotel Borobudur Jakarta',
         hero_format: 'Sesi pleno dan penandatanganan MoU',
         btn_explore: 'Lihat agenda ↓',
-        hero_slogan: 'Keynote Menko Perekonomian, enam sesi menteri, dan penandatanganan MoU dalam satu hari.',
         meta_date_label: 'Tanggal Acara',
         meta_date_val: 'Selasa, 8 Desember 2026',
         meta_venue_label: 'Lokasi',
@@ -666,7 +664,7 @@
         pill_2_desc: 'Kolaborasi konkret lintas sektor untuk mempercepat realisasi proyek KEK.',
         pill_3_title: 'Peluang Investasi',
         pill_3_desc: 'Menghubungkan peluang penanaman modal dengan ekosistem bisnis KEK.',
-        sec2_title: 'Keynote dan enam sesi menteri.',
+        sec2_title: 'Keynote dan Enam Sesi Menteri',
         sec2_desc: 'Peluang investasi, arah kebijakan fiskal & regulasi, dan peran strategis KEK dalam memacu pertumbuhan ekonomi Indonesia.',
         spk_keynote: 'Keynote',
         spk_session_1: 'Sesi 1',
@@ -743,13 +741,12 @@
         nav_venue: 'Venue',
         nav_faq: 'FAQ',
         btn_register: 'Register Now',
-        hero_tag: 'National forum · Jakarta',
         hero_subhead: 'Ministerial Perspectives on Investment, Economic Growth & Strategic Partnership Signing',
+        hero_city_date: 'Jakarta, 8 December 2026',
         hero_date: 'Tuesday, 8 December 2026',
         hero_venue: 'Hotel Borobudur Jakarta',
         hero_format: 'Plenary sessions and MoU signing',
         btn_explore: 'See the agenda ↓',
-        hero_slogan: 'A keynote by the Coordinating Minister for Economic Affairs, six ministerial sessions and MoU signings in one day.',
         meta_date_label: 'Event Date',
         meta_date_val: 'Tuesday, 8 December 2026',
         meta_venue_label: 'Venue',
@@ -766,7 +763,7 @@
         pill_2_desc: 'Cross-sector collaboration to support SEZ development.',
         pill_3_title: 'Investment opportunities',
         pill_3_desc: 'Connecting opportunities with Indonesia\'s SEZ ecosystem.',
-        sec2_title: 'One keynote and six ministerial sessions.',
+        sec2_title: 'Keynote and Six Ministerial Sessions',
         sec2_desc: 'Investment opportunities, policy direction, and the strategic role of SEZs in supporting national economic growth.',
         spk_keynote: 'Keynote',
         spk_session_1: 'Session 1',

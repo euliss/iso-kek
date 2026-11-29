@@ -14,10 +14,12 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-blue-700 [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-700">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold">Langsung ke konten</a>
-    <header class="bg-[#820000] text-white sticky top-0 z-30 shadow-md border-b-2 border-amber-400">
+    <header class="bg-[#2D3B82] bg-[url('/img/kv-bg.jpg')] bg-cover bg-center text-white sticky top-0 z-30 shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-sm.png" width="136" height="96" alt="Dewan Nasional KEK">
+                <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-01-sm.png" width="334" height="96" alt="Dewan Nasional KEK">
+                <span class="h-7 w-px bg-white/60" aria-hidden="true"></span>
+                <img class="h-9 w-auto object-contain" src="/img/logo-iso-white.png" width="180" height="210" alt="Indonesia SEZ Outlook 2026">
                 <span class="font-extrabold text-xs sm:text-sm tracking-tight uppercase">Indonesia SEZ Outlook 2026 – CMS Panitia</span>
             </div>
             <form action="{{ route('admin.logout') }}" method="POST">

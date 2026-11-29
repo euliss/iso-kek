@@ -12,7 +12,7 @@
             'Terkurasi' => 'bg-blue-100 text-blue-800',
             'Tidak hadir' => 'bg-rose-100 text-rose-800',
         ];
-        $tierStyles = ['vvip' => 'bg-[#820000] text-white', 'vip' => 'bg-amber-400 text-slate-900', 'undangan' => 'bg-slate-200 text-slate-800'];
+        $tierStyles = ['vvip' => 'bg-[#2D3B82] text-white', 'vip' => 'bg-amber-400 text-slate-900', 'undangan' => 'bg-slate-200 text-slate-800'];
     @endphp
 
 
@@ -83,7 +83,7 @@
                 <h2 class="text-sm font-extrabold text-slate-900">Import dari Excel</h2>
                 <p class="text-slate-600">Pakai <a href="/templates/Template_Daftar_Undangan_ISO2026.xlsx" class="font-bold text-blue-700 underline">template daftar undangan</a>. Email yang sudah ada otomatis dilewati, jadi file yang sama aman diimport ulang setelah ditambah baris baru.</p>
                 <input type="file" name="file" accept=".xlsx" required class="block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-2 file:text-white">
-                <button type="submit" class="px-4 py-2 rounded-xl bg-[#820000] text-white font-bold">Import</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#2D3B82] text-white font-bold">Import</button>
             </form>
 
             <details class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs" @if($errors->manual->any()) open @endif>
