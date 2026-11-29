@@ -59,8 +59,7 @@
   <div class="bg-brand-deep text-white text-[11px] py-2 px-4 border-b border-white/10 font-medium">
     <div class="max-w-6xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="tracking-wide uppercase font-semibold text-slate-300" data-i18n="top_bar_title">Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus</span>
+        <span class="font-semibold text-slate-300" data-i18n="top_bar_title">Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus</span>
       </div>
     </div>
   </div>
@@ -101,21 +100,18 @@
 
   <main id="top">
     <!-- HERO SECTION (Vibrant Navy Gradient with Gold Badges) -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-brand-deep via-brand-navy to-[#0F2B6B] text-white py-16 sm:py-24">
+    <section class="relative overflow-hidden bg-brand-navy text-white py-16 sm:py-24">
       <!-- Glow & Geometric accents -->
-      <div class="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-brand-accent/20 blur-3xl pointer-events-none"></div>
-      <div class="absolute right-1/4 bottom-0 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
 
       <div class="relative max-w-6xl mx-auto px-4 sm:px-6">
         <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-brand-amber text-xs font-bold uppercase tracking-wider mb-6">
-            <span class="w-2 h-2 rounded-full bg-brand-amber animate-pulse"></span>
-            <span data-i18n="hero_tag">Forum Nasional · Jakarta</span>
+          <div class="inline-flex items-center gap-2 text-brand-amber text-sm font-semibold mb-6">
+            <span data-i18n="hero_tag">Forum nasional · Jakarta</span>
           </div>
 
           <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] mb-6">
             Indonesia<br>
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400">Special Economic Zone</span><br>
+            Special Economic Zone<br>
             Outlook 2026
           </h1>
 
@@ -139,7 +135,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-4">
-            <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-brand-amber hover:bg-amber-400 text-brand-deep font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition">
+            <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-brand-amber hover:bg-amber-400 active:scale-[0.98] text-brand-deep font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition">
               <span data-i18n="btn_register">Daftar Sekarang</span> <span aria-hidden="true">↗</span>
             </a>
             <a class="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="#about" data-i18n="btn_explore">
@@ -158,16 +154,16 @@
     <div class="border-b border-slate-200 bg-white">
       <div class="max-w-6xl mx-auto grid grid-cols-1 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 px-4 sm:px-6 py-4 sm:grid-cols-3 text-xs">
         <div class="py-2 sm:py-0 sm:pr-6">
-          <small class="block text-[10px] font-bold uppercase tracking-wider text-slate-400" data-i18n="meta_date_label">Tanggal Acara</small>
+          <small class="block text-xs font-semibold text-slate-500" data-i18n="meta_date_label">Tanggal Acara</small>
           <strong class="font-display text-sm font-extrabold text-brand-navy" data-i18n="meta_date_val">Selasa, 8 Desember 2026</strong>
         </div>
         <div class="py-2 sm:py-0 sm:px-6">
-          <small class="block text-[10px] font-bold uppercase tracking-wider text-slate-400" data-i18n="meta_venue_label">Lokasi</small>
+          <small class="block text-xs font-semibold text-slate-500" data-i18n="meta_venue_label">Lokasi</small>
           <strong class="font-display text-sm font-extrabold text-brand-navy">Hotel Borobudur Jakarta</strong>
           <span class="block text-[11px] text-slate-500">DKI Jakarta, Indonesia</span>
         </div>
         <div class="py-2 sm:py-0 sm:pl-6">
-          <small class="block text-[10px] font-bold uppercase tracking-wider text-slate-400" data-i18n="meta_org_label">Penyelenggara</small>
+          <small class="block text-xs font-semibold text-slate-500" data-i18n="meta_org_label">Penyelenggara</small>
           <strong class="font-display text-sm font-extrabold text-brand-navy" data-i18n="meta_org_val">Sekretariat Jenderal Dewan Nasional KEK</strong>
         </div>
       </div>
@@ -178,7 +174,6 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-brand-blue" data-i18n="sec1_tag">01 / Ikhtisar Acara</div>
             <h2 class="mt-2 font-display text-2xl sm:text-4xl font-extrabold text-brand-navy leading-tight" data-i18n="sec1_title">
               Forum investasi KEK bersama tujuh menteri.
             </h2>
@@ -202,18 +197,15 @@
 
         <!-- 3 Color Pillar Cards -->
         <div class="grid gap-4 sm:grid-cols-3">
-          <article class="bg-gradient-to-br from-blue-50 to-white p-6 rounded-2xl border border-blue-200 shadow-xs">
-            <span class="text-[10px] font-extrabold tracking-wider text-brand-blue uppercase" data-i18n="pill_1_tag">01 — PERSPEKTIF</span>
+          <article class="bg-white p-6 rounded-2xl border border-slate-200">
             <h3 class="mt-3 font-display text-base font-extrabold text-brand-navy" data-i18n="pill_1_title">Pandangan Para Menteri</h3>
             <p class="mt-2 text-xs leading-relaxed text-slate-600" data-i18n="pill_1_desc">Arah kebijakan, kepastian regulasi, dan peluang di berbagai sektor prioritas.</p>
           </article>
-          <article class="bg-gradient-to-br from-amber-50 to-white p-6 rounded-2xl border border-amber-200 shadow-xs">
-            <span class="text-[10px] font-extrabold tracking-wider text-amber-700 uppercase" data-i18n="pill_2_tag">02 — KEMITRAAN</span>
+          <article class="bg-white p-6 rounded-2xl border border-slate-200">
             <h3 class="mt-3 font-display text-base font-extrabold text-brand-navy" data-i18n="pill_2_title">Penandatanganan Strategis</h3>
             <p class="mt-2 text-xs leading-relaxed text-slate-600" data-i18n="pill_2_desc">Kolaborasi konkret lintas sektor untuk mempercepat realisasi proyek KEK.</p>
           </article>
-          <article class="bg-gradient-to-br from-emerald-50 to-white p-6 rounded-2xl border border-emerald-200 shadow-xs">
-            <span class="text-[10px] font-extrabold tracking-wider text-emerald-700 uppercase" data-i18n="pill_3_tag">03 — INVESTASI</span>
+          <article class="bg-white p-6 rounded-2xl border border-slate-200">
             <h3 class="mt-3 font-display text-base font-extrabold text-brand-navy" data-i18n="pill_3_title">Peluang Investasi</h3>
             <p class="mt-2 text-xs leading-relaxed text-slate-600" data-i18n="pill_3_desc">Menghubungkan peluang penanaman modal dengan ekosistem bisnis KEK.</p>
           </article>
@@ -226,7 +218,6 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-brand-blue" data-i18n="sec2_tag">02 / Pandangan Para Menteri</div>
             <h2 class="mt-2 font-display text-2xl sm:text-4xl font-extrabold text-brand-navy leading-tight" data-i18n="sec2_title">
               Keynote dan enam sesi menteri.
             </h2>
@@ -246,7 +237,7 @@
                   alt="Airlangga Hartarto" 
                   width="64" height="80" loading="lazy" class="text-[0px] overflow-hidden w-16 h-20 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0" decoding="async">
                 <div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">Keynote Remarks</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800" data-i18n="spk_keynote">Keynote</span>
                   <h3 class="font-display font-extrabold text-base text-brand-navy mt-1">Airlangga Hartarto</h3>
                   <span class="text-xs font-semibold text-brand-blue block" data-i18n="spk7_role">Menteri Koordinator Bidang Perekonomian</span>
                 </div>
@@ -268,7 +259,7 @@
                   alt="Prof. Yassierli" 
                   width="48" height="64" loading="lazy" class="text-[0px] overflow-hidden w-12 h-16 rounded-lg object-cover border border-slate-200 bg-slate-100 shrink-0" decoding="async">
                 <div>
-                  <small class="text-[10px] font-bold text-slate-400">SESSION 01</small>
+                  <small class="text-xs font-semibold text-slate-500" data-i18n="spk_session_1">Sesi 1</small>
                   <h3 class="font-display font-bold text-sm text-brand-navy leading-snug">Prof. Yassierli</h3>
                   <span class="text-[11px] font-semibold text-brand-blue block" data-i18n="spk1_role">Menteri Ketenagakerjaan</span>
                 </div>
@@ -287,7 +278,7 @@
                   alt="Rosan Perkasa Roeslani" 
                   width="48" height="64" loading="lazy" class="text-[0px] overflow-hidden w-12 h-16 rounded-lg object-cover border border-slate-200 bg-slate-100 shrink-0" decoding="async">
                 <div>
-                  <small class="text-[10px] font-bold text-slate-400">SESSION 02</small>
+                  <small class="text-xs font-semibold text-slate-500" data-i18n="spk_session_2">Sesi 2</small>
                   <h3 class="font-display font-bold text-sm text-brand-navy leading-snug">Rosan Perkasa Roeslani</h3>
                   <span class="text-[11px] font-semibold text-brand-blue block" data-i18n="spk2_role">Menteri Investasi / BKPM</span>
                 </div>
@@ -304,7 +295,7 @@
               <div class="flex items-center gap-3 mb-3">
                 <div class="w-12 h-16 rounded-lg bg-slate-100 border border-slate-200 flex flex-col items-center justify-center text-slate-400 shrink-0" title="Foto resmi menyusul"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M5 20c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/></svg></div>
                 <div>
-                  <small class="text-[10px] font-bold text-slate-400">SESSION 03</small>
+                  <small class="text-xs font-semibold text-slate-500" data-i18n="spk_session_3">Sesi 3</small>
                   <h3 class="font-display font-bold text-sm text-brand-navy leading-snug">Menteri Pariwisata</h3>
                   <span class="text-[11px] font-semibold text-cyan-700 block" data-i18n="spk3_role">Kementerian Pariwisata RI</span>
                 </div>
@@ -321,7 +312,7 @@
               <div class="flex items-center gap-3 mb-3">
                 <div class="w-12 h-16 rounded-lg bg-slate-100 border border-slate-200 flex flex-col items-center justify-center text-slate-400 shrink-0" title="Foto resmi menyusul"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M5 20c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/></svg></div>
                 <div>
-                  <small class="text-[10px] font-bold text-slate-400">SESSION 04</small>
+                  <small class="text-xs font-semibold text-slate-500" data-i18n="spk_session_4">Sesi 4</small>
                   <h3 class="font-display font-bold text-sm text-brand-navy leading-snug">Menteri Kesehatan</h3>
                   <span class="text-[11px] font-semibold text-emerald-700 block" data-i18n="spk4_role">Kementerian Kesehatan RI</span>
                 </div>
@@ -338,7 +329,7 @@
               <div class="flex items-center gap-3 mb-3">
                 <div class="w-12 h-16 rounded-lg bg-slate-100 border border-slate-200 flex flex-col items-center justify-center text-slate-400 shrink-0" title="Foto resmi menyusul"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M5 20c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/></svg></div>
                 <div>
-                  <small class="text-[10px] font-bold text-slate-400">SESSION 05</small>
+                  <small class="text-xs font-semibold text-slate-500" data-i18n="spk_session_5">Sesi 5</small>
                   <h3 class="font-display font-bold text-sm text-brand-navy leading-snug">Menteri Perindustrian</h3>
                   <span class="text-[11px] font-semibold text-slate-700 block" data-i18n="spk5_role">Kementerian Perindustrian RI</span>
                 </div>
@@ -355,7 +346,7 @@
               <div class="flex items-center gap-3 mb-3">
                 <div class="w-12 h-16 rounded-lg bg-slate-100 border border-slate-200 flex flex-col items-center justify-center text-slate-400 shrink-0" title="Foto resmi menyusul"><svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M5 20c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/></svg></div>
                 <div>
-                  <small class="text-[10px] font-bold text-slate-400">SESSION 06</small>
+                  <small class="text-xs font-semibold text-slate-500" data-i18n="spk_session_6">Sesi 6</small>
                   <h3 class="font-display font-bold text-sm text-brand-navy leading-snug">Menteri Ekonomi Kreatif</h3>
                   <span class="text-[11px] font-semibold text-purple-700 block" data-i18n="spk6_role">Badan Ekonomi Kreatif RI</span>
                 </div>
@@ -375,7 +366,6 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="grid grid-cols-1 lg:grid-cols-[.7fr_1.3fr] gap-10">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-brand-blue" data-i18n="sec3_tag">03 / Agenda Kegiatan</div>
             <h2 class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-brand-navy leading-tight" data-i18n="sec3_title">
               Agenda Selasa, 8 Desember 2026.
             </h2>
@@ -428,11 +418,10 @@
     </section>
 
     <!-- SECTION 04: VIDEO TEASER & DIRECTORY (RICH COLOR) -->
-    <section class="py-16 sm:py-24 bg-gradient-to-br from-brand-deep via-brand-navy to-[#0F2B6B] text-white">
+    <section class="py-16 sm:py-24 bg-brand-navy text-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-amber-400" data-i18n="sec4_tag">04 / Jelajahi KEK Indonesia</div>
             <h2 class="mt-2 font-display text-2xl sm:text-4xl font-extrabold text-white leading-tight" data-i18n="sec4_title">
               25 Kawasan Ekonomi Khusus di Indonesia.
             </h2>
@@ -469,7 +458,6 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="grid grid-cols-1 lg:grid-cols-[.8fr_1.2fr] gap-8 items-center">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-brand-blue" data-i18n="sec5_tag">05 / Lokasi Acara</div>
             <h2 class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-brand-navy" data-i18n="sec5_title">
               Hotel Borobudur, Jakarta Pusat.
             </h2>
@@ -492,7 +480,6 @@
     <section id="register" class="py-16 sm:py-24 bg-brand-light border-b border-blue-100">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="mb-10 text-center max-w-2xl mx-auto">
-          <span class="text-xs font-bold uppercase tracking-wider text-brand-blue" data-i18n="sec6_tag">06 / Registrasi Peserta</span>
           <h2 class="mt-2 font-display text-2xl sm:text-4xl font-extrabold text-brand-navy" data-i18n="sec6_title">
             Pendaftaran investor, media, dan umum.
           </h2>
@@ -504,44 +491,41 @@
         <!-- 3 kartu registrasi publik. Undangan khusus mendaftar lewat link undangan, tidak tampil di sini. -->
         <div class="grid gap-6 md:grid-cols-3 max-w-5xl mx-auto">
 
-          <div class="bg-white rounded-3xl p-7 border border-slate-200 shadow-md hover:border-brand-blue hover:shadow-xl transition flex flex-col justify-between">
+          <div class="bg-white rounded-3xl p-7 border border-slate-200 shadow-sm hover:border-brand-blue hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-4">
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">01</span>
+              <div class="mb-4">
                 <svg class="w-6 h-6 text-brand-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18v12H3zM8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18"/></svg>
               </div>
               <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2" data-i18n="cat_investor_title">Investor</h3>
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_investor_desc">Investor domestik dan asing yang ingin menjajaki peluang investasi di Kawasan Ekonomi Khusus Indonesia.</p>
             </div>
-            <a href="{{ route('daftar.show', ['type' => 'investor']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-blue hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider shadow-md transition flex items-center justify-center gap-2">
+            <a href="{{ route('daftar.show', ['type' => 'investor']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-blue hover:bg-blue-800 active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
               <span data-i18n="btn_reg_investor">Daftar sebagai Investor</span> <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg>
             </a>
           </div>
 
-          <div class="bg-white rounded-3xl p-7 border border-slate-200 shadow-md hover:border-brand-blue hover:shadow-xl transition flex flex-col justify-between">
+          <div class="bg-white rounded-3xl p-7 border border-slate-200 shadow-sm hover:border-brand-blue hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-4">
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">02</span>
+              <div class="mb-4">
                 <svg class="w-6 h-6 text-brand-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h13v14H6a2 2 0 01-2-2V5zm13 4h3v8a2 2 0 01-2 2M8 9h5M8 13h5M8 16h3"/></svg>
               </div>
               <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2" data-i18n="cat_media_title">Media</h3>
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_media_desc">Jurnalis dan perwakilan media cetak, online, TV, dan radio yang akan meliput acara.</p>
             </div>
-            <a href="{{ route('daftar.show', ['type' => 'media']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-blue hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider shadow-md transition flex items-center justify-center gap-2">
+            <a href="{{ route('daftar.show', ['type' => 'media']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-blue hover:bg-blue-800 active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
               <span data-i18n="btn_reg_media">Daftar sebagai Media</span> <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg>
             </a>
           </div>
 
-          <div class="bg-white rounded-3xl p-7 border border-slate-200 shadow-md hover:border-brand-blue hover:shadow-xl transition flex flex-col justify-between">
+          <div class="bg-white rounded-3xl p-7 border border-slate-200 shadow-sm hover:border-brand-blue hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-4">
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">03</span>
+              <div class="mb-4">
                 <svg class="w-6 h-6 text-brand-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path stroke-linecap="round" d="M3 20c.8-3.2 3.1-5 6-5s5.2 1.8 6 5M16 5.5a3 3 0 010 5.5M18 15c1.6.6 2.6 2.2 3 5"/></svg>
               </div>
               <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2" data-i18n="cat_general_title">Umum</h3>
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_general_desc">Masyarakat, praktisi, akademisi, dan mahasiswa.</p>
             </div>
-            <a href="{{ route('daftar.show', ['type' => 'umum']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-blue hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider shadow-md transition flex items-center justify-center gap-2">
+            <a href="{{ route('daftar.show', ['type' => 'umum']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-blue hover:bg-blue-800 active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
               <span data-i18n="btn_reg_general">Daftar sebagai Peserta Umum</span> <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg>
             </a>
           </div>
@@ -556,7 +540,6 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="grid grid-cols-1 lg:grid-cols-[.7fr_1.3fr] gap-10">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-brand-blue" data-i18n="sec7_tag">07 / Tanya Jawab</div>
             <h2 class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-brand-navy leading-tight" data-i18n="sec7_title">
               Informasi penting sebelum Anda hadir.
             </h2>
@@ -624,11 +607,11 @@
     <section class="bg-brand-navy py-12 text-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-brand-amber" data-i18n="contact_tag">Kontak Panitia</span>
+          <span class="text-sm font-semibold text-brand-amber" data-i18n="contact_tag">Kontak Panitia</span>
           <h2 class="font-display font-bold text-xl sm:text-2xl mt-1" data-i18n="contact_title">Ada pertanyaan seputar acara atau investasi KEK?</h2>
           <p class="text-xs text-slate-300 mt-1" data-i18n="contact_desc">Email: businessforum@kek.go.id | Telepon: (021) 3912491</p>
         </div>
-        <a href="mailto:businessforum@kek.go.id" class="px-5 py-3 rounded-xl bg-brand-amber hover:bg-amber-400 text-brand-deep font-bold text-xs uppercase tracking-wider transition shrink-0">
+        <a href="mailto:businessforum@kek.go.id" class="px-5 py-3 rounded-xl bg-brand-amber hover:bg-amber-400 active:scale-[0.98] text-brand-deep font-bold text-sm transition shrink-0">
           <span data-i18n="contact_btn">Hubungi Panitia</span> <span>↗</span>
         </a>
       </div>
@@ -660,7 +643,7 @@
         nav_venue: 'Lokasi',
         nav_faq: 'Tanya Jawab',
         btn_register: 'Daftar Sekarang',
-        hero_tag: 'Forum Nasional · Jakarta',
+        hero_tag: 'Forum nasional · Jakarta',
         hero_subhead: 'Ministerial Perspectives on Investment, Economic Growth & Strategic Partnership Signing',
         hero_date: 'Selasa, 8 Desember 2026',
         hero_venue: 'Hotel Borobudur Jakarta',
@@ -672,24 +655,26 @@
         meta_venue_label: 'Lokasi',
         meta_org_label: 'Penyelenggara',
         meta_org_val: 'Sekretariat Jenderal Dewan Nasional KEK',
-        sec1_tag: '01 / Ikhtisar Acara',
         sec1_title: 'Forum investasi KEK bersama tujuh menteri.',
         sec1_desc: 'Para pemimpin kementerian, badan usaha pengelola KEK (BUPP), investor, serta mitra strategis berkumpul untuk merumuskan arah masa depan Kawasan Ekonomi Khusus Indonesia.',
         sec1_highlight: 'Dalam mengejar target pertumbuhan ekonomi nasional 8% menuju 2029, KEK memegang peran strategis dalam memperkuat daya saing investasi dan pemerataan ekonomi di luar Jawa.',
         sec1_p1: 'Indonesia SEZ Outlook 2026 diselenggarakan oleh Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus.',
         sec1_p2: 'Melalui pandangan para menteri, diskusi strategis lintas sektor, serta seremoni penandatanganan Nota Kesepahaman (MoU), acara ini bertujuan mempertegas komitmen pemerintah, membangun kemitraan strategis, dan memperkuat kepastian investasi di ekosistem KEK Indonesia.',
-        pill_1_tag: '01 — PERSPEKTIF',
         pill_1_title: 'Pandangan Para Menteri',
         pill_1_desc: 'Arah kebijakan, kepastian regulasi, dan peluang di berbagai sektor prioritas.',
-        pill_2_tag: '02 — KEMITRAAN',
         pill_2_title: 'Penandatanganan Strategis',
         pill_2_desc: 'Kolaborasi konkret lintas sektor untuk mempercepat realisasi proyek KEK.',
-        pill_3_tag: '03 — INVESTASI',
         pill_3_title: 'Peluang Investasi',
         pill_3_desc: 'Menghubungkan peluang penanaman modal dengan ekosistem bisnis KEK.',
-        sec2_tag: '02 / Pandangan Para Menteri',
         sec2_title: 'Keynote dan enam sesi menteri.',
         sec2_desc: 'Peluang investasi, arah kebijakan fiskal & regulasi, dan peran strategis KEK dalam memacu pertumbuhan ekonomi Indonesia.',
+        spk_keynote: 'Keynote',
+        spk_session_1: 'Sesi 1',
+        spk_session_2: 'Sesi 2',
+        spk_session_3: 'Sesi 3',
+        spk_session_4: 'Sesi 4',
+        spk_session_5: 'Sesi 5',
+        spk_session_6: 'Sesi 6',
         spk1_topic: 'SEZs and Employment: Job Creation & Workforce Development',
         spk1_role: 'Menteri Ketenagakerjaan',
         spk2_topic: 'National Investment Outlook: Realizing Opportunities through SEZ',
@@ -704,7 +689,6 @@
         spk6_role: 'Badan Ekonomi Kreatif RI',
         spk7_topic: 'Indonesia Economic Outlook: KEK as a Strategic Engine of National Economic Growth',
         spk7_role: 'Menteri Koordinator Bidang Perekonomian',
-        sec3_tag: '03 / Agenda Kegiatan',
         sec3_title: 'Agenda Selasa, 8 Desember 2026.',
         sec3_desc: 'Jadwal pelaksanaan forum Indonesia Special Economic Zone Outlook 2026.',
         agenda_1_title: 'Sesi Pembukaan & Sambutan MC',
@@ -714,16 +698,13 @@
         agenda_3_desc: 'Seremoni nota kesepahaman antara BUPP KEK bersama mitra investor (Manufaktur, Pariwisata, Kesehatan, AI/Ekraf).',
         agenda_4_title: 'Executive Luncheon & Bilateral Networking',
         agenda_4_desc: 'Jamuan makan siang dan networking bersama pejabat KEK dan calon mitra.',
-        sec4_tag: '04 / Jelajahi KEK Indonesia',
         sec4_title: '25 Kawasan Ekonomi Khusus di Indonesia.',
         sec4_desc: 'Informasi lengkap dan profil potensi 25 Kawasan Ekonomi Khusus yang tersebar di wilayah strategis Indonesia.',
         sec4_box_title: 'Profil, sektor, dan insentif setiap KEK.',
         sec4_box_desc: 'Pelajari fokus sektor, fasilitas insentif fiskal, masterplan kawasan, dan infrastruktur penunjang dari setiap KEK.',
         sec4_box_link: 'Buka Direktori Resmi KEK ↗',
-        sec5_tag: '05 / Lokasi Acara',
         sec5_title: 'Hotel Borobudur, Jakarta Pusat.',
         sec5_desc: 'Indonesia SEZ Outlook 2026 akan diselenggarakan di Hotel Borobudur Jakarta.',
-        sec6_tag: '06 / Registrasi Peserta',
         sec6_title: 'Pendaftaran investor, media, dan umum.',
         sec6_desc: 'Pilih kategori yang paling sesuai dengan profil Anda sebelum melanjutkan ke formulir pendaftaran resmi.',
         cat_investor_title: 'Investor',
@@ -736,7 +717,6 @@
         btn_reg_media: 'Daftar sebagai Media',
         btn_reg_general: 'Daftar sebagai Peserta Umum',
         reg_invite_note: 'Tamu undangan (pejabat, perwakilan negara, mitra, dan pengisi acara) mendaftar melalui link undangan yang dikirim panitia.',
-        sec7_tag: '07 / Tanya Jawab',
         sec7_title: 'Informasi penting sebelum Anda hadir.',
         sec7_desc: 'Rincian informasi untuk membantu persiapan kehadiran Anda di Indonesia SEZ Outlook 2026.',
         faq_1_q: 'Apa itu Indonesia SEZ Outlook 2026?',
@@ -763,7 +743,7 @@
         nav_venue: 'Venue',
         nav_faq: 'FAQ',
         btn_register: 'Register Now',
-        hero_tag: 'National Forum · Jakarta',
+        hero_tag: 'National forum · Jakarta',
         hero_subhead: 'Ministerial Perspectives on Investment, Economic Growth & Strategic Partnership Signing',
         hero_date: 'Tuesday, 8 December 2026',
         hero_venue: 'Hotel Borobudur Jakarta',
@@ -775,24 +755,26 @@
         meta_venue_label: 'Venue',
         meta_org_label: 'Organized by',
         meta_org_val: 'Secretariat General of the National Council for SEZs',
-        sec1_tag: '01 / Event overview',
         sec1_title: 'An SEZ investment forum with seven ministers.',
         sec1_desc: 'Government leaders, SEZ developers and operators, investors, and strategic partners come together to shape the future direction of Indonesia\'s Special Economic Zones.',
         sec1_highlight: 'As Indonesia pursues its target of 8% national economic growth by 2029, SEZs play a strategic role in strengthening investment competitiveness and balanced development.',
         sec1_p1: 'Indonesia SEZ Outlook 2026 is organized by the Secretariat General of the National Council for Special Economic Zones.',
         sec1_p2: 'Through ministerial insights, strategic discussions, and cross-sectoral Memorandum of Understanding (MoU) signings, the event aims to strengthen government commitment, foster strategic partnerships, and enhance investor confidence in Indonesia\'s SEZ ecosystem.',
-        pill_1_tag: '01 — PERSPECTIVE',
         pill_1_title: 'Ministerial insights',
         pill_1_desc: 'Policy direction and outlook across priority sectors.',
-        pill_2_tag: '02 — PARTNERSHIP',
         pill_2_title: 'Strategic signings',
         pill_2_desc: 'Cross-sector collaboration to support SEZ development.',
-        pill_3_tag: '03 — INVESTMENT',
         pill_3_title: 'Investment opportunities',
         pill_3_desc: 'Connecting opportunities with Indonesia\'s SEZ ecosystem.',
-        sec2_tag: '02 / Ministerial perspectives',
         sec2_title: 'One keynote and six ministerial sessions.',
         sec2_desc: 'Investment opportunities, policy direction, and the strategic role of SEZs in supporting national economic growth.',
+        spk_keynote: 'Keynote',
+        spk_session_1: 'Session 1',
+        spk_session_2: 'Session 2',
+        spk_session_3: 'Session 3',
+        spk_session_4: 'Session 4',
+        spk_session_5: 'Session 5',
+        spk_session_6: 'Session 6',
         spk1_topic: 'SEZs & Employment: Job Creation & Workforce Development',
         spk1_role: 'Minister of Manpower',
         spk2_topic: 'National Investment Outlook: Realizing Opportunities through SEZ',
@@ -807,7 +789,6 @@
         spk6_role: 'Creative Economy Agency',
         spk7_topic: 'Indonesia Economic Outlook: KEK as a Strategic Engine of National Economic Growth',
         spk7_role: 'Coordinating Minister for Economic Affairs',
-        sec3_tag: '03 / Programme',
         sec3_title: 'Agenda for Tuesday, 8 December 2026.',
         sec3_desc: 'Programme schedule for Indonesia Special Economic Zone Outlook 2026.',
         agenda_1_title: 'Opening Session & Welcome Remarks',
@@ -817,16 +798,13 @@
         agenda_3_desc: 'Official signing ceremony between SEZ developers and investors across Manufacturing, Tourism, Health, and Creative AI sectors.',
         agenda_4_title: 'Executive Luncheon & Bilateral Networking',
         agenda_4_desc: 'Luncheon and networking with SEZ officials and prospective partners.',
-        sec4_tag: '04 / Explore Indonesia\'s SEZs',
         sec4_title: '25 Special Economic Zones across Indonesia.',
         sec4_desc: 'Get to know the profiles and key information of Indonesia\'s 25 Special Economic Zones.',
         sec4_box_title: 'Profiles, sectors and incentives of every SEZ.',
         sec4_box_desc: 'Browse each zone\'s focus sectors, fiscal incentives, and infrastructure readiness.',
         sec4_box_link: 'Open Official SEZ Directory ↗',
-        sec5_tag: '05 / Venue',
         sec5_title: 'Hotel Borobudur, Central Jakarta.',
         sec5_desc: 'Indonesia SEZ Outlook 2026 will take place at Hotel Borobudur Jakarta.',
-        sec6_tag: '06 / Registration',
         sec6_title: 'Registration for investors, media and the public.',
         sec6_desc: 'Select the category that best describes you before continuing to the corresponding registration form.',
         cat_investor_title: 'Investor',
@@ -839,7 +817,6 @@
         btn_reg_media: 'Register as Media',
         btn_reg_general: 'Register as General Attendee',
         reg_invite_note: 'Invited guests (officials, foreign representatives, partners, and speakers) register through the invitation link sent by the committee.',
-        sec7_tag: '07 / Frequently asked questions',
         sec7_title: 'Good to know before you go.',
         sec7_desc: 'Details to help you prepare for Indonesia SEZ Outlook 2026.',
         faq_1_q: 'What is Indonesia SEZ Outlook 2026?',
