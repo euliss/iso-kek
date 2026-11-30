@@ -5,8 +5,9 @@ services:
     container_name: iso-kek
     restart: unless-stopped
     environment:
-      # Tahap IP: ":80". Setelah domain siap, ganti jadi nama domain, mis. "outlook.kek.go.id"
-      SERVER_NAME: ":80"
+      # Diambil dari file .env (docker compose membacanya otomatis). Lihat docker/Caddyfile.
+      SERVER_NAME: "${SERVER_NAME:-:80}"
+      CADDY_TLS: "${CADDY_TLS:-}"
     ports:
       - "80:80"
       - "443:443"
@@ -19,7 +20,9 @@ services:
       - ./data/logs:/app/storage/logs
       # Foto yang di-upload lewat CMS "Tampilan Depan" (ikut di-backup bersama ./data)
       - ./data/uploads:/app/storage/app/public
-      # Sertifikat SSL (dipakai nanti saat pakai domain)
+      # Cloudflare Origin Certificate (origin.pem & origin.key), tidak ikut ke git
+      - ./certs:/etc/caddy/certs:ro
+      # Data internal Caddy (sertifikat Let's Encrypt bila dipakai)
       - caddy_data:/data
       - caddy_config:/config
 

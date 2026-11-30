@@ -25,3 +25,6 @@ tests
 .codex
 .phpunit.cache
 *.log
+
+# Sertifikat SSL server
+certs

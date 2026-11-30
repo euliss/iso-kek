@@ -2,10 +2,14 @@
 	frankenphp
 }
 
-# SERVER_NAME diatur di docker-compose.yml
-#   ":80"              -> HTTP saja, akses lewat IP (tahap sekarang)
-#   "outlook.kek.go.id" -> HTTPS otomatis (Let's Encrypt) setelah domain diarahkan ke VPS
+# Diatur lewat file .env (lihat docker-compose.yml):
+#   SERVER_NAME=:80             -> HTTP saja, akses lewat IP
+#   SERVER_NAME=iso.kek.go.id   -> HTTPS; HTTP otomatis dialihkan ke HTTPS
+#   CADDY_TLS="tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key"
+#                               -> pakai Cloudflare Origin Certificate (mode Full strict).
+#                                  Kosong = Caddy meminta sertifikat Let's Encrypt sendiri.
 {$SERVER_NAME::80} {
+	{$CADDY_TLS}
 	root * /app/public
 	encode zstd br gzip
 

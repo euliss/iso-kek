@@ -30,3 +30,6 @@ Thumbs.db
 # Backup lokal & data production
 /_backup_*/
 /data/
+
+# Sertifikat SSL di server (jangan pernah di-commit)
+/certs
