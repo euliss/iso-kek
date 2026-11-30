@@ -81,19 +81,19 @@
                 <div>
                     <label for="subject" class="block font-bold text-slate-700 mb-1">Subjek *</label>
                     <input type="text" id="subject" name="subject" value="{{ old('subject') }}" required maxlength="200" autocomplete="off"
-                        placeholder="[Indonesia SEZ Outlook 2026] Undangan untuk {nama}" class="{{ $input }}" data-audience>
+                        placeholder="[Indonesia SEZ Outlook 2027] Undangan untuk {nama}" class="{{ $input }}" data-audience>
                 </div>
                 <div>
                     <label for="body" class="block font-bold text-slate-700 mb-1">Isi pesan *</label>
                     <textarea id="body" name="body" rows="11" required maxlength="10000" class="{{ $input }} leading-relaxed" data-audience
-                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Mohon konfirmasi kehadiran melalui tautan berikut:&#10;{link}&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Outlook 2026">{{ old('body') }}</textarea>
+                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Informasi terbaru dapat dilihat melalui tautan berikut:&#10;{link}&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Outlook 2027">{{ old('body') }}</textarea>
                     <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                         <span>Sisipkan:</span>
                         @foreach(['{nama}', '{jabatan}', '{instansi}', '{link}', '{kode}'] as $tag)
                             <button type="button" data-insert="{{ $tag }}" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100 hover:bg-blue-100">{{ $tag }}</button>
                         @endforeach
                     </div>
-                    <p class="mt-1 text-[11px] text-slate-500"><code>{link}</code> = link RSVP masing-masing undangan. <code>{kode}</code> = kode registrasi pendaftar publik.</p>
+                    <p class="mt-1 text-[11px] text-slate-500"><code>{link}</code> = link konfirmasi bersama sesuai kelompok tamu (/und-vip atau /und-tamu). <code>{kode}</code> = kode registrasi pendaftar publik.</p>
                 </div>
             </fieldset>
 
@@ -103,7 +103,7 @@
                 <div class="flex flex-wrap gap-2">
                     <button type="button" id="previewButton" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold transition-colors">Lihat pratinjau</button>
                     <button type="submit" name="test" value="1" formnovalidate id="testButton" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold transition-colors">Kirim uji ke panitia</button>
-                    <button type="submit" id="sendButton" disabled class="px-4 py-2.5 rounded-xl bg-[#2D3B82] hover:bg-[#1F2A66] text-white font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Kirim ke penerima</button>
+                    <button type="submit" id="sendButton" disabled class="px-4 py-2.5 rounded-xl bg-[#16256F] hover:bg-[#0E1A52] text-white font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">Kirim ke penerima</button>
                 </div>
                 <p class="text-slate-500" id="sendHint">Tombol kirim aktif setelah pratinjau. Email dikirim bertahap 3 detik per penerima dan tidak bisa dibatalkan setelah masuk antrean.</p>
             </div>

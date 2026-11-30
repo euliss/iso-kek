@@ -11,7 +11,8 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Konfirmasi "pendaftaran diterima" untuk form publik (Investor, Media, Umum). Tanpa tiket/E-Pass.
+ * Tanda terima untuk form publik (Investor, Media, Umum): pendaftaran masuk dan menunggu verifikasi panitia.
+ * Email "terdaftar" baru dikirim setelah disetujui (RegistrationApproved).
  */
 class RegistrationReceived extends Mailable implements ShouldQueue
 {
@@ -37,7 +38,7 @@ class RegistrationReceived extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.registration_received',
-            with: ['registration' => $this->registration, 'lang' => $this->emailLang()],
+            with: ['registration' => $this->registration, 'lang' => $this->emailLang(), 'showEventDetails' => false],
         );
     }
 

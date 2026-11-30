@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>@yield('title') · Indonesia SEZ Outlook 2026</title>
+  <title>@yield('title') · Indonesia SEZ Outlook 2027</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <meta name="theme-color" content="#FFFFFF">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -12,7 +12,7 @@
     tailwind.config = {
       theme: {
         extend: {
-          colors: { brand: { navy: '#0B1640', deep: '#060D27', blue: '#2D3B82', kvdeep: '#1F2A66', light: '#F0F4FD', amber: '#F59E0B' } },
+          colors: { brand: { navy: '#0B1640', deep: '#060D27', blue: '#16256F', kvdeep: '#0E1A52', light: '#F0F4FD', amber: '#F59E0B' } },
           fontFamily: { display: ['Manrope', 'sans-serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] }
         }
       }
@@ -37,7 +37,7 @@
       <a href="{{ route('landing') }}" class="flex items-center gap-3">
         <img src="{{ asset('img/logo-denas-01-sm.png') }}" width="334" height="96" alt="Dewan Nasional KEK" class="h-8 w-auto">
         <span class="h-6 w-px bg-slate-300" aria-hidden="true"></span>
-        <img src="{{ asset('img/logo-iso-sm.png') }}" width="87" height="96" alt="Indonesia SEZ Outlook 2026" class="h-8 w-auto">
+        <img src="{{ asset('img/logo-iso-2027.png') }}" width="123" height="144" alt="Indonesia SEZ Outlook 2027" class="h-8 w-auto">
       </a>
       @hasSection('lang_switch')
         @yield('lang_switch')
@@ -46,9 +46,9 @@
   </header>
 
   {{-- Strip key visual resmi, sama dengan hero halaman depan --}}
-  <div class="bg-brand-blue bg-[url('/img/kv-bg.jpg')] bg-cover bg-center text-white">
+  <div class="bg-brand-blue bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center text-white">
     <div class="max-w-3xl mx-auto flex items-center gap-4 px-4 sm:px-6 py-5">
-      <img src="{{ asset('img/logo-iso-white.png') }}" width="180" height="210" alt="" class="h-14 sm:h-16 w-auto shrink-0">
+      <img src="{{ asset('img/logo-iso-2027-white.png') }}" width="409" height="480" alt="" class="h-14 sm:h-16 w-auto shrink-0">
       <span class="w-px self-stretch bg-white/70" aria-hidden="true"></span>
       <div class="min-w-0">
         <p class="font-display text-xl sm:text-2xl font-extrabold leading-none">SEZ OUTLOOK</p>

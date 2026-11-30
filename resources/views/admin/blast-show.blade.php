@@ -15,7 +15,7 @@
             @if($counts['failed'] > 0)
                 <form method="POST" action="{{ route('admin.blasts.retry', $campaign) }}" onsubmit="return confirm('Kirim ulang {{ $counts['failed'] }} email yang gagal?')">
                     @csrf
-                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#2D3B82] hover:bg-[#1F2A66] text-white font-bold transition-colors">Kirim ulang yang gagal</button>
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#16256F] hover:bg-[#0E1A52] text-white font-bold transition-colors">Kirim ulang yang gagal</button>
                 </form>
             @endif
             @if($counts['queued'] > 0)

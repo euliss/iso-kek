@@ -1,234 +1,226 @@
 @extends('layouts.admin')
 
-@section('title', 'Undangan Khusus')
+@section('title', 'Tamu Undangan')
 
 @section('content')
     @php
-        $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none';
-        $statusStyles = [
-            'Belum menjawab' => 'bg-slate-100 text-slate-700',
-            'Hadir' => 'bg-emerald-100 text-emerald-800',
-            'Menunggu kurasi' => 'bg-amber-100 text-amber-800',
-            'Terkurasi' => 'bg-blue-100 text-blue-800',
-            'Tidak hadir' => 'bg-rose-100 text-rose-800',
+        $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#16256F] focus:outline-none';
+        $approvalStyles = [
+            'menunggu' => 'bg-amber-100 text-amber-800',
+            'disetujui' => 'bg-emerald-100 text-emerald-800',
+            'ditolak' => 'bg-rose-100 text-rose-800',
         ];
-        $tierStyles = ['vvip' => 'bg-[#2D3B82] text-white', 'vip' => 'bg-amber-400 text-slate-900', 'undangan' => 'bg-slate-200 text-slate-800'];
+        $answerStyles = ['hadir' => 'text-emerald-700', 'diwakilkan' => 'text-blue-700', 'tidak_hadir' => 'text-rose-700'];
+        $tierStyles = ['vvip' => 'bg-[#16256F] text-white', 'vip' => 'bg-amber-400 text-slate-900', 'undangan' => 'bg-slate-200 text-slate-800'];
+        $categoryTiers = collect($categories)->map(fn ($definition) => $definition['tier'])->all();
     @endphp
 
+    @if($errors->any())
+        <div role="alert" class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-xs">
+            @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+        </div>
+    @endif
 
-        @if($errors->any() && ! $errors->manual->any())
-            <div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-xs">
-                @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
-            </div>
-        @endif
-
-        @if($report = session('import_report'))
-            <div class="rounded-2xl bg-white border border-slate-200 p-5 text-xs space-y-2">
-                <div class="font-bold text-slate-900 text-sm">Hasil import</div>
-                <div><span class="font-bold text-emerald-700">{{ $report['created'] }}</span> undangan ditambahkan ·
-                    <span class="font-bold text-amber-700">{{ count($report['duplicates']) }}</span> dilewati karena sudah ada ·
-                    <span class="font-bold text-rose-700">{{ count($report['errors']) }}</span> baris bermasalah</div>
-                @foreach($report['duplicates'] as $duplicate)
-                    <div class="text-amber-800">Baris {{ $duplicate['row'] }} ({{ $duplicate['name'] }}): sudah ada, dilewati.</div>
-                @endforeach
-                @foreach($report['errors'] as $error)
-                    <div class="text-rose-800">Baris {{ $error['row'] }} ({{ $error['name'] ?? '-' }}): {{ implode(' ', $error['messages']) }}</div>
-                @endforeach
-            </div>
-        @endif
-
-        <!-- KPI -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 tabular-nums">
-            @foreach([
-                ['Total Undangan', $metrics['total'], 'text-slate-900', 'all'],
-                ['Belum Menjawab', $metrics['belum_menjawab'], 'text-slate-700', 'belum_menjawab'],
-                ['Hadir', $metrics['hadir'], 'text-emerald-700', 'hadir'],
-                ['Menunggu Kurasi', $metrics['menunggu'], 'text-amber-600', 'menunggu'],
-                ['Terkurasi', $metrics['terkurasi'], 'text-blue-700', 'terkurasi'],
-                ['Tidak Hadir', $metrics['tidak_hadir'], 'text-rose-700', 'tidak_hadir'],
-            ] as [$label, $value, $color, $statusKey])
-                <a href="{{ route('admin.invitations.index', ['status' => $statusKey]) }}" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-400">
-                    <div class="text-[11px] font-bold uppercase text-slate-400">{{ $label }}</div>
-                    <div class="text-2xl font-black mt-1 {{ $color }}">{{ $value }}</div>
-                </a>
+    <!-- Link bersama -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+        <h2 class="text-sm font-extrabold text-slate-900">Link konfirmasi tamu undangan</h2>
+        <p class="mt-1 text-slate-500">Cantumkan di surat undangan. Link ini tidak muncul di halaman depan, tetapi siapa pun yang memegangnya bisa mengisi, jadi setiap isian wajib diverifikasi di bawah.</p>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            @foreach($links as $key => $definition)
+                @php $url = route('undangan.show', ['link' => $key]); @endphp
+                <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-800">{{ $definition['label'] }}</div>
+                        <div class="font-mono text-[11px] text-slate-500 truncate">{{ $url }}</div>
+                    </div>
+                    <div class="flex gap-1.5 shrink-0">
+                        <button type="button" onclick="copyLink(this, {{ \Illuminate\Support\Js::from($url) }})" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold hover:bg-slate-50">Salin</button>
+                        <a href="{{ $url }}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold hover:bg-slate-50">Buka</a>
+                    </div>
+                </div>
             @endforeach
         </div>
+    </div>
 
-        <!-- Rekap kursi -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 class="text-sm font-extrabold text-slate-900">Rekap kursi hadir luring</h2>
-                <p class="text-[11px] text-slate-500">Undangan hadir + wakil terkurasi (menurut kategorinya). Tambahkan cadangan ±10% untuk Investor & Umum.</p>
-            </div>
-            <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs tabular-nums">
-                @foreach([
-                    ['vvip', 'VVIP · baris depan'], ['vip', 'VIP · baris depan'], ['undangan', 'Undangan'],
-                    ['investor', 'Investor · blok tengah'], ['umum', 'Umum · blok belakang'], ['media', 'Media · area media'],
-                ] as [$key, $label])
-                    <div class="rounded-xl border border-slate-200 p-3">
-                        <div class="font-semibold text-slate-500">{{ $label }}</div>
-                        <div class="text-xl font-black text-slate-900">{{ $seats[$key]['people'] }}</div>
-                        @if($seats[$key]['companions'] > 0)
-                            <div class="text-[11px] text-slate-500">+ {{ $seats[$key]['companions'] }} pendamping (kursi terpisah)</div>
+    <!-- KPI -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 tabular-nums">
+        @foreach([
+            ['Menunggu verifikasi', $metrics['menunggu'], 'text-amber-600', ['approval' => 'menunggu']],
+            ['Disetujui', $metrics['disetujui'], 'text-emerald-700', ['approval' => 'disetujui']],
+            ['Ditolak', $metrics['ditolak'], 'text-rose-700', ['approval' => 'ditolak']],
+            ['Hadir (disetujui)', $metrics['hadir'], 'text-slate-900', ['approval' => 'disetujui', 'status' => 'hadir']],
+            ['Diwakilkan (disetujui)', $metrics['diwakilkan'], 'text-blue-700', ['approval' => 'disetujui', 'status' => 'diwakilkan']],
+            ['Tidak hadir (disetujui)', $metrics['tidak_hadir'], 'text-slate-500', ['approval' => 'disetujui', 'status' => 'tidak_hadir']],
+        ] as [$label, $value, $color, $query])
+            <a href="{{ route('admin.invitations.index', $query) }}" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-400">
+                <div class="text-[11px] font-bold uppercase text-slate-400">{{ $label }}</div>
+                <div class="text-2xl font-black mt-1 {{ $color }}">{{ $value }}</div>
+            </a>
+        @endforeach
+    </div>
+
+    <!-- Rekap kursi -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900">Rekap kursi hadir luring</h2>
+            <p class="text-[11px] text-slate-500">Hanya yang sudah disetujui. Wakil dihitung menurut kursinya. Tambahkan cadangan ±10% untuk Investor &amp; Umum.</p>
+        </div>
+        <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs tabular-nums">
+            @foreach([
+                ['vvip', 'VVIP · baris depan'], ['vip', 'VIP · baris depan'], ['undangan', 'Undangan'],
+                ['investor', 'Investor · blok tengah'], ['umum', 'Umum · blok belakang'], ['media', 'Media · area media'],
+            ] as [$key, $label])
+                <div class="rounded-xl border border-slate-200 p-3">
+                    <div class="font-semibold text-slate-500">{{ $label }}</div>
+                    <div class="text-xl font-black text-slate-900">{{ $seats[$key]['people'] }}</div>
+                    @if($seats[$key]['companions'] > 0)
+                        <div class="text-[11px] text-slate-500">+ {{ $seats[$key]['companions'] }} pendamping (kursi terpisah)</div>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <form method="GET" action="{{ route('admin.invitations.index') }}" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3 text-xs">
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, instansi, email, ajudan, wakil…" aria-label="Cari tamu" class="{{ $input }} flex-1 min-w-[220px] !w-auto">
+        <select name="approval" aria-label="Filter verifikasi" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+            <option value="">Semua verifikasi</option>
+            @foreach($approvalStatuses as $key => $label)
+                <option value="{{ $key }}" @selected(request('approval') === $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <select name="link" aria-label="Filter link" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+            <option value="">Semua link</option>
+            @foreach($links as $key => $definition)
+                <option value="{{ $key }}" @selected(request('link') === $key)>/und-{{ $key }} · {{ $definition['label'] }}</option>
+            @endforeach
+        </select>
+        <select name="status" aria-label="Filter jawaban" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+            @foreach(['' => 'Semua jawaban', 'hadir' => 'Hadir', 'diwakilkan' => 'Diwakilkan', 'tidak_hadir' => 'Tidak hadir'] as $key => $label)
+                <option value="{{ $key }}" @selected(request('status', '') === $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Cari</button>
+        <a href="{{ route('admin.invitations.export', request()->only(['search', 'approval', 'link', 'status'])) }}" class="ml-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Export Excel</a>
+    </form>
+
+    <!-- Daftar isian -->
+    <div class="space-y-3">
+        @forelse($invitations as $item)
+            @php
+                $bag = $errors->getBag('decision'.$item->id);
+                $useOld = old('_invitation') == $item->id;
+                $allowed = $links[$item->linkKey()]['categories'] ?? array_keys($categories);
+            @endphp
+            <article id="tamu-{{ $item->id }}" class="bg-white rounded-2xl border {{ $item->approval_status === 'menunggu' ? 'border-amber-300' : 'border-slate-200' }} shadow-sm p-5 text-xs grid gap-5 lg:grid-cols-[1fr_1fr_minmax(0,22rem)] scroll-mt-32">
+                <div class="min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $approvalStyles[$item->approval_status] ?? '' }}">{{ $item->approvalLabel() }}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">/und-{{ $item->linkKey() }}</span>
+                        @if($item->isApproved())
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $tierStyles[$item->tier] ?? '' }}">{{ \App\Models\Invitation::tierLabel($item->tier) }}</span>
                         @endif
                     </div>
-                @endforeach
+                    <div class="text-sm font-bold text-slate-900 break-words">{{ $item->full_name }}</div>
+                    <div class="text-slate-600">{{ $item->job_title }} · {{ $item->organization }}</div>
+                    @if($item->email)<div class="text-[11px] text-slate-500">{{ $item->email }} · {{ $item->phone }}</div>@endif
+                    @if($item->aide_name)<div class="text-[11px] text-slate-500">Ajudan: {{ $item->aide_name }} · {{ $item->aide_phone }} · {{ $item->aide_email }}</div>@endif
+                    <div class="text-[11px] text-slate-400">Dikirim {{ $item->responded_at?->format('d M H:i') }}@if($item->decided_at) · diputuskan {{ $item->decided_at->format('d M H:i') }}@endif</div>
+                </div>
+
+                <div class="min-w-0 space-y-0.5 text-slate-600">
+                    <div class="font-bold {{ $answerStyles[$item->rsvp_status] ?? '' }}">{{ $item->statusLabel() }}</div>
+                    <div>Kategori isian: {{ $item->categoryLabel() }}</div>
+                    @if(in_array($item->rsvp_status, ['hadir', 'diwakilkan'], true))
+                        <div>{{ $item->attendance_mode === 'daring' ? 'Daring' : 'Luring' }} · {{ $item->companions_count }} pendamping</div>
+                        @if($item->special_needs)<div>{{ collect($item->special_needs)->map(fn ($key) => config("forum.special_needs.{$key}.0", $key))->implode(', ') }}</div>@endif
+                        @if($item->special_needs_note)<div>{{ $item->special_needs_note }}</div>@endif
+                        @if($item->signatory_name)<div>Penandatangan MoU: {{ $item->signatory_name }} ({{ $item->signatory_job_title }})</div>@endif
+                    @endif
+                    @if($item->rsvp_status === 'diwakilkan')
+                        <div class="pt-1 font-semibold text-slate-800">Wakil: {{ $item->rep_name }}</div>
+                        <div>{{ $item->rep_job_title }} · {{ $item->rep_role }}</div>
+                        <div class="text-[11px] text-slate-400">{{ $item->rep_email }} · {{ $item->rep_phone }}</div>
+                    @endif
+                    @if($item->rsvp_status === 'tidak_hadir')
+                        <div>{{ $item->decline_reason ?: 'Tanpa alasan' }}</div>
+                        @if($item->wants_materials)<div class="font-semibold">Minta materi/rekaman</div>@endif
+                    @endif
+                </div>
+
+                <div class="space-y-2">
+                    @if($bag->any())
+                        <div role="alert" class="rounded-lg bg-rose-50 border border-rose-200 text-rose-800 px-3 py-2">
+                            @foreach($bag->all() as $error)<div>{{ $error }}</div>@endforeach
+                        </div>
+                    @endif
+                    <form method="POST" action="{{ route('admin.invitations.decide', $item) }}" class="grid grid-cols-2 gap-2" data-decision-form>
+                        @csrf
+                        <input type="hidden" name="_invitation" value="{{ $item->id }}">
+                        <label class="col-span-2">
+                            <span class="block font-semibold text-slate-600 mb-1">Kategori</span>
+                            <select name="category" required class="{{ $input }}" data-category>
+                                @foreach($categories as $key => $definition)
+                                    <option value="{{ $key }}" data-tier="{{ $definition['tier'] }}" @selected(($useOld ? old('category') : $item->category) === $key)>
+                                        {{ $definition['label'][0] }}{{ in_array($key, $allowed, true) ? '' : ' (link lain)' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
+                            <span class="block font-semibold text-slate-600 mb-1">Tingkat kursi</span>
+                            <select name="tier" required class="{{ $input }}" data-tier-select>
+                                @foreach($tiers as $key => $labels)
+                                    <option value="{{ $key }}" @selected(($useOld ? old('tier') : ($item->tier ?: ($categoryTiers[$item->category] ?? 'undangan'))) === $key)>{{ $labels[0] }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
+                            <span class="block font-semibold text-slate-600 mb-1">Urutan protokol</span>
+                            <input type="number" name="protocol_order" min="1" max="999" value="{{ $useOld ? old('protocol_order') : $item->protocol_order }}" class="{{ $input }}">
+                        </label>
+                        @if($item->rsvp_status === 'diwakilkan')
+                            <label class="col-span-2">
+                                <span class="block font-semibold text-slate-600 mb-1">Kursi perwakilan</span>
+                                <select name="rep_tier" required class="{{ $input }}">
+                                    <option value="">Pilih</option>
+                                    @foreach($tiers as $key => $labels)
+                                        <option value="{{ $key }}" @selected(($useOld ? old('rep_tier') : $item->rep_tier) === $key)>{{ $labels[0] }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                        @endif
+                        <label class="col-span-2">
+                            <span class="block font-semibold text-slate-600 mb-1">Catatan panitia</span>
+                            <input type="text" name="committee_notes" maxlength="1000" value="{{ $useOld ? old('committee_notes') : $item->committee_notes }}" class="{{ $input }}">
+                        </label>
+                        <button type="submit" name="decision" value="approve" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                            {{ $item->isApproved() ? 'Simpan data' : 'Setujui' }}
+                        </button>
+                        @if($item->approval_status !== 'ditolak')
+                            <button type="submit" name="decision" value="reject" formnovalidate
+                                    onclick="return confirm('Tolak isian {{ addslashes($item->full_name) }}? Email pemberitahuan penolakan akan dikirim.')"
+                                    class="px-3 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-bold">Tolak</button>
+                        @else
+                            <span class="self-center text-center text-rose-700 font-semibold">Sudah ditolak</span>
+                        @endif
+                    </form>
+                    <form method="POST" action="{{ route('admin.invitations.destroy', $item) }}" class="text-right" onsubmit="return confirm('Hapus isian {{ addslashes($item->full_name) }}? Tidak ada email yang dikirim.')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-[11px] font-bold text-slate-400 hover:text-rose-700">Hapus isian</button>
+                    </form>
+                </div>
+            </article>
+        @empty
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 py-10 text-center text-xs text-slate-400">
+                Belum ada isian yang cocok. Isian masuk setelah tamu membuka link konfirmasi di atas.
             </div>
-        </div>
+        @endforelse
+    </div>
 
-        <!-- Import & tambah manual -->
-        <div class="grid gap-6 lg:grid-cols-2">
-            <form method="POST" action="{{ route('admin.invitations.import') }}" enctype="multipart/form-data" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
-                @csrf
-                <h2 class="text-sm font-extrabold text-slate-900">Import dari Excel</h2>
-                <p class="text-slate-600">Pakai <a href="/templates/Template_Daftar_Undangan_ISO2026.xlsx" class="font-bold text-blue-700 underline">template daftar undangan</a>. Email yang sudah ada otomatis dilewati, jadi file yang sama aman diimport ulang setelah ditambah baris baru.</p>
-                <input type="file" name="file" accept=".xlsx" required class="block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-2 file:text-white">
-                <button type="submit" class="px-4 py-2 rounded-xl bg-[#2D3B82] text-white font-bold">Import</button>
-            </form>
-
-            <details class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs" @if($errors->manual->any()) open @endif>
-                <summary class="text-sm font-extrabold text-slate-900 cursor-pointer">Tambah undangan manual</summary>
-                @if($errors->manual->any())
-                    <div class="mt-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 px-3 py-2">
-                        @foreach($errors->manual->all() as $error)<div>{{ $error }}</div>@endforeach
-                    </div>
-                @endif
-                <form method="POST" action="{{ route('admin.invitations.store') }}" class="mt-4 grid gap-3 sm:grid-cols-2">
-                    @csrf
-                    <select name="category" required class="{{ $input }} sm:col-span-2">
-                        <option value="">Kategori *</option>
-                        @foreach($categories as $key => $definition)
-                            <option value="{{ $key }}" @selected(old('category') === $key)>{{ $definition['label'][0] }}</option>
-                        @endforeach
-                    </select>
-                    <select name="tier" class="{{ $input }}">
-                        <option value="">Tingkat (ikut kategori)</option>
-                        @foreach($tiers as $key => $labels)
-                            <option value="{{ $key }}" @selected(old('tier') === $key)>{{ $labels[0] }}</option>
-                        @endforeach
-                    </select>
-                    <input name="protocol_order" type="number" min="1" value="{{ old('protocol_order') }}" placeholder="Urutan protokol" class="{{ $input }}">
-                    <input name="full_name" value="{{ old('full_name') }}" required placeholder="Nama lengkap *" class="{{ $input }}">
-                    <input name="job_title" value="{{ old('job_title') }}" required placeholder="Jabatan *" class="{{ $input }}">
-                    <input name="organization" value="{{ old('organization') }}" required placeholder="Instansi *" class="{{ $input }} sm:col-span-2">
-                    <input name="email" type="email" value="{{ old('email') }}" placeholder="Email (wajib kecuali VVIP/Pejabat Negara)" class="{{ $input }}">
-                    <input name="phone" value="{{ old('phone') }}" placeholder="No HP" class="{{ $input }}">
-                    <input name="aide_name" value="{{ old('aide_name') }}" placeholder="Nama ajudan/protokol" class="{{ $input }}">
-                    <input name="aide_phone" value="{{ old('aide_phone') }}" placeholder="HP ajudan/protokol" class="{{ $input }}">
-                    <input name="aide_email" type="email" value="{{ old('aide_email') }}" placeholder="Email ajudan/protokol" class="{{ $input }}">
-                    <select name="email_lang" class="{{ $input }}">
-                        <option value="id">Bahasa email: Indonesia</option>
-                        <option value="en" @selected(old('email_lang') === 'en')>Bahasa email: English</option>
-                    </select>
-                    <textarea name="committee_notes" rows="2" placeholder="Catatan panitia" class="{{ $input }} sm:col-span-2">{{ old('committee_notes') }}</textarea>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold sm:col-span-2">Simpan undangan</button>
-                </form>
-            </details>
-        </div>
-
-        <!-- Filter -->
-        <form method="GET" action="{{ route('admin.invitations.index') }}" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3 text-xs">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, instansi, email, wakil…" aria-label="Cari undangan" class="{{ $input }} flex-1 min-w-[220px] !w-auto">
-            <select name="category" aria-label="Filter kategori" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
-                <option value="all">Semua kategori</option>
-                @foreach($categories as $key => $definition)
-                    <option value="{{ $key }}" @selected(request('category') === $key)>{{ $definition['label'][0] }}</option>
-                @endforeach
-            </select>
-            <select name="status" aria-label="Filter status" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
-                @foreach(['all' => 'Semua status', 'belum_menjawab' => 'Belum menjawab', 'hadir' => 'Hadir', 'menunggu' => 'Menunggu kurasi', 'terkurasi' => 'Terkurasi', 'tidak_hadir' => 'Tidak hadir'] as $key => $label)
-                    <option value="{{ $key }}" @selected(request('status', 'all') === $key)>{{ $label }}</option>
-                @endforeach
-            </select>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">Cari</button>
-            <a href="{{ route('admin.invitations.export', request()->only(['search', 'category', 'status'])) }}" class="ml-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Export Excel</a>
-        </form>
-
-        <!-- Tabel -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 border-b border-slate-200">
-                    <tr>
-                        <th class="py-3 px-4">Undangan</th>
-                        <th class="py-3 px-4">Kategori</th>
-                        <th class="py-3 px-4">Status</th>
-                        <th class="py-3 px-4">Detail jawaban</th>
-                        <th class="py-3 px-4 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($invitations as $item)
-                        @php($label = $item->statusLabel())
-                        <tr class="align-top hover:bg-slate-50/80">
-                            <td class="py-3 px-4">
-                                <div class="font-bold text-slate-900">{{ $item->full_name }}</div>
-                                <div class="text-slate-600">{{ $item->job_title }}</div>
-                                <div class="text-slate-500">{{ $item->organization }}</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">{{ $item->email ?: 'Ajudan: '.$item->aide_email }}</div>
-                            </td>
-                            <td class="py-3 px-4">
-                                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold {{ $tierStyles[$item->tier] ?? '' }}">{{ \App\Models\Invitation::tierLabel($item->tier) }}</span>
-                                <div class="mt-1 text-slate-600">{{ $item->categoryLabel() }}</div>
-                                @if($item->protocol_order)<div class="text-[11px] text-slate-400">Urutan protokol {{ $item->protocol_order }}</div>@endif
-                            </td>
-                            <td class="py-3 px-4">
-                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold {{ $statusStyles[$label] ?? '' }}">{{ $label }}</span>
-                                @if($item->responded_at)<div class="text-[11px] text-slate-400 mt-1">{{ $item->responded_at->format('d M H:i') }}</div>@endif
-                            </td>
-                            <td class="py-3 px-4 text-slate-600 space-y-0.5">
-                                @if(in_array($item->rsvp_status, ['hadir', 'diwakilkan'], true))
-                                    <div>{{ $item->attendance_mode === 'daring' ? 'Daring' : 'Luring' }} · {{ $item->companions_count }} pendamping</div>
-                                    @if($item->special_needs)<div>{{ collect($item->special_needs)->map(fn ($key) => config("forum.special_needs.{$key}.0", $key))->implode(', ') }}</div>@endif
-                                    @if($item->signatory_name)<div>Penandatangan: {{ $item->signatory_name }} ({{ $item->signatory_job_title }})</div>@endif
-                                @endif
-                                @if($item->rsvp_status === 'diwakilkan')
-                                    <div class="font-semibold text-slate-800">Wakil: {{ $item->rep_name }}</div>
-                                    <div>{{ $item->rep_job_title }} · {{ $item->rep_role }}</div>
-                                    <div class="text-[11px] text-slate-400">{{ $item->rep_email }} · {{ $item->rep_phone }}</div>
-                                    @if($item->curation_status === 'terkurasi')
-                                        <div class="text-blue-700 font-semibold">Dikurasi: {{ \App\Models\Invitation::tierLabel($item->rep_tier) }}</div>
-                                    @endif
-                                @endif
-                                @if($item->rsvp_status === 'tidak_hadir')
-                                    <div>{{ $item->decline_reason ?: '–' }}</div>
-                                    @if($item->wants_materials)<div class="font-semibold">Minta materi/rekaman</div>@endif
-                                @endif
-                                @if($item->aide_name)<div class="text-[11px] text-slate-400">Ajudan: {{ $item->aide_name }} · {{ $item->aide_phone }}</div>@endif
-                            </td>
-                            <td class="py-3 px-4">
-                                <div class="flex flex-col items-end gap-1.5">
-                                    <button type="button" onclick="copyLink(this, {{ \Illuminate\Support\Js::from($item->rsvpLink()) }})" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold hover:bg-slate-50">Salin link</button>
-                                    <a href="{{ $item->rsvpLink() }}" target="_blank" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold hover:bg-slate-50">Isi form</a>
-                                    @if($item->rsvp_status === 'diwakilkan')
-                                        <form method="POST" action="{{ route('admin.invitations.curate', $item->id) }}" class="flex items-center gap-1"
-                                              onsubmit="return confirm('Tetapkan kategori dan kirim email kedua ke perwakilan?')">
-                                            @csrf
-                                            <select name="rep_tier" aria-label="Kategori wakil" required class="px-2 py-1.5 rounded-lg border border-slate-300 font-semibold">
-                                                <option value="">Kategori wakil</option>
-                                                @foreach($tiers as $key => $labels)
-                                                    <option value="{{ $key }}" @selected($item->rep_tier === $key)>{{ $labels[0] }}</option>
-                                                @endforeach
-                                            </select>
-                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-blue-700 text-white font-bold">{{ $item->curation_status === 'terkurasi' ? 'Kurasi ulang' : 'Kurasi' }}</button>
-                                        </form>
-                                    @endif
-                                    <form method="POST" action="{{ route('admin.invitations.destroy', $item->id) }}" onsubmit="return confirm('Hapus undangan {{ addslashes($item->full_name) }}? Link undangannya ikut tidak berlaku.')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="px-3 py-1.5 rounded-lg text-rose-700 font-bold hover:bg-rose-50">Hapus</button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="py-10 text-center text-slate-400">Belum ada undangan. Import dari Excel atau tambah manual.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div>{{ $invitations->links() }}</div>
-
+    <div>{{ $invitations->links() }}</div>
 @endsection
 
 @push('scripts')
@@ -237,12 +229,22 @@
             try {
                 await navigator.clipboard.writeText(link);
             } catch (e) {
-                window.prompt('Salin link undangan:', link);
+                window.prompt('Salin link:', link);
                 return;
             }
             const original = button.textContent;
-            button.textContent = 'Tersalin ✓';
+            button.textContent = 'Tersalin';
             setTimeout(() => { button.textContent = original; }, 1500);
         }
+
+        // Ganti kategori -> tingkat kursi ikut menyesuaikan (bisa diubah manual sesudahnya)
+        document.querySelectorAll('[data-decision-form]').forEach(form => {
+            const category = form.querySelector('[data-category]');
+            const tier = form.querySelector('[data-tier-select]');
+            category.addEventListener('change', () => {
+                const suggested = category.selectedOptions[0]?.dataset.tier;
+                if (suggested) { tier.value = suggested; }
+            });
+        });
     </script>
 @endpush

@@ -17,10 +17,12 @@ Route::get('/daftar/terima-kasih', [PublicRegistrationController::class, 'thanks
 Route::get('/daftar/{type}', [PublicRegistrationController::class, 'show'])->whereIn('type', ['investor', 'media', 'umum'])->name('daftar.show');
 Route::post('/daftar/{type}', [PublicRegistrationController::class, 'store'])->whereIn('type', ['investor', 'media', 'umum'])->middleware('throttle:20,1')->name('daftar.store');
 
-// Undangan khusus: link RSVP unik per orang (tidak ditautkan dari microsite)
-Route::get('/undangan/{invitation}', [InvitationRsvpController::class, 'show'])->name('undangan.show');
-Route::post('/undangan/{invitation}', [InvitationRsvpController::class, 'store'])->middleware('throttle:20,1')->name('undangan.store');
-Route::get('/undangan/{invitation}/terima-kasih', [InvitationRsvpController::class, 'thanks'])->name('undangan.thanks');
+// Tamu undangan: link bersama /und-vip (VVIP & VIP, diisi ajudan) dan /und-tamu (tamu lain).
+// Tidak ditautkan dari microsite; setiap isian menunggu verifikasi panitia.
+$invitationLinks = array_keys(config('forum.invitation_links'));
+Route::get('/und-{link}', [InvitationRsvpController::class, 'show'])->whereIn('link', $invitationLinks)->name('undangan.show');
+Route::post('/und-{link}', [InvitationRsvpController::class, 'store'])->whereIn('link', $invitationLinks)->middleware('throttle:20,1')->name('undangan.store');
+Route::get('/und-{link}/terima-kasih', [InvitationRsvpController::class, 'thanks'])->whereIn('link', $invitationLinks)->name('undangan.thanks');
 
 // CMS Admin Routes (alamat bisa diganti lewat ADMIN_PATH di .env, tidak ditautkan dari halaman publik)
 Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
@@ -29,18 +31,16 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
 
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::post('/registrations/{id}/status', [AdminController::class, 'updateStatus'])->name('registrations.status');
+    Route::post('/registrations/keputusan', [AdminController::class, 'decide'])->name('registrations.decide');
     Route::post('/registrations/{id}/check-in', [AdminController::class, 'toggleCheckIn'])->name('registrations.checkin');
     Route::delete('/registrations/{id}', [AdminController::class, 'destroy'])->name('registrations.destroy');
     Route::get('/export-excel', [AdminController::class, 'exportExcel'])->name('export.excel');
     Route::post('/blast', [AdminController::class, 'blast'])->middleware('throttle:10,1')->name('blast');
 
     Route::get('/undangan', [AdminInvitationController::class, 'index'])->name('invitations.index');
-    Route::post('/undangan', [AdminInvitationController::class, 'store'])->name('invitations.store');
-    Route::post('/undangan/import', [AdminInvitationController::class, 'import'])->name('invitations.import');
     Route::get('/undangan/export', [AdminInvitationController::class, 'export'])->name('invitations.export');
-    Route::post('/undangan/{invitation:id}/kurasi', [AdminInvitationController::class, 'curate'])->name('invitations.curate');
-    Route::delete('/undangan/{invitation:id}', [AdminInvitationController::class, 'destroy'])->name('invitations.destroy');
+    Route::post('/undangan/{invitation}/keputusan', [AdminInvitationController::class, 'decide'])->name('invitations.decide');
+    Route::delete('/undangan/{invitation}', [AdminInvitationController::class, 'destroy'])->name('invitations.destroy');
 
     Route::get('/blasting', [AdminBlastController::class, 'index'])->name('blasts.index');
     Route::post('/blasting/pratinjau', [AdminBlastController::class, 'preview'])->middleware('throttle:60,1')->name('blasts.preview');

@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#2D3B82] focus:outline-none';
+        $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#16256F] focus:outline-none';
         $tabs = ['teks' => 'Teks per section'] + collect($lists)->map(fn ($list, $key) => $list['label'].' ('.$items[$key]->count().')')->all();
     @endphp
 
@@ -19,7 +19,7 @@
     <nav class="flex flex-wrap gap-2 text-xs font-bold" aria-label="Bagian tampilan depan">
         @foreach($tabs as $key => $label)
             <a href="{{ route('admin.landing.edit', ['bagian' => $key]) }}" @if($section === $key) aria-current="page" @endif
-               class="px-4 py-2 rounded-full border {{ $section === $key ? 'bg-[#2D3B82] border-[#2D3B82] text-white' : 'bg-white border-slate-300 text-slate-600 hover:border-slate-500' }}">{{ $label }}</a>
+               class="px-4 py-2 rounded-full border {{ $section === $key ? 'bg-[#16256F] border-[#16256F] text-white' : 'bg-white border-slate-300 text-slate-600 hover:border-slate-500' }}">{{ $label }}</a>
         @endforeach
     </nav>
 
@@ -89,7 +89,7 @@
                         </div>
                     @endforeach
                     <div class="pt-2">
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#2D3B82] hover:bg-[#1F2A66] active:scale-[0.98] text-white font-bold transition">Simpan {{ strtolower($groupLabel) }}</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#16256F] hover:bg-[#0E1A52] active:scale-[0.98] text-white font-bold transition">Simpan {{ strtolower($groupLabel) }}</button>
                     </div>
                 </form>
             </section>
@@ -143,7 +143,7 @@
                     @csrf
                     @method('PUT')
                     @include('admin.partials.landing-item-fields', ['fields' => $list['fields'], 'item' => $item, 'formId' => 'item-'.$item->id])
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#2D3B82] hover:bg-[#1F2A66] active:scale-[0.98] text-white font-bold transition">Simpan perubahan</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#16256F] hover:bg-[#0E1A52] active:scale-[0.98] text-white font-bold transition">Simpan perubahan</button>
                 </form>
             </article>
         @empty

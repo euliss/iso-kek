@@ -43,6 +43,24 @@ class InvitationFactory extends Factory
         ]);
     }
 
+    /**
+     * Isian dari link /und-vip (diisi ajudan), menunggu verifikasi.
+     */
+    public function viaVipLink(): static
+    {
+        return $this->stateOfficial()->state(fn (): array => [
+            'entry_link' => 'vip',
+            'category' => 'vvip',
+            'rsvp_status' => 'hadir',
+            'responded_at' => now(),
+        ]);
+    }
+
+    public function approved(): static
+    {
+        return $this->state(fn (): array => ['approval_status' => 'disetujui', 'decided_at' => now()]);
+    }
+
     public function representedPendingCuration(): static
     {
         return $this->state(fn (): array => [

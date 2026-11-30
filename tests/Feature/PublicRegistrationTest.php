@@ -72,7 +72,7 @@ class PublicRegistrationTest extends TestCase
         $this->assertSame('umum', $registration->type);
         $this->assertSame('rina@example.com', $registration->email);
         $this->assertSame('Indonesia', $registration->country);
-        $this->assertSame('confirmed', $registration->status);
+        $this->assertSame('under_review', $registration->status);
         $this->assertNotNull($registration->consented_at);
 
         Mail::assertQueued(RegistrationReceived::class, fn (RegistrationReceived $mail) => $mail->hasTo('rina@example.com'));
@@ -85,6 +85,7 @@ class PublicRegistrationTest extends TestCase
         $this->followingRedirects()->post('/daftar/umum', $this->umumPayload())
             ->assertOk()
             ->assertSee('Pendaftaran diterima')
+            ->assertSee('sedang diverifikasi panitia')
             ->assertSee('Rina Wulandari')
             ->assertSee('Hotel Borobudur Jakarta')
             ->assertDontSee('E-Pass');
@@ -139,7 +140,7 @@ class PublicRegistrationTest extends TestCase
         $this->assertSame('Luar negeri', $registration->country);
         $this->assertFalse($registration->is_operating_in_indonesia);
         $this->assertSame(['KEK Kendal', 'KEK Industropolis Batang'], $registration->interested_sezs);
-        $this->assertSame('confirmed', $registration->status);
+        $this->assertSame('under_review', $registration->status);
     }
 
     public function test_duplicate_email_resends_notice_without_revealing_existing_data(): void
@@ -201,10 +202,10 @@ class PublicRegistrationTest extends TestCase
 
         $mail = new RegistrationReceived($registration);
 
-        $this->assertSame('[Indonesia SEZ Outlook 2026] Registration Received', $mail->envelope()->subject);
+        $this->assertSame('[Indonesia SEZ Outlook 2027] Registration Received, Pending Verification', $mail->envelope()->subject);
         $html = $mail->render();
         $this->assertStringContainsString('Dear Kenji Sato,', $html);
-        $this->assertStringContainsString('Tuesday, 8 December 2026', $html);
+        $this->assertStringContainsString('being verified by the committee', $html);
         $this->assertStringNotContainsString('SEZ-INV-2026-1234', $html);
     }
 }

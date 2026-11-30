@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CMS Dashboard – Indonesia SEZ Outlook 2026</title>
+    <title>CMS Dashboard – Indonesia SEZ Outlook 2027</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
@@ -11,13 +11,13 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
     <!-- Top Admin Bar -->
-    <header class="bg-[#2D3B82] bg-[url('/img/kv-bg.jpg')] bg-cover bg-center text-white sticky top-0 z-30 shadow-md">
+    <header class="bg-[#16256F] bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center text-white sticky top-0 z-30 shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-01-sm.png" width="334" height="96" alt="Dewan Nasional KEK">
                 <span class="h-7 w-px bg-white/60" aria-hidden="true"></span>
-                <img class="h-9 w-auto object-contain" src="/img/logo-iso-white.png" width="180" height="210" alt="Indonesia SEZ Outlook 2026">
-                <span class="font-extrabold text-xs sm:text-sm tracking-tight text-white uppercase">Indonesia SEZ Outlook 2026 – CMS Panitia</span>
+                <img class="h-9 w-auto object-contain" src="/img/logo-iso-2027-white.png" width="409" height="480" alt="Indonesia SEZ Outlook 2027">
+                <span class="font-extrabold text-xs sm:text-sm tracking-tight text-white uppercase">Indonesia SEZ Outlook 2027 – CMS Panitia</span>
             </div>
 
             <div class="flex items-center gap-4 text-xs font-semibold">
@@ -37,6 +37,12 @@
     @include('admin.partials.nav')
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        @if(session('success'))
+            <div role="status" class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-semibold">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div role="alert" class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-xs font-semibold">{{ $errors->first() }}</div>
+        @endif
 
         <!-- Toast Notification Area -->
         <div id="toastNotification" class="fixed top-20 right-6 z-50 hidden" role="status" aria-live="polite">
@@ -72,17 +78,17 @@
                 <div class="text-[10px] text-amber-800 mt-1">Form publik</div>
             </div>
 
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="text-[11px] font-bold uppercase text-emerald-600">Terkonfirmasi</div>
-                <div class="text-2xl font-black text-emerald-700 mt-1">{{ $metrics['confirmed'] }}</div>
-                <div class="text-[10px] text-slate-500 mt-1">Siap hadir</div>
-            </div>
+            <a href="{{ route('admin.dashboard', ['status' => 'under_review']) }}" class="block bg-white p-4 rounded-2xl border border-amber-300 bg-amber-50/40 shadow-sm hover:border-amber-500">
+                <div class="text-[11px] font-bold uppercase text-amber-700">Menunggu Verifikasi</div>
+                <div class="text-2xl font-black text-amber-700 mt-1 tabular-nums">{{ $metrics['under_review'] }}</div>
+                <div class="text-[10px] text-slate-500 mt-1">Perlu disetujui/ditolak</div>
+            </a>
 
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="text-[11px] font-bold uppercase text-amber-600">Perlu Kurasi</div>
-                <div class="text-2xl font-black text-amber-600 mt-1">{{ $metrics['under_review'] }}</div>
-                <div class="text-[10px] text-slate-500 mt-1">Status under review</div>
-            </div>
+            <a href="{{ route('admin.dashboard', ['status' => 'approved']) }}" class="block bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400">
+                <div class="text-[11px] font-bold uppercase text-emerald-600">Disetujui</div>
+                <div class="text-2xl font-black text-emerald-700 mt-1 tabular-nums">{{ $metrics['approved'] }}</div>
+                <div class="text-[10px] text-slate-500 mt-1">Ditolak: {{ $metrics['rejected'] }}</div>
+            </a>
 
             <div class="bg-white p-4 rounded-2xl border border-indigo-200 bg-indigo-50/30 shadow-sm">
                 <div class="text-[11px] font-bold uppercase text-indigo-700">Hadir Onsite</div>
@@ -113,10 +119,9 @@
                     <!-- Status Filter -->
                     <select name="status" aria-label="Filter status" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-600">
                         <option value="all" {{ request('status') == 'all' ? 'selected' : '' }}>Semua Status</option>
-                        <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-                        <option value="under_review" {{ request('status') == 'under_review' ? 'selected' : '' }}>Under Review</option>
-                        <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>Approved</option>
-                        <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>Rejected</option>
+                        @foreach(\App\Models\Registration::STATUSES as $statusKey => $statusLabel)
+                            <option value="{{ $statusKey }}" @selected(request('status') === $statusKey)>{{ $statusLabel }}</option>
+                        @endforeach
                     </select>
 
                     <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 transition-colors">
@@ -210,16 +215,33 @@
                                     </span>
                                 </td>
                                 <td class="py-3 px-4">
-                                    <select aria-label="Status {{ $item->full_name }}" onchange="updateStatus({{ $item->id }}, this.value)" class="text-xs font-bold rounded-lg border px-2 py-1 focus:ring-2 focus:ring-blue-600 cursor-pointer
-                                        {{ $item->status === 'confirmed' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : '' }}
-                                        {{ $item->status === 'under_review' ? 'bg-amber-50 text-amber-700 border-amber-300' : '' }}
-                                        {{ $item->status === 'approved' ? 'bg-blue-50 text-blue-700 border-blue-300' : '' }}
-                                        {{ $item->status === 'rejected' ? 'bg-rose-50 text-rose-700 border-rose-300' : '' }}">
-                                        <option value="confirmed" {{ $item->status === 'confirmed' ? 'selected' : '' }}>CONFIRMED</option>
-                                        <option value="under_review" {{ $item->status === 'under_review' ? 'selected' : '' }}>UNDER REVIEW</option>
-                                        <option value="approved" {{ $item->status === 'approved' ? 'selected' : '' }}>APPROVED</option>
-                                        <option value="rejected" {{ $item->status === 'rejected' ? 'selected' : '' }}>REJECTED</option>
-                                    </select>
+                                    @php
+                                        $statusStyle = match ($item->status) {
+                                            'approved', 'confirmed' => 'bg-emerald-50 text-emerald-700 border-emerald-300',
+                                            'rejected' => 'bg-rose-50 text-rose-700 border-rose-300',
+                                            default => 'bg-amber-50 text-amber-700 border-amber-300',
+                                        };
+                                    @endphp
+                                    <span class="inline-block px-2 py-0.5 rounded-lg border text-[11px] font-bold {{ $statusStyle }}">{{ $item->statusLabel() }}</span>
+                                    @if($item->decided_at)
+                                        <div class="text-[10px] text-slate-400 mt-0.5 tabular-nums">{{ $item->decided_at->format('d/m H:i') }}</div>
+                                    @endif
+                                    <div class="mt-1.5 flex gap-1">
+                                        @if($item->status !== 'approved')
+                                            <form method="POST" action="{{ route('admin.registrations.decide') }}">
+                                                @csrf
+                                                <input type="hidden" name="ids[]" value="{{ $item->id }}">
+                                                <button type="submit" name="decision" value="approve" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Setujui</button>
+                                            </form>
+                                        @endif
+                                        @if($item->status !== 'rejected')
+                                            <form method="POST" action="{{ route('admin.registrations.decide') }}" onsubmit="return confirm('Tolak pendaftaran {{ $item->reg_code }}? Email pemberitahuan penolakan akan dikirim.')">
+                                                @csrf
+                                                <input type="hidden" name="ids[]" value="{{ $item->id }}">
+                                                <button type="submit" name="decision" value="reject" class="px-2 py-1 rounded-md border border-rose-300 text-rose-700 hover:bg-rose-50 text-[11px] font-bold">Tolak</button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     <button onclick="toggleCheckIn({{ $item->id }})" id="checkin-btn-{{ $item->id }}"
@@ -257,12 +279,23 @@
 
     <!-- Bar Pilihan Blasting (muncul bila ada peserta dipilih) -->
     <div id="blastBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 px-5 py-3 flex items-center gap-4 text-xs font-semibold">
-        <span>✉️ <span id="blastCount">0</span> peserta dipilih</span>
+        <span><span id="blastCount">0</span> peserta dipilih</span>
         <button type="button" onclick="clearSelection()" class="text-slate-300 hover:text-white underline">Kosongkan</button>
+        <button type="button" onclick="decideSelected('approve')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold">
+            Setujui terpilih
+        </button>
+        <button type="button" onclick="decideSelected('reject')" class="px-4 py-2 rounded-xl border border-rose-300 text-rose-200 hover:bg-rose-900/40 font-extrabold">
+            Tolak terpilih
+        </button>
         <button type="button" onclick="openBlastModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold">
             Kirim Email
         </button>
     </div>
+
+    <form id="bulkDecisionForm" method="POST" action="{{ route('admin.registrations.decide') }}" class="hidden">
+        @csrf
+        <input type="hidden" name="decision" id="bulkDecision">
+    </form>
 
     <!-- Modal Tulis Email Blasting -->
     <div id="blastModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
@@ -286,7 +319,7 @@
 
                 <div>
                     <label for="blastSubject" class="block font-bold text-slate-700 uppercase mb-1">Subjek *</label>
-                    <input type="text" id="blastSubject" maxlength="200" placeholder="[Indonesia SEZ Outlook 2026] Informasi untuk {nama}"
+                    <input type="text" id="blastSubject" maxlength="200" placeholder="[Indonesia SEZ Outlook 2027] Informasi untuk {nama}"
                         class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none">
                 </div>
 
@@ -294,7 +327,7 @@
                     <label for="blastBody" class="block font-bold text-slate-700 uppercase mb-1">Isi Pesan *</label>
                     <textarea id="blastBody" rows="9" maxlength="10000"
                         class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none leading-relaxed"
-                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Tulis pesan Anda di sini...&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Outlook 2026"></textarea>
+                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Tulis pesan Anda di sini...&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Outlook 2027"></textarea>
                     <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
                         <span>Sisipkan data peserta:</span>
                         <button type="button" onclick="insertPlaceholder('{nama}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{nama}</button>
@@ -313,7 +346,7 @@
                 <button type="button" id="blastTestBtn" onclick="sendBlast(true)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs">
                     Kirim Uji ke Panitia
                 </button>
-                <button type="button" id="blastSendBtn" onclick="sendBlast(false)" class="px-5 py-2.5 rounded-xl bg-[#2D3B82] hover:bg-[#1F2A66] text-white font-bold text-xs">
+                <button type="button" id="blastSendBtn" onclick="sendBlast(false)" class="px-5 py-2.5 rounded-xl bg-[#16256F] hover:bg-[#0E1A52] text-white font-bold text-xs">
                     Kirim ke <span id="blastSendCount">0</span> Peserta
                 </button>
             </div>
@@ -332,26 +365,26 @@
             }, 3000);
         }
 
-        async function updateStatus(id, newStatus) {
-            try {
-                const res = await fetch(`/admin/registrations/${id}/status`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({ status: newStatus })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    showToast(data.message, '🔄');
-                } else {
-                    alert(data.error || 'Gagal mengubah status');
-                }
-            } catch (e) {
-                alert('Gagal menghubungkan ke server');
-            }
+        // Setujui / tolak semua peserta yang dipilih (pilihan yang sama dengan bar Kirim Email)
+        function decideSelected(decision) {
+            const ids = Object.keys(blastSelection);
+            if (ids.length === 0) return;
+            const verb = decision === 'approve' ? 'Setujui' : 'Tolak';
+            if (!confirm(`${verb} ${ids.length} pendaftar terpilih? Email pemberitahuan akan dikirim ke masing-masing pendaftar.`)) return;
+
+            const form = document.getElementById('bulkDecisionForm');
+            form.querySelectorAll('input[name="ids[]"]').forEach(input => input.remove());
+            ids.forEach(id => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'ids[]';
+                input.value = id;
+                form.appendChild(input);
+            });
+            document.getElementById('bulkDecision').value = decision;
+            blastSelection = {};
+            saveSelection();
+            form.submit();
         }
 
         async function toggleCheckIn(id) {

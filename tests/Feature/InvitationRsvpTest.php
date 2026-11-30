@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\InvitationReceived;
 use App\Mail\InvitationResponseReceived;
 use App\Models\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,172 +14,224 @@ class InvitationRsvpTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function humanToken(): string
+    {
+        return Crypt::encryptString((string) now()->subSeconds(30)->timestamp);
+    }
+
     /**
+     * Isian /und-vip oleh ajudan.
+     *
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
      */
-    private function fullFormPayload(Invitation $invitation, array $overrides = []): array
+    private function vipPayload(array $overrides = []): array
     {
         return array_merge([
-            'form_token' => Crypt::encryptString((string) now()->subSeconds(30)->timestamp),
-            'full_name' => $invitation->full_name,
-            'job_title' => $invitation->job_title,
-            'organization' => $invitation->organization,
-            'email' => $invitation->email,
-            'phone' => '+62 812 0000 0000',
-            'email_lang' => 'id',
-            'institution_type' => 'pemerintah_pusat',
+            'form_token' => $this->humanToken(),
+            'full_name' => 'Dr. Budi Santoso',
+            'job_title' => 'Menteri Contoh',
+            'organization' => 'Kementerian Contoh',
+            'rsvp_status' => 'hadir',
+            'aide_name' => 'Andi Ajudan',
+            'aide_phone' => '+62 811 0000 0000',
+            'aide_email' => 'Ajudan@Kementerian.go.id',
             'consent' => '1',
         ], $overrides);
     }
 
-    public function test_invalid_token_returns_not_found(): void
+    /**
+     * Isian /und-tamu oleh tamu sendiri.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function guestPayload(array $overrides = []): array
     {
-        $this->get('/undangan/token-palsu')->assertNotFound();
+        return array_merge([
+            'form_token' => $this->humanToken(),
+            'category' => 'perwakilan_asing',
+            'full_name' => 'Hiroshi Tanaka',
+            'job_title' => 'Counsellor',
+            'organization' => 'Embassy of Japan',
+            'email' => 'Hiroshi@Embassy.test',
+            'phone' => '+62 21 000 0000',
+            'email_lang' => 'en',
+            'institution_type' => 'lainnya',
+            'rsvp_status' => 'hadir',
+            'consent' => '1',
+        ], $overrides);
     }
 
-    public function test_rsvp_page_is_prefilled_from_invitation(): void
+    public function test_unknown_link_returns_not_found(): void
     {
-        $invitation = Invitation::factory()->create(['full_name' => 'Budi Santoso', 'organization' => 'Kementerian Contoh']);
+        $this->get('/und-palsu')->assertNotFound();
+        $this->get('/undangan/token-lama')->assertNotFound();
+    }
 
-        $this->get($invitation->rsvpLink())
+    public function test_vip_link_shows_short_form_filled_by_aide(): void
+    {
+        $this->get('/und-vip')
             ->assertOk()
             ->assertSee('Konfirmasi Kehadiran')
-            ->assertSee('value="Budi Santoso"', false)
-            ->assertSee('value="Kementerian Contoh"', false);
-    }
-
-    public function test_short_form_for_state_official_hides_personal_contact_fields(): void
-    {
-        $invitation = Invitation::factory()->stateOfficial()->create();
-
-        $this->get($invitation->rsvpLink())
-            ->assertOk()
             ->assertSee('diisi oleh ajudan atau protokol')
+            ->assertSee('name="aide_email"', false)
             ->assertDontSee('name="email"', false)
-            ->assertDontSee('name="institution_type"', false);
+            ->assertDontSee('name="category"', false);
     }
 
-    public function test_attending_answer_is_saved_and_confirmation_sent_to_invitee_and_aide(): void
+    public function test_guest_link_lets_guest_pick_category_and_language(): void
+    {
+        $this->get('/und-tamu?lang=en')
+            ->assertOk()
+            ->assertSee('Guest category')
+            ->assertSee('name="category"', false)
+            ->assertSee('MoU Partner')
+            ->assertDontSee('value="vvip"', false);
+    }
+
+    public function test_vip_submission_waits_for_verification_and_acknowledges_aide(): void
     {
         Mail::fake();
-        $invitation = Invitation::factory()->create(['email' => 'pejabat@kl.go.id']);
 
-        $this->post($invitation->rsvpLink(), $this->fullFormPayload($invitation, [
-            'rsvp_status' => 'hadir',
-            'companions_count' => 2,
-            'special_needs' => ['akses_kendaraan'],
-            'aide_name' => 'Ajudan Satu',
-            'aide_phone' => '+62811000000',
-            'aide_email' => 'ajudan@kl.go.id',
-        ]))->assertRedirect(route('undangan.thanks', ['invitation' => $invitation, 'lang' => 'id']));
+        $this->post('/und-vip', $this->vipPayload())
+            ->assertRedirect(route('undangan.thanks', ['link' => 'vip', 'lang' => 'id']));
 
-        $invitation->refresh();
+        $invitation = Invitation::sole();
+        $this->assertSame('vip', $invitation->entry_link);
+        $this->assertSame('menunggu', $invitation->approval_status);
         $this->assertSame('hadir', $invitation->rsvp_status);
-        $this->assertSame(2, $invitation->companions_count);
-        $this->assertSame(['akses_kendaraan'], $invitation->special_needs);
-        $this->assertNotNull($invitation->responded_at);
-        $this->assertSame('Hadir', $invitation->statusLabel());
+        $this->assertSame('ajudan@kementerian.go.id', $invitation->aide_email);
+        $this->assertNull($invitation->email);
+        $this->assertTrue($invitation->usesShortForm());
 
-        Mail::assertQueued(InvitationResponseReceived::class, 2);
-        Mail::assertQueued(InvitationResponseReceived::class, fn ($mail) => $mail->hasTo('pejabat@kl.go.id'));
-        Mail::assertQueued(InvitationResponseReceived::class, fn ($mail) => $mail->hasTo('ajudan@kl.go.id'));
+        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('ajudan@kementerian.go.id'));
+        Mail::assertNotQueued(InvitationResponseReceived::class);
+    }
+
+    public function test_thanks_page_says_answer_is_being_verified(): void
+    {
+        Mail::fake();
+
+        $this->followingRedirects()->post('/und-vip', $this->vipPayload())
+            ->assertOk()
+            ->assertSee('sedang diverifikasi panitia')
+            ->assertSee('Dr. Budi Santoso');
+    }
+
+    public function test_vip_aide_requirements(): void
+    {
+        $this->post('/und-vip', $this->vipPayload(['aide_email' => '', 'aide_phone' => '']))
+            ->assertSessionHasErrors(['aide_email', 'aide_phone']);
+
+        $this->assertSame(0, Invitation::count());
+    }
+
+    public function test_resubmission_by_same_aide_updates_previous_answer(): void
+    {
+        Mail::fake();
+        $this->post('/und-vip', $this->vipPayload());
+        Invitation::sole()->update(['approval_status' => 'disetujui', 'category' => 'pejabat_negara']);
+
+        $this->post('/und-vip', $this->vipPayload([
+            'full_name' => 'dr. budi santoso',
+            'rsvp_status' => 'tidak_hadir',
+            'decline_reason' => 'Agenda kenegaraan',
+        ]));
+
+        $invitation = Invitation::sole();
+        $this->assertSame('tidak_hadir', $invitation->rsvp_status);
+        $this->assertSame('menunggu', $invitation->approval_status);
+        $this->assertSame('pejabat_negara', $invitation->category);
+    }
+
+    public function test_guest_submission_stores_category_and_contact(): void
+    {
+        Mail::fake();
+
+        $this->post('/und-tamu?lang=en', $this->guestPayload())
+            ->assertRedirect(route('undangan.thanks', ['link' => 'tamu', 'lang' => 'en']));
+
+        $invitation = Invitation::sole();
+        $this->assertSame('tamu', $invitation->entry_link);
+        $this->assertSame('perwakilan_asing', $invitation->category);
+        $this->assertSame('hiroshi@embassy.test', $invitation->email);
+        $this->assertSame('en', $invitation->emailLang());
+        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('hiroshi@embassy.test'));
+    }
+
+    public function test_guest_cannot_pick_vip_category(): void
+    {
+        $this->post('/und-tamu', $this->guestPayload(['category' => 'vvip']))
+            ->assertSessionHasErrors('category');
     }
 
     public function test_represented_answer_requires_representative_contact(): void
     {
-        $invitation = Invitation::factory()->create();
-
-        $this->post($invitation->rsvpLink(), $this->fullFormPayload($invitation, ['rsvp_status' => 'diwakilkan']))
-            ->assertSessionHasErrors(['rep_name', 'rep_job_title', 'rep_role', 'rep_email', 'rep_phone']);
-
-        $this->assertSame('belum_menjawab', $invitation->fresh()->rsvp_status);
+        $this->post('/und-vip', $this->vipPayload(['rsvp_status' => 'diwakilkan']))
+            ->assertSessionHasErrors(['rep_name', 'rep_email', 'rep_phone']);
     }
 
-    public function test_represented_answer_waits_for_curation_and_notifies_representative(): void
+    public function test_represented_answer_waits_for_verification_without_emailing_representative(): void
     {
         Mail::fake();
-        $invitation = Invitation::factory()->create(['email' => 'pejabat@kl.go.id']);
 
-        $this->post($invitation->rsvpLink(), $this->fullFormPayload($invitation, [
+        $this->post('/und-vip', $this->vipPayload([
             'rsvp_status' => 'diwakilkan',
             'rep_name' => 'Sari Wakil',
             'rep_job_title' => 'Staf Ahli',
             'rep_role' => 'Mewakili dalam sesi panel',
-            'rep_email' => 'Sari@KL.go.id',
-            'rep_phone' => '+62813000000',
-        ]))->assertRedirect();
+            'rep_email' => 'sari@kementerian.go.id',
+            'rep_phone' => '+62 813 0000 0000',
+        ]))->assertSessionHasNoErrors();
 
-        $invitation->refresh();
+        $invitation = Invitation::sole();
         $this->assertSame('menunggu', $invitation->curation_status);
-        $this->assertSame('sari@kl.go.id', $invitation->rep_email);
-        $this->assertSame('Menunggu kurasi', $invitation->statusLabel());
-
-        Mail::assertQueued(InvitationResponseReceived::class, fn ($mail) => $mail->hasTo('sari@kl.go.id'));
-        Mail::assertQueued(InvitationResponseReceived::class, fn ($mail) => $mail->hasTo('pejabat@kl.go.id'));
-    }
-
-    public function test_short_form_requires_aide_and_sends_confirmation_to_aide(): void
-    {
-        Mail::fake();
-        $invitation = Invitation::factory()->stateOfficial()->create(['aide_email' => 'protokol@kementerian.go.id']);
-
-        $payload = [
-            'form_token' => Crypt::encryptString((string) now()->subSeconds(30)->timestamp),
-            'full_name' => $invitation->full_name,
-            'job_title' => $invitation->job_title,
-            'organization' => $invitation->organization,
-            'rsvp_status' => 'hadir',
-            'consent' => '1',
-        ];
-
-        $this->post($invitation->rsvpLink(), $payload)->assertSessionHasErrors(['aide_name', 'aide_phone', 'aide_email']);
-
-        $this->post($invitation->rsvpLink(), $payload + [
-            'aide_name' => 'Protokol Menteri',
-            'aide_phone' => '+62811222333',
-            'aide_email' => 'protokol@kementerian.go.id',
-        ])->assertRedirect();
-
-        $this->assertSame('hadir', $invitation->fresh()->rsvp_status);
-        Mail::assertQueued(InvitationResponseReceived::class, 1);
-        Mail::assertQueued(InvitationResponseReceived::class, fn ($mail) => $mail->hasTo('protokol@kementerian.go.id'));
-    }
-
-    public function test_declining_clears_previous_representative(): void
-    {
-        Mail::fake();
-        $invitation = Invitation::factory()->representedPendingCuration()->create();
-
-        $this->post($invitation->rsvpLink(), $this->fullFormPayload($invitation, [
-            'rsvp_status' => 'tidak_hadir',
-            'decline_reason' => 'Bertugas ke luar negeri',
-            'wants_materials' => '1',
-        ]))->assertRedirect();
-
-        $invitation->refresh();
-        $this->assertSame('tidak_hadir', $invitation->rsvp_status);
-        $this->assertNull($invitation->rep_name);
-        $this->assertNull($invitation->curation_status);
-        $this->assertTrue($invitation->wants_materials);
+        Mail::assertNotQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('sari@kementerian.go.id'));
     }
 
     public function test_mou_partner_must_provide_signatory(): void
     {
-        $invitation = Invitation::factory()->create(['category' => 'mitra_mou', 'tier' => 'vip']);
-
-        $this->post($invitation->rsvpLink(), $this->fullFormPayload($invitation, ['rsvp_status' => 'hadir']))
+        $this->post('/und-tamu', $this->guestPayload(['category' => 'mitra_mou']))
             ->assertSessionHasErrors(['signatory_name', 'signatory_job_title']);
     }
 
-    public function test_confirmation_email_for_representative_does_not_mention_category(): void
+    public function test_declining_clears_representative_fields(): void
     {
-        $invitation = Invitation::factory()->representedPendingCuration()->create(['tier' => 'vip']);
+        Mail::fake();
 
-        $html = (new InvitationResponseReceived($invitation))->render();
+        $this->post('/und-tamu', $this->guestPayload([
+            'rsvp_status' => 'tidak_hadir',
+            'rep_name' => 'Tidak dipakai',
+            'decline_reason' => 'Bertugas ke luar negeri',
+            'wants_materials' => '1',
+        ]))->assertSessionHasNoErrors();
 
-        $this->assertStringContainsString($invitation->rep_name, $html);
-        $this->assertStringContainsString('dikonfirmasi panitia', $html);
-        $this->assertStringNotContainsString('VIP', $html);
+        $invitation = Invitation::sole();
+        $this->assertNull($invitation->rep_name);
+        $this->assertTrue($invitation->wants_materials);
+    }
+
+    public function test_honeypot_submission_is_discarded(): void
+    {
+        Mail::fake();
+
+        $this->post('/und-vip', $this->vipPayload(['fax_number' => 'bot']))
+            ->assertRedirect(route('undangan.thanks', ['link' => 'vip', 'lang' => 'id']));
+
+        $this->assertSame(0, Invitation::count());
+        Mail::assertNothingOutgoing();
+    }
+
+    public function test_acknowledgement_email_does_not_confirm_attendance_yet(): void
+    {
+        Mail::fake();
+        $this->post('/und-vip', $this->vipPayload());
+
+        $html = (new InvitationReceived(Invitation::sole()))->render();
+
+        $this->assertStringContainsString('Yth. Andi Ajudan,', $html);
+        $this->assertStringContainsString('sedang diverifikasi panitia', $html);
+        $this->assertStringNotContainsString('Detail acara', $html);
     }
 }

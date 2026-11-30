@@ -3,14 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Mail\BlastMessage;
+use App\Mail\RegistrationApproved;
+use App\Mail\RegistrationRejected;
 use App\Models\BlastCampaign;
 use App\Models\BlastDelivery;
 use App\Models\Registration;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -44,7 +48,7 @@ class AdminController extends Controller
             $request->session()->regenerate();
             session(['admin_authenticated' => true]);
 
-            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang di CMS Indonesia SEZ Outlook 2026');
+            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang di CMS Indonesia SEZ Outlook 2027');
         }
 
         return back()->with('error', 'Kata sandi salah. Silakan coba lagi.');
@@ -103,9 +107,9 @@ class AdminController extends Controller
             'umum' => Registration::where('type', 'umum')->count(),
             'investor' => Registration::where('type', 'investor')->count(),
             'media' => Registration::where('type', 'media')->count(),
-            'confirmed' => Registration::where('status', 'confirmed')->count(),
             'under_review' => Registration::where('status', 'under_review')->count(),
             'approved' => Registration::where('status', 'approved')->count(),
+            'rejected' => Registration::where('status', 'rejected')->count(),
             'checked_in' => Registration::where('is_checked_in', true)->count(),
         ];
 
@@ -119,28 +123,44 @@ class AdminController extends Controller
     }
 
     /**
-     * Update status (e.g. approve / reject)
+     * Setujui atau tolak satu/banyak pendaftar sekaligus. Email "disetujui"/"ditolak" hanya dikirim
+     * ke pendaftar yang statusnya benar-benar berubah, jadi klik ulang tidak mengirim email dobel.
      */
-    public function updateStatus(Request $request, $id)
+    public function decide(Request $request): RedirectResponse
     {
         if (! session('admin_authenticated')) {
-            return response()->json(['error' => 'Unauthorized'], 401);
+            return redirect()->route('admin.login');
         }
 
-        $registration = Registration::findOrFail($id);
-        $status = $request->input('status');
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:500'],
+            'ids.*' => ['integer'],
+            'decision' => ['required', Rule::in(['approve', 'reject'])],
+        ], [], ['ids' => 'Pendaftar', 'decision' => 'Keputusan']);
 
-        if (in_array($status, ['confirmed', 'under_review', 'approved', 'rejected'])) {
-            $registration->status = $status;
-            $registration->save();
+        $target = $validated['decision'] === 'approve' ? 'approved' : 'rejected';
+        $changed = Registration::query()
+            ->whereIn('id', $validated['ids'])
+            ->where('status', '!=', $target)
+            ->get();
 
-            return response()->json([
-                'success' => true,
-                'message' => "Status pendaftar {$registration->reg_code} berhasil diubah menjadi ".strtoupper($status),
-            ]);
+        foreach ($changed as $registration) {
+            $registration->update(['status' => $target, 'decided_at' => now()]);
+            Mail::to($registration->email)->queue($target === 'approved'
+                ? new RegistrationApproved($registration)
+                : new RegistrationRejected($registration));
         }
 
-        return response()->json(['error' => 'Status tidak valid'], 400);
+        Log::info("Registrations {$target}: ".$changed->pluck('reg_code')->implode(', '));
+
+        $verb = $target === 'approved' ? 'disetujui' : 'ditolak';
+        $unchanged = count(array_unique($validated['ids'])) - $changed->count();
+        $message = "{$changed->count()} pendaftar {$verb}; email pemberitahuan masuk antrean.";
+        if ($unchanged > 0) {
+            $message .= " {$unchanged} pendaftar dilewati karena statusnya sudah {$verb}.";
+        }
+
+        return back()->with('success', $message);
     }
 
     /**
@@ -271,7 +291,7 @@ class AdminController extends Controller
 
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Data Peserta SEZ 2026');
+        $sheet->setTitle('Data Peserta SEZ 2027');
 
         // Header Styling
         $headers = [
@@ -350,7 +370,7 @@ class AdminController extends Controller
             $sheet->setCellValue("H{$row}", "'".$item->phone);
             $sheet->setCellValue("I{$row}", $detailKategori);
             $sheet->setCellValue("J{$row}", strtoupper($item->attendance_type ?? 'LURING'));
-            $sheet->setCellValue("K{$row}", strtoupper($item->status));
+            $sheet->setCellValue("K{$row}", $item->statusLabel());
             $sheet->setCellValue("L{$row}", $item->is_checked_in ? 'HADIR ('.($item->checked_in_at ? $item->checked_in_at->format('H:i') : '').')' : 'BELUM');
             $sheet->setCellValue("M{$row}", $item->created_at->format('Y-m-d H:i:s'));
             $sheet->setCellValue("N{$row}", $item->country);
@@ -381,7 +401,7 @@ class AdminController extends Controller
         }
 
         // Output file using Laravel StreamedResponse
-        $fileName = 'Pendaftar_Indonesia_SEZ_Outlook_2026_'.date('Ymd_His').'.xlsx';
+        $fileName = 'Pendaftar_Indonesia_SEZ_Outlook_2027_'.date('Ymd_His').'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);

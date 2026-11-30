@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\InvitationRejected;
+use App\Mail\InvitationResponseReceived;
 use App\Mail\RepresentativeCurated;
 use App\Models\Invitation;
 use App\Models\Registration;
@@ -11,42 +13,19 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * CMS undangan khusus: import Excel, tambah manual, salin link, kurasi perwakilan, rekap kursi, export.
+ * CMS tamu undangan: antrean verifikasi isian dari link /und-vip dan /und-tamu,
+ * penetapan kategori & tingkat kursi, rekap kursi, export.
  */
 class AdminInvitationController extends Controller
 {
-    /**
-     * Header kolom template Excel -> kolom database.
-     *
-     * @var array<string, string>
-     */
-    private const IMPORT_COLUMNS = [
-        'no' => 'no',
-        'kategori' => 'category',
-        'tingkat' => 'tier',
-        'nama lengkap' => 'full_name',
-        'jabatan' => 'job_title',
-        'instansi' => 'organization',
-        'email' => 'email',
-        'no hp' => 'phone',
-        'bahasa email' => 'email_lang',
-        'nama ajudan/protokol' => 'aide_name',
-        'hp ajudan/protokol' => 'aide_phone',
-        'email ajudan/protokol' => 'aide_email',
-        'urutan protokol' => 'protocol_order',
-        'catatan panitia' => 'committee_notes',
-    ];
-
     public function index(Request $request): View|RedirectResponse
     {
         if (! session('admin_authenticated')) {
@@ -54,9 +33,9 @@ class AdminInvitationController extends Controller
         }
 
         $invitations = $this->filteredQuery($request)
+            ->orderByRaw("CASE approval_status WHEN 'menunggu' THEN 0 WHEN 'disetujui' THEN 1 ELSE 2 END")
             ->orderByRaw("CASE tier WHEN 'vvip' THEN 0 WHEN 'vip' THEN 1 ELSE 2 END")
-            ->orderByRaw('protocol_order IS NULL, protocol_order')
-            ->orderBy('full_name')
+            ->orderByDesc('responded_at')
             ->paginate(30)
             ->withQueryString();
 
@@ -66,126 +45,80 @@ class AdminInvitationController extends Controller
             'seats' => $this->seatRecap(),
             'categories' => config('forum.invitation_categories'),
             'tiers' => config('forum.invitation_tiers'),
+            'links' => config('forum.invitation_links'),
+            'approvalStatuses' => config('forum.invitation_approval_statuses'),
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    /**
+     * Setujui (sekaligus tetapkan kategori, tingkat kursi, dan kursi wakil) atau tolak satu isian.
+     * Email hanya dikirim saat keputusan berubah, jadi menyimpan ulang kategori tidak mengirim email dobel.
+     */
+    public function decide(Request $request, Invitation $invitation): RedirectResponse
     {
         if (! session('admin_authenticated')) {
             return redirect()->route('admin.login');
         }
 
-        $row = $this->normalizeRow($request->only(array_values(self::IMPORT_COLUMNS)));
-        $validator = Validator::make($row, $this->rowRules($row));
+        $decision = $request->input('decision');
 
-        if ($validator->fails()) {
-            return back()->withErrors($validator, 'manual')->withInput();
-        }
+        if ($decision === 'reject') {
+            $wasRejected = $invitation->approval_status === 'ditolak';
+            $invitation->update(['approval_status' => 'ditolak', 'decided_at' => now()]);
 
-        if ($this->isDuplicate($row)) {
-            return back()->withErrors(['email' => 'Undangan dengan email/kontak ini sudah ada.'], 'manual')->withInput();
-        }
-
-        $invitation = Invitation::create($validator->validated());
-
-        return redirect()->route('admin.invitations.index')
-            ->with('success', "Undangan {$invitation->full_name} ditambahkan. Link undangan siap disalin.");
-    }
-
-    public function import(Request $request): RedirectResponse
-    {
-        if (! session('admin_authenticated')) {
-            return redirect()->route('admin.login');
-        }
-
-        $request->validate(['file' => ['required', 'file', 'extensions:xlsx', 'max:5120']], [], ['file' => 'File Excel']);
-
-        try {
-            $sheet = IOFactory::load($request->file('file')->getRealPath());
-            $worksheet = $sheet->getSheetByName('Undangan') ?? $sheet->getActiveSheet();
-            $rows = $worksheet->toArray(null, true, false, false);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['file' => 'File tidak bisa dibaca: '.$e->getMessage()]);
-        }
-
-        $header = array_map(fn ($cell): string => strtolower(trim(str_replace('*', '', (string) $cell))), array_shift($rows) ?? []);
-        $columnMap = [];
-        foreach ($header as $index => $name) {
-            if (isset(self::IMPORT_COLUMNS[$name])) {
-                $columnMap[$index] = self::IMPORT_COLUMNS[$name];
-            }
-        }
-
-        if (! in_array('full_name', $columnMap, true) || ! in_array('category', $columnMap, true)) {
-            return back()->withErrors(['file' => 'Kolom "Kategori" dan "Nama Lengkap" tidak ditemukan. Pakai template resmi dan jangan ubah baris judul.']);
-        }
-
-        $report = ['created' => 0, 'duplicates' => [], 'errors' => []];
-        $seenKeys = [];
-
-        foreach ($rows as $offset => $cells) {
-            $excelRow = $offset + 2;
-            $raw = [];
-            foreach ($columnMap as $index => $field) {
-                $raw[$field] = $cells[$index] ?? null;
+            if (! $wasRejected) {
+                foreach ($invitation->inviteeAndAideEmails() as $recipient) {
+                    Mail::to($recipient)->queue(new InvitationRejected($invitation));
+                }
             }
 
-            if (strtoupper(trim((string) ($raw['no'] ?? ''))) === 'CONTOH' || blank($raw['full_name'] ?? null)) {
-                continue;
-            }
+            Log::info("Invitation {$invitation->id} rejected.");
 
-            $row = $this->normalizeRow($raw);
-            $validator = Validator::make($row, $this->rowRules($row));
-
-            if ($validator->fails()) {
-                $report['errors'][] = ['row' => $excelRow, 'name' => $row['full_name'], 'messages' => $validator->errors()->all()];
-
-                continue;
-            }
-
-            $key = $this->duplicateKey($row);
-            if (isset($seenKeys[$key]) || $this->isDuplicate($row)) {
-                $report['duplicates'][] = ['row' => $excelRow, 'name' => $row['full_name']];
-
-                continue;
-            }
-
-            $seenKeys[$key] = true;
-            Invitation::create($validator->validated());
-            $report['created']++;
+            return back()->with('success', "Isian {$invitation->full_name} ditolak.".($wasRejected ? '' : ' Email pemberitahuan masuk antrean.'));
         }
 
-        Log::info("Invitation import: {$report['created']} created, ".count($report['duplicates']).' duplicates, '.count($report['errors']).' errors.');
+        $isRepresented = $invitation->rsvp_status === 'diwakilkan';
+        $validated = $request->validateWithBag('decision'.$invitation->id, [
+            'decision' => ['required', Rule::in(['approve'])],
+            'category' => ['required', Rule::in(array_keys(config('forum.invitation_categories')))],
+            'tier' => ['required', Rule::in(array_keys(config('forum.invitation_tiers')))],
+            'rep_tier' => [$isRepresented ? 'required' : 'nullable', Rule::in(array_keys(config('forum.invitation_tiers')))],
+            'protocol_order' => ['nullable', 'integer', 'min:1', 'max:999'],
+            'committee_notes' => ['nullable', 'string', 'max:1000'],
+        ], [], [
+            'category' => 'Kategori', 'tier' => 'Tingkat kursi', 'rep_tier' => 'Kursi perwakilan',
+            'protocol_order' => 'Urutan protokol', 'committee_notes' => 'Catatan panitia',
+        ]);
 
-        return redirect()->route('admin.invitations.index')->with('import_report', $report);
-    }
-
-    public function curate(Request $request, Invitation $invitation): RedirectResponse
-    {
-        if (! session('admin_authenticated')) {
-            return redirect()->route('admin.login');
-        }
-
-        if ($invitation->rsvp_status !== 'diwakilkan') {
-            return back()->withErrors(['curation' => 'Hanya undangan yang diwakilkan yang bisa dikurasi.']);
-        }
-
-        $validated = $request->validate([
-            'rep_tier' => ['required', Rule::in(array_keys(config('forum.invitation_tiers')))],
-        ], [], ['rep_tier' => 'Kategori perwakilan']);
-
+        $wasApproved = $invitation->isApproved();
         $invitation->update([
+            'category' => $validated['category'],
+            'tier' => $validated['tier'],
+            'protocol_order' => $validated['protocol_order'] ?? null,
+            'committee_notes' => $validated['committee_notes'] ?? null,
+            'approval_status' => 'disetujui',
+            'decided_at' => $wasApproved ? $invitation->decided_at : now(),
+        ] + ($isRepresented ? [
             'curation_status' => 'terkurasi',
             'rep_tier' => $validated['rep_tier'],
-            'curated_at' => now(),
-        ]);
+            'curated_at' => $invitation->curated_at ?? now(),
+        ] : []));
 
-        $recipients = array_values(array_unique(array_filter([$invitation->rep_email, $invitation->aide_email])));
-        foreach ($recipients as $recipient) {
-            Mail::to($recipient)->queue(new RepresentativeCurated($invitation));
+        if (! $wasApproved) {
+            foreach ($invitation->inviteeAndAideEmails() as $recipient) {
+                Mail::to($recipient)->queue(new InvitationResponseReceived($invitation));
+            }
+
+            if ($isRepresented && $invitation->rep_email) {
+                Mail::to($invitation->rep_email)->queue(new RepresentativeCurated($invitation));
+            }
         }
 
-        return back()->with('success', "Perwakilan {$invitation->rep_name} dikurasi sebagai ".Invitation::tierLabel($validated['rep_tier']).'. Email kedua masuk antrean.');
+        Log::info("Invitation {$invitation->id} approved as {$invitation->category}/{$invitation->tier}.");
+
+        return back()->with('success', $wasApproved
+            ? "Data {$invitation->full_name} diperbarui (tanpa email baru)."
+            : "Isian {$invitation->full_name} disetujui. Email konfirmasi masuk antrean.");
     }
 
     public function destroy(Invitation $invitation): RedirectResponse
@@ -197,7 +130,7 @@ class AdminInvitationController extends Controller
         $name = $invitation->full_name;
         $invitation->delete();
 
-        return back()->with('success', "Undangan {$name} dihapus.");
+        return back()->with('success', "Isian {$name} dihapus.");
     }
 
     public function export(Request $request): StreamedResponse|RedirectResponse
@@ -208,19 +141,19 @@ class AdminInvitationController extends Controller
 
         $items = $this->filteredQuery($request)->orderBy('tier')->orderByRaw('protocol_order IS NULL, protocol_order')->get();
 
-        $headers = ['No', 'Kategori', 'Tingkat', 'Urutan Protokol', 'Nama', 'Jabatan', 'Instansi', 'Email', 'No HP', 'Status',
-            'Hadir Daring/Luring', 'Pendamping', 'Kebutuhan Khusus', 'Penandatangan MoU', 'Nama Wakil', 'Jabatan Wakil', 'Peran Wakil',
-            'Email Wakil', 'HP Wakil', 'Kategori Wakil', 'Ajudan/Protokol', 'HP Ajudan', 'Email Ajudan', 'Alasan Tidak Hadir',
-            'Minta Materi', 'Dijawab', 'Link Undangan', 'Catatan Panitia'];
+        $headers = ['No', 'Verifikasi', 'Link', 'Kategori', 'Tingkat', 'Urutan Protokol', 'Nama', 'Jabatan', 'Instansi', 'Email', 'No HP',
+            'Jawaban', 'Hadir Daring/Luring', 'Pendamping', 'Kebutuhan Khusus', 'Penandatangan MoU', 'Nama Wakil', 'Jabatan Wakil',
+            'Peran Wakil', 'Email Wakil', 'HP Wakil', 'Kursi Wakil', 'Ajudan/Protokol', 'HP Ajudan', 'Email Ajudan',
+            'Alasan Tidak Hadir', 'Minta Materi', 'Dijawab', 'Diputuskan', 'Catatan Panitia'];
 
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Undangan');
+        $sheet->setTitle('Tamu Undangan');
         $sheet->fromArray($headers, null, 'A1');
         $lastColumn = $sheet->getHighestColumn();
         $sheet->getStyle("A1:{$lastColumn}1")->applyFromArray([
             'font' => ['bold' => true, 'color' => ['argb' => 'FFFFFFFF']],
-            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF0B1E4F']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF16256F']],
         ]);
 
         foreach ($items->values() as $index => $item) {
@@ -230,15 +163,16 @@ class AdminInvitationController extends Controller
             }
 
             $sheet->fromArray([[
-                $index + 1, $item->categoryLabel(), Invitation::tierLabel($item->tier), $item->protocol_order, $item->full_name,
-                $item->job_title, $item->organization, $item->email, $item->phone, $item->statusLabel(),
+                $index + 1, $item->approvalLabel(), '/und-'.$item->linkKey(), $item->categoryLabel(), Invitation::tierLabel($item->tier),
+                $item->protocol_order, $item->full_name, $item->job_title, $item->organization, $item->email, $item->phone, $item->statusLabel(),
                 in_array($item->rsvp_status, ['hadir', 'diwakilkan'], true) ? ucfirst($item->attendance_mode) : '',
                 $item->companions_count, $needs->implode(', '),
                 trim(($item->signatory_name ?? '').($item->signatory_job_title ? " ({$item->signatory_job_title})" : '')),
                 $item->rep_name, $item->rep_job_title, $item->rep_role, $item->rep_email, $item->rep_phone,
                 $item->rep_tier ? Invitation::tierLabel($item->rep_tier) : '',
                 $item->aide_name, $item->aide_phone, $item->aide_email, $item->decline_reason,
-                $item->wants_materials ? 'YA' : '', $item->responded_at?->format('Y-m-d H:i'), $item->rsvpLink(), $item->committee_notes,
+                $item->wants_materials ? 'YA' : '', $item->responded_at?->format('Y-m-d H:i'), $item->decided_at?->format('Y-m-d H:i'),
+                $item->committee_notes,
             ]], null, 'A'.($index + 2), true);
         }
 
@@ -246,7 +180,7 @@ class AdminInvitationController extends Controller
             $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($column))->setAutoSize(true);
         }
 
-        $fileName = 'Undangan_Indonesia_SEZ_Outlook_2026_'.now()->format('Ymd_His').'.xlsx';
+        $fileName = 'Tamu_Undangan_Indonesia_SEZ_Outlook_2027_'.now()->format('Ymd_His').'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet): void {
             (new Xlsx($spreadsheet))->save('php://output');
@@ -262,20 +196,27 @@ class AdminInvitationController extends Controller
                 $builder->where('full_name', 'like', "%{$search}%")
                     ->orWhere('organization', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('aide_name', 'like', "%{$search}%")
+                    ->orWhere('aide_email', 'like', "%{$search}%")
                     ->orWhere('rep_name', 'like', "%{$search}%");
             });
+        }
+
+        if (array_key_exists((string) $request->input('approval'), config('forum.invitation_approval_statuses'))) {
+            $query->where('approval_status', $request->input('approval'));
+        }
+
+        if (array_key_exists((string) $request->input('link'), config('forum.invitation_links'))) {
+            $query->where('entry_link', $request->input('link'));
         }
 
         if (($category = $request->input('category')) && $category !== 'all') {
             $query->where('category', $category);
         }
 
-        match ($request->input('status')) {
-            'belum_menjawab', 'hadir', 'tidak_hadir' => $query->where('rsvp_status', $request->input('status')),
-            'menunggu' => $query->where('rsvp_status', 'diwakilkan')->where('curation_status', 'menunggu'),
-            'terkurasi' => $query->where('rsvp_status', 'diwakilkan')->where('curation_status', 'terkurasi'),
-            default => null,
-        };
+        if (in_array($request->input('status'), ['hadir', 'diwakilkan', 'tidak_hadir'], true)) {
+            $query->where('rsvp_status', $request->input('status'));
+        }
 
         return $query;
     }
@@ -285,19 +226,21 @@ class AdminInvitationController extends Controller
      */
     private function metrics(): array
     {
+        $approved = fn () => Invitation::where('approval_status', 'disetujui');
+
         return [
-            'total' => Invitation::count(),
-            'belum_menjawab' => Invitation::where('rsvp_status', 'belum_menjawab')->count(),
-            'hadir' => Invitation::where('rsvp_status', 'hadir')->count(),
-            'menunggu' => Invitation::where('rsvp_status', 'diwakilkan')->where('curation_status', 'menunggu')->count(),
-            'terkurasi' => Invitation::where('rsvp_status', 'diwakilkan')->where('curation_status', 'terkurasi')->count(),
-            'tidak_hadir' => Invitation::where('rsvp_status', 'tidak_hadir')->count(),
+            'menunggu' => Invitation::where('approval_status', 'menunggu')->count(),
+            'disetujui' => $approved()->count(),
+            'ditolak' => Invitation::where('approval_status', 'ditolak')->count(),
+            'hadir' => $approved()->where('rsvp_status', 'hadir')->count(),
+            'diwakilkan' => $approved()->where('rsvp_status', 'diwakilkan')->count(),
+            'tidak_hadir' => $approved()->where('rsvp_status', 'tidak_hadir')->count(),
         ];
     }
 
     /**
-     * Rekap kursi luring per blok: undangan hadir & wakil terkurasi (menurut tingkatnya), pendamping terpisah,
-     * ditambah pendaftar publik yang hadir luring.
+     * Rekap kursi luring per blok, hanya dari yang sudah disetujui: tamu hadir & wakil (menurut kursinya),
+     * pendamping terpisah, ditambah pendaftar publik yang disetujui dan hadir luring.
      *
      * @return array<string, array{people: int, companions: int}>
      */
@@ -305,10 +248,11 @@ class AdminInvitationController extends Controller
     {
         $recap = [];
         foreach (array_keys(config('forum.invitation_tiers')) as $tier) {
-            $attending = Invitation::where('attendance_mode', 'luring')
+            $attending = Invitation::where('approval_status', 'disetujui')
+                ->where('attendance_mode', 'luring')
                 ->where(function (Builder $builder) use ($tier): void {
                     $builder->where(fn (Builder $q) => $q->where('rsvp_status', 'hadir')->where('tier', $tier))
-                        ->orWhere(fn (Builder $q) => $q->where('rsvp_status', 'diwakilkan')->where('curation_status', 'terkurasi')->where('rep_tier', $tier));
+                        ->orWhere(fn (Builder $q) => $q->where('rsvp_status', 'diwakilkan')->where('rep_tier', $tier));
                 });
 
             $recap[$tier] = [
@@ -319,101 +263,11 @@ class AdminInvitationController extends Controller
 
         foreach (Registration::PUBLIC_TYPES as $type) {
             $recap[$type] = [
-                'people' => Registration::where('type', $type)->where('attendance_type', 'luring')->count(),
+                'people' => Registration::where('type', $type)->where('status', 'approved')->where('attendance_type', 'luring')->count(),
                 'companions' => 0,
             ];
         }
 
         return $recap;
-    }
-
-    /**
-     * @param  array<string, mixed>  $raw
-     * @return array<string, mixed>
-     */
-    private function normalizeRow(array $raw): array
-    {
-        $text = fn (string $field): ?string => filled($raw[$field] ?? null) ? trim((string) $raw[$field]) : null;
-
-        $categoryInput = strtolower((string) $text('category'));
-        $category = null;
-        foreach (config('forum.invitation_categories') as $key => $definition) {
-            if ($categoryInput === $key || $categoryInput === strtolower($definition['label'][0])) {
-                $category = $key;
-            }
-        }
-
-        $tierInput = strtolower((string) $text('tier'));
-        $tier = null;
-        foreach (config('forum.invitation_tiers') as $key => $labels) {
-            if ($tierInput === $key || $tierInput === strtolower($labels[0])) {
-                $tier = $key;
-            }
-        }
-
-        return [
-            'category' => $category ?? ($categoryInput ?: null),
-            'tier' => $tier ?? ($tierInput ?: config("forum.invitation_categories.{$category}.tier")),
-            'full_name' => $text('full_name'),
-            'job_title' => $text('job_title'),
-            'organization' => $text('organization'),
-            'email' => $text('email') ? strtolower($text('email')) : null,
-            'phone' => $text('phone'),
-            'email_lang' => in_array(strtolower((string) $text('email_lang')), ['id', 'en'], true) ? strtolower($text('email_lang')) : 'id',
-            'aide_name' => $text('aide_name'),
-            'aide_phone' => $text('aide_phone'),
-            'aide_email' => $text('aide_email') ? strtolower($text('aide_email')) : null,
-            'protocol_order' => is_numeric($raw['protocol_order'] ?? null) ? (int) $raw['protocol_order'] : null,
-            'committee_notes' => $text('committee_notes'),
-        ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $row
-     * @return array<string, array<int, mixed>>
-     */
-    private function rowRules(array $row): array
-    {
-        $isShortForm = config("forum.invitation_categories.{$row['category']}.form") === 'ringkas';
-
-        return [
-            'category' => ['required', Rule::in(array_keys(config('forum.invitation_categories')))],
-            'tier' => ['required', Rule::in(array_keys(config('forum.invitation_tiers')))],
-            'full_name' => ['required', 'string', 'max:150'],
-            'job_title' => ['required', 'string', 'max:150'],
-            'organization' => ['required', 'string', 'max:200'],
-            'email' => [$isShortForm ? 'nullable' : 'required', 'email', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'email_lang' => ['required', Rule::in(['id', 'en'])],
-            'aide_name' => [$isShortForm ? 'required' : 'nullable', 'string', 'max:150'],
-            'aide_phone' => [$isShortForm ? 'required' : 'nullable', 'string', 'max:30'],
-            'aide_email' => [$isShortForm ? 'required' : 'nullable', 'email', 'max:150'],
-            'protocol_order' => ['nullable', 'integer', 'min:1'],
-            'committee_notes' => ['nullable', 'string', 'max:1000'],
-        ];
-    }
-
-    /**
-     * Kunci duplikat: email undangan; untuk form ringkas tanpa email, email ajudan + nama.
-     *
-     * @param  array<string, mixed>  $row
-     */
-    private function duplicateKey(array $row): string
-    {
-        return $row['email'] ?: ($row['aide_email'].'|'.strtolower((string) $row['full_name']));
-    }
-
-    /**
-     * @param  array<string, mixed>  $row
-     */
-    private function isDuplicate(array $row): bool
-    {
-        if ($row['email']) {
-            return Invitation::where('email', $row['email'])->exists();
-        }
-
-        return Invitation::where('aide_email', $row['aide_email'])
-            ->whereRaw('LOWER(full_name) = ?', [strtolower((string) $row['full_name'])])
-            ->exists();
     }
 }

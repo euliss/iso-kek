@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * Undangan khusus dengan link RSVP unik.
+ * Tamu undangan yang mengisi lewat link bersama /und-vip (VVIP & VIP, diisi ajudan) atau /und-tamu.
+ * Setiap isian menunggu verifikasi panitia (approval_status) sebelum dianggap terdaftar.
  */
 class Invitation extends Model
 {
@@ -28,6 +29,14 @@ class Invitation extends Model
         'consented_at' => 'datetime',
         'responded_at' => 'datetime',
         'curated_at' => 'datetime',
+        'decided_at' => 'datetime',
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'approval_status' => 'menunggu',
     ];
 
     protected static function booted(): void
@@ -38,17 +47,34 @@ class Invitation extends Model
         });
     }
 
-    public function getRouteKeyName(): string
-    {
-        return 'token';
-    }
-
     /**
-     * Form ringkas: diisi ajudan/protokol (VVIP, Pejabat Negara).
+     * Form ringkas (diisi ajudan/protokol): semua isian dari link VVIP & VIP.
      */
     public function usesShortForm(): bool
     {
+        if ($this->entry_link !== null) {
+            return $this->entry_link === 'vip';
+        }
+
         return config("forum.invitation_categories.{$this->category}.form") === 'ringkas';
+    }
+
+    /**
+     * Kunci link bersama tempat tamu ini mengisi: vip | tamu.
+     */
+    public function linkKey(): string
+    {
+        return $this->entry_link ?? ($this->usesShortForm() ? 'vip' : 'tamu');
+    }
+
+    public function approvalLabel(): string
+    {
+        return config("forum.invitation_approval_statuses.{$this->approval_status}", (string) $this->approval_status);
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->approval_status === 'disetujui';
     }
 
     public function allowsOnlineAttendance(): bool
@@ -61,9 +87,12 @@ class Invitation extends Model
         return $this->category === 'mitra_mou';
     }
 
+    /**
+     * Link bersama sesuai kelompok tamu (bukan link personal).
+     */
     public function rsvpLink(): string
     {
-        return route('undangan.show', $this);
+        return route('undangan.show', ['link' => $this->linkKey()]);
     }
 
     public function categoryLabel(string $lang = 'id'): string
@@ -84,7 +113,7 @@ class Invitation extends Model
         return match ($this->rsvp_status) {
             'hadir' => 'Hadir',
             'tidak_hadir' => 'Tidak hadir',
-            'diwakilkan' => $this->curation_status === 'terkurasi' ? 'Terkurasi' : 'Menunggu kurasi',
+            'diwakilkan' => 'Diwakilkan',
             default => 'Belum menjawab',
         };
     }

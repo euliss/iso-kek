@@ -4,8 +4,8 @@
     $li = $lang === 'en' ? 1 : 0;
     $pick = fn (array $list): array => array_map(fn (array $labels): string => $labels[$li], $list);
     $input = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30';
-    $short = $invitation->usesShortForm();
-    $answer = old('rsvp_status', $invitation->rsvp_status === 'belum_menjawab' ? null : $invitation->rsvp_status);
+    $answer = old('rsvp_status');
+    $onlineCategories = collect($options['invitation_categories'])->filter(fn ($definition) => $definition['online'])->keys()->implode(' ');
     $statusText = [
         'hadir' => __('rsvp.opt_hadir'),
         'diwakilkan' => __('rsvp.opt_diwakilkan'),
@@ -18,25 +18,19 @@
 @unless($short)
   @section('lang_switch')
     <nav class="inline-flex rounded-full border border-slate-200 bg-slate-100 p-0.5 text-xs font-bold" aria-label="Bahasa / Language">
-      <a href="{{ route('undangan.show', ['invitation' => $invitation, 'lang' => 'id']) }}" class="rounded-full px-3 py-1 {{ $lang === 'id' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">ID</a>
-      <a href="{{ route('undangan.show', ['invitation' => $invitation, 'lang' => 'en']) }}" class="rounded-full px-3 py-1 {{ $lang === 'en' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">EN</a>
+      <a href="{{ route('undangan.show', ['link' => $link, 'lang' => 'id']) }}" class="rounded-full px-3 py-1 {{ $lang === 'id' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">ID</a>
+      <a href="{{ route('undangan.show', ['link' => $link, 'lang' => 'en']) }}" class="rounded-full px-3 py-1 {{ $lang === 'en' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">EN</a>
     </nav>
   @endsection
 @endunless
 
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-  <p class="text-xs font-bold uppercase tracking-wider text-brand-blue">Indonesia SEZ Outlook 2026 · {{ config('forum.event.date')[$li] }}</p>
+  <p class="text-xs font-bold uppercase tracking-wider text-brand-blue">Indonesia SEZ Outlook 2027 · {{ config('forum.event.date')[$li] }}</p>
   <h1 class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-brand-navy">{{ __('rsvp.title') }}</h1>
   <p class="mt-2 text-sm text-slate-600">
-    {{ $short ? __('rsvp.intro_short') : __('rsvp.intro', ['name' => $invitation->full_name]) }}
+    {{ $short ? __('rsvp.intro_short') : __('rsvp.intro') }}
   </p>
-
-  @if($invitation->rsvp_status !== 'belum_menjawab')
-    <p class="mt-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-900">
-      {{ __('rsvp.already_answered', ['status' => $statusText[$invitation->rsvp_status] ?? $invitation->rsvp_status]) }}
-    </p>
-  @endif
 
   @if($errors->any())
     <div class="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800" role="alert">
@@ -47,7 +41,7 @@
     </div>
   @endif
 
-  <form method="POST" action="{{ route('undangan.store', ['invitation' => $invitation, 'lang' => $lang]) }}" id="rsvpForm"
+  <form method="POST" action="{{ route('undangan.store', ['link' => $link, 'lang' => $lang]) }}" id="rsvpForm"
     class="mt-6 space-y-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
     @csrf
     <input type="hidden" name="form_token" value="{{ $formToken }}">
@@ -62,6 +56,17 @@
         <h2 class="font-display text-lg font-bold text-brand-navy">{{ __('rsvp.invitee_data') }}</h2>
         <p class="text-xs text-slate-500">{{ __('rsvp.invitee_data_hint') }}</p>
       </div>
+
+      @unless($short)
+        <x-form.field name="category" :label="__('rsvp.category')" required :hint="__('rsvp.category_hint')">
+          <select name="category" id="category" required class="{{ $input }}" data-category-choice>
+            <option value="">{{ __('form.select') }}</option>
+            @foreach($categories as $value => $text)
+              <option value="{{ $value }}" @selected(old('category') === $value)>{{ $text }}</option>
+            @endforeach
+          </select>
+        </x-form.field>
+      @endunless
 
       <x-form.field name="full_name" :label="__('form.full_name')" required>
         <input type="text" name="full_name" id="full_name" autocomplete="name" value="{{ old('full_name', $invitation->full_name) }}" required maxlength="150" class="{{ $input }}">
@@ -101,12 +106,13 @@
 
     {{-- Hadir atau Diwakilkan --}}
     <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan">
-      @if($invitation->allowsOnlineAttendance())
-        <x-form.radio-group name="attendance_mode" :label="__('rsvp.attendance_mode')" :checked="$invitation->attendance_mode"
-          :options="['luring' => __('rsvp.mode_luring'), 'daring' => __('rsvp.mode_daring')]" />
-      @endif
+      @unless($short)
+        <div data-show-category="{{ $onlineCategories }}">
+          <x-form.radio-group name="attendance_mode" :label="__('rsvp.attendance_mode')" :checked="old('attendance_mode', 'luring')"
+            :options="['luring' => __('rsvp.mode_luring'), 'daring' => __('rsvp.mode_daring')]" />
+        </div>
 
-      @if($invitation->isMouPartner())
+        <div class="space-y-5" data-show-category="mitra_mou">
         <div>
           <h2 class="font-display text-base font-bold text-brand-navy">{{ __('rsvp.signatory') }}</h2>
         </div>
@@ -116,7 +122,8 @@
         <x-form.field name="signatory_job_title" :label="__('rsvp.signatory_job_title')" required>
           <input type="text" name="signatory_job_title" id="signatory_job_title" value="{{ old('signatory_job_title', $invitation->signatory_job_title) }}" maxlength="150" data-required class="{{ $input }}">
         </x-form.field>
-      @endif
+        </div>
+      @endunless
 
       <x-form.field name="companions_count" :label="__('rsvp.companions_count')">
         <input type="number" name="companions_count" id="companions_count" min="0" max="10" value="{{ old('companions_count', $invitation->companions_count) }}" class="{{ $input }} max-w-[8rem]">
@@ -224,12 +231,14 @@
     const first = errors.length ? document.querySelector('[aria-invalid="true"]') : null;
     if (first) { first.focus(); }
   })();
-  // Tampilkan hanya bagian yang sesuai jawaban. Tanpa JavaScript, semua bagian tetap tampil.
+  // Tampilkan hanya bagian yang sesuai jawaban & kategori. Tanpa JavaScript, semua bagian tetap tampil.
   (function () {
     const form = document.getElementById('rsvpForm');
     const sections = form.querySelectorAll('[data-show-when]');
+    const categoryBlocks = form.querySelectorAll('[data-show-category]');
+    const categorySelect = form.querySelector('[data-category-choice]');
 
-    function applyAnswer() {
+    function apply() {
       const checked = form.querySelector('input[name="rsvp_status"]:checked');
       const answer = checked ? checked.value : null;
       sections.forEach(function (section) {
@@ -237,12 +246,21 @@
         section.hidden = !visible;
         section.querySelectorAll('[data-required]').forEach(function (field) { field.required = visible; });
       });
+
+      const category = categorySelect ? categorySelect.value : '';
+      categoryBlocks.forEach(function (block) {
+        const parentVisible = !block.closest('[data-show-when]') || !block.closest('[data-show-when]').hidden;
+        const visible = parentVisible && block.dataset.showCategory.split(' ').includes(category);
+        block.hidden = !visible;
+        block.querySelectorAll('[data-required]').forEach(function (field) { field.required = visible; });
+      });
     }
 
     form.querySelectorAll('input[name="rsvp_status"]').forEach(function (radio) {
-      radio.addEventListener('change', applyAnswer);
+      radio.addEventListener('change', apply);
     });
-    applyAnswer();
+    if (categorySelect) { categorySelect.addEventListener('change', apply); }
+    apply();
 
     form.addEventListener('submit', function () {
       const button = document.getElementById('submitButton');

@@ -61,7 +61,7 @@ class AdminLandingTest extends TestCase
             ->assertSee('Keynote dan Enam Sesi Menteri')
             ->assertSee('Airlangga Hartarto')
             ->assertSee('Executive Luncheon &amp; Bilateral Networking', false)
-            ->assertSee('Apa itu Indonesia SEZ Outlook 2026?')
+            ->assertSee('Apa itu Indonesia SEZ Outlook 2027?')
             ->assertSee('youtube-nocookie.com/embed/yYtU1Z_wDhs', false);
     }
 

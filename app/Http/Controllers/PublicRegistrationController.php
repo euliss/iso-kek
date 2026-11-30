@@ -93,11 +93,11 @@ class PublicRegistrationController extends Controller
             'info_source' => $validated['info_source'] ?? null,
             'consented_at' => now(),
             'agrees_future_contact' => $request->boolean('agrees_future_contact'),
-            'status' => 'confirmed',
+            'status' => 'under_review',
         ]);
 
         Mail::to($email)->queue(new RegistrationReceived($registration));
-        Log::info("Registration {$registration->reg_code} ({$type}) stored; confirmation email queued.");
+        Log::info("Registration {$registration->reg_code} ({$type}) stored (under review); receipt email queued.");
 
         return redirect()->route('daftar.thanks', ['lang' => $lang])
             ->with('registration_type', $type)

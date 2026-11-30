@@ -1,6 +1,6 @@
 {{-- Isian satu baris daftar halaman depan. Param: $listKey, $fields, $item (null = baris baru), $formId --}}
 @php
-    $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#2D3B82] focus:outline-none';
+    $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#16256F] focus:outline-none';
     $useOld = old('_form') === $formId;
     $valueFor = function (string $field, ?string $lang = null) use ($item, $useOld): string {
         $key = $lang ? "content.{$field}.{$lang}" : "content.{$field}";

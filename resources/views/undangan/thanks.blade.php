@@ -2,7 +2,6 @@
 
 @php($event = config('forum.event'))
 @php($li = $lang === 'en' ? 1 : 0)
-@php($answer = $invitation->rsvp_status)
 
 @section('title', __('rsvp.thanks_title.' . $answer))
 
@@ -14,8 +13,8 @@
     </div>
 
     <h1 class="mt-5 font-display text-2xl font-extrabold text-brand-navy">{{ __('rsvp.thanks_title.' . $answer) }}</h1>
-    <p class="mt-3 text-sm leading-relaxed text-slate-700">{{ __('rsvp.thanks_body.' . $answer, ['name' => $invitation->full_name]) }}</p>
-    @if($answer === 'tidak_hadir' && $invitation->wants_materials)
+    <p class="mt-3 text-sm leading-relaxed text-slate-700">{{ __('rsvp.thanks_body.' . $answer, ['name' => $name]) }}</p>
+    @if($answer === 'tidak_hadir' && $wantsMaterials)
       <p class="mt-2 text-sm text-slate-700">{{ __('rsvp.thanks_materials') }}</p>
     @endif
     <p class="mt-2 text-sm text-slate-500">{{ __('form.thanks_email_note') }}</p>
@@ -34,8 +33,8 @@
       <dd class="inline">{{ $event['contact_email'] }} · {{ $event['contact_phone'] }}</dd>
     </dl>
 
-    <a href="{{ route('undangan.show', ['invitation' => $invitation, 'lang' => $lang]) }}" class="mt-8 inline-flex text-xs font-semibold text-brand-blue hover:underline">
-      {{ $lang === 'en' ? 'Change your answer' : 'Ubah jawaban' }}
+    <a href="{{ route('undangan.show', ['link' => $link, 'lang' => $lang]) }}" class="mt-8 inline-flex text-xs font-semibold text-brand-blue hover:underline">
+      {{ __('rsvp.change_answer') }}
     </a>
   </div>
 </div>

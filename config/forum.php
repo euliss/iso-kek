@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Data acara & daftar pilihan form Indonesia SEZ Outlook 2026
+| Data acara & daftar pilihan form Indonesia SEZ Outlook 2027
 |--------------------------------------------------------------------------
 |
 | Satu sumber untuk form publik, email konfirmasi, dan CMS admin.
@@ -13,7 +13,7 @@
 return [
 
     'event' => [
-        'name' => 'Indonesia SEZ Outlook 2026',
+        'name' => 'Indonesia SEZ Outlook 2027',
         'date' => ['Selasa, 8 Desember 2026', 'Tuesday, 8 December 2026'],
         'time' => ['09.30 WIB – selesai', '09:30 WIB – end'],
         'venue' => 'Hotel Borobudur Jakarta',
@@ -38,6 +38,31 @@ return [
         'pengisi_acara' => ['label' => ['Pengisi Acara', 'Program Contributor'], 'tier' => null, 'form' => 'lengkap', 'online' => false],
         'mitra_pemangku' => ['label' => ['Mitra dan Pemangku Kepentingan', 'Partners and Stakeholders'], 'tier' => 'undangan', 'form' => 'lengkap', 'online' => true],
         'media_undangan' => ['label' => ['Media Undangan', 'Invited Media'], 'tier' => 'undangan', 'form' => 'lengkap', 'online' => false],
+    ],
+
+    /*
+    | Link undangan bersama (tidak ditautkan dari microsite). Isian masuk antrean verifikasi;
+    | kategori & tingkat kursi final ditetapkan panitia saat menyetujui.
+    */
+    'invitation_links' => [
+        'vip' => [
+            'path' => 'und-vip',
+            'label' => 'VVIP & VIP',
+            'categories' => ['vvip', 'pejabat_negara', 'pejabat_pemerintahan', 'tokoh_masyarakat'],
+            'default_category' => 'vvip',
+        ],
+        'tamu' => [
+            'path' => 'und-tamu',
+            'label' => 'Tamu undangan lain',
+            'categories' => ['perwakilan_asing', 'mitra_mou', 'pengisi_acara', 'mitra_pemangku', 'media_undangan'],
+            'default_category' => null,
+        ],
+    ],
+
+    'invitation_approval_statuses' => [
+        'menunggu' => 'Menunggu verifikasi',
+        'disetujui' => 'Disetujui',
+        'ditolak' => 'Ditolak',
     ],
 
     'invitation_tiers' => [

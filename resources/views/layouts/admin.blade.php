@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>@yield('title') – CMS Indonesia SEZ Outlook 2026</title>
+    <title>@yield('title') – CMS Indonesia SEZ Outlook 2027</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -14,13 +14,13 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-blue-700 [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-blue-700">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold">Langsung ke konten</a>
-    <header class="bg-[#2D3B82] bg-[url('/img/kv-bg.jpg')] bg-cover bg-center text-white sticky top-0 z-30 shadow-md">
+    <header class="bg-[#16256F] bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center text-white sticky top-0 z-30 shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-01-sm.png" width="334" height="96" alt="Dewan Nasional KEK">
                 <span class="h-7 w-px bg-white/60" aria-hidden="true"></span>
-                <img class="h-9 w-auto object-contain" src="/img/logo-iso-white.png" width="180" height="210" alt="Indonesia SEZ Outlook 2026">
-                <span class="font-extrabold text-xs sm:text-sm tracking-tight uppercase">Indonesia SEZ Outlook 2026 – CMS Panitia</span>
+                <img class="h-9 w-auto object-contain" src="/img/logo-iso-2027-white.png" width="409" height="480" alt="Indonesia SEZ Outlook 2027">
+                <span class="font-extrabold text-xs sm:text-sm tracking-tight uppercase">Indonesia SEZ Outlook 2027 – CMS Panitia</span>
             </div>
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Indonesia Special Economic Zone Outlook 2026</title>
+  <title>Indonesia Special Economic Zone Outlook 2027</title>
   <meta name="description" content="Ministerial Perspectives on Investment, Economic Growth & Strategic Partnership Signing. Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus.">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <meta name="theme-color" content="#2D3B82">
+  <meta name="theme-color" content="#16256F">
   <link rel="preconnect" href="https://upload.wikimedia.org">
 
   <!-- Tailwind CSS & Fonts -->
@@ -18,8 +18,8 @@
           colors: {
             brand: {
               navy: '#0B1640',
-              kv: '#2D3B82',
-              kvdeep: '#1F2A66',
+              kv: '#16256F',
+              kvdeep: '#0E1A52',
               deep: '#060D27',
               blue: '#1A3BC7',
               accent: '#2F5BFF',
@@ -74,7 +74,7 @@
       <a class="flex items-center gap-2 sm:gap-3 font-display shrink-0" href="#top">
         <img src="{{ asset('img/logo-denas-01-sm.png') }}" width="334" height="96" alt="Logo Dewan Nasional KEK" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
         <span class="h-7 w-px bg-slate-300" aria-hidden="true"></span>
-        <img src="{{ asset('img/logo-iso-sm.png') }}" width="87" height="96" alt="Logo Indonesia SEZ Outlook 2026" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
+        <img src="{{ asset('img/logo-iso-2027.png') }}" width="123" height="144" alt="Logo Indonesia SEZ Outlook 2027" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
       </a>
 
       <nav class="flex items-center gap-4 sm:gap-6 text-xs font-semibold text-slate-600">
@@ -104,17 +104,17 @@
   <main id="top">
     <!-- HERO: key visual resmi (latar gelombang biru) -->
     <section class="relative overflow-hidden bg-brand-kv text-white">
-      <div class="absolute inset-0 bg-[url('/img/kv-bg.jpg')] bg-cover bg-center" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center" aria-hidden="true"></div>
       <div class="absolute inset-0 bg-gradient-to-b from-brand-kv/70 via-brand-kv/30 to-transparent" aria-hidden="true"></div>
 
       <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
         <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-12">
-          <img src="{{ asset('img/logo-iso-white.png') }}" width="180" height="210" alt="Logo Indonesia SEZ Outlook 2026" class="h-32 w-auto sm:h-40 lg:h-52 shrink-0 self-start lg:self-center" fetchpriority="high">
+          <img src="{{ asset('img/logo-iso-2027-white.png') }}" width="409" height="480" alt="Logo Indonesia SEZ Outlook 2027" class="h-32 w-auto sm:h-40 lg:h-52 shrink-0 self-start lg:self-center" fetchpriority="high">
           <span class="hidden lg:block w-px self-stretch bg-white/80" aria-hidden="true"></span>
 
           <div class="min-w-0">
             <h1 class="font-display font-extrabold tracking-tight leading-none">
-              <span class="sr-only">Indonesia Special Economic Zone Outlook 2026 – </span>
+              <span class="sr-only">Indonesia Special Economic Zone Outlook 2027 – </span>
               <span class="block text-5xl sm:text-6xl lg:text-7xl">SEZ OUTLOOK</span>
             </h1>
             <p class="mt-4 max-w-2xl font-display text-lg sm:text-2xl font-bold leading-snug" data-i18n="hero_subhead">{{ $t('hero_subhead') }}</p>
@@ -297,7 +297,7 @@
     </section>
 
     <!-- SECTION 04: VIDEO TEASER & DIRECTORY (RICH COLOR) -->
-    <section class="relative py-16 sm:py-24 bg-brand-kv bg-[url('/img/kv-bg.jpg')] bg-cover bg-center text-white">
+    <section class="relative py-16 sm:py-24 bg-brand-kv bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center text-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
@@ -441,7 +441,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <img src="/img/logo-denas-sm.png" width="136" height="96" alt="Dewan Nasional KEK" class="h-8 w-auto object-contain brightness-0 invert" loading="lazy">
-        <span class="font-bold text-white tracking-wide">INDONESIA SEZ OUTLOOK 2026</span>
+        <span class="font-bold text-white tracking-wide">INDONESIA SEZ OUTLOOK 2027</span>
       </div>
       <p class="text-slate-400 text-center" data-i18n="footer_org">{{ $t('footer_org') }}</p>
       <span>&copy; 2026</span>

@@ -38,7 +38,11 @@ class AlreadyRegistered extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.already_registered',
-            with: ['registration' => $this->registration, 'lang' => $this->emailLang()],
+            with: [
+                'registration' => $this->registration,
+                'lang' => $this->emailLang(),
+                'showEventDetails' => in_array($this->registration->status, ['approved', 'confirmed'], true),
+            ],
         );
     }
 
