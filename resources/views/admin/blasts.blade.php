@@ -254,6 +254,8 @@
         const warnings = document.getElementById('previewWarnings');
         const list = document.getElementById('previewRecipients');
         const emailBox = document.getElementById('previewEmail');
+        const sendHint = document.getElementById('sendHint');
+        const defaultHint = sendHint.textContent;
         let previewCount = null;
 
         function currentSource() {
@@ -274,6 +276,8 @@
             confirmCount.value = '';
             sendButton.disabled = true;
             sendButton.textContent = 'Kirim ke penerima';
+            sendHint.textContent = defaultHint;
+            sendHint.classList.remove('text-rose-700', 'font-semibold');
         }
 
         form.querySelectorAll('[data-audience]').forEach(function (field) {
@@ -355,8 +359,15 @@
                 emailBox.classList.add('hidden');
             }
 
-            const canSend = result.count > 0 && result.count <= {{ \App\Models\BlastCampaign::MAX_RECIPIENTS }}
-                && document.getElementById('subject').value.trim() !== '' && document.getElementById('body').value.trim() !== '';
+            const reasons = [];
+            if (result.count === 0) { reasons.push('tidak ada penerima'); }
+            if (result.count > {{ \App\Models\BlastCampaign::MAX_RECIPIENTS }}) { reasons.push('penerima lebih dari {{ \App\Models\BlastCampaign::MAX_RECIPIENTS }}'); }
+            if (document.getElementById('subject').value.trim() === '') { reasons.push('Subjek masih kosong (teks abu-abu hanya contoh)'); }
+            if (document.getElementById('body').value.trim() === '') { reasons.push('Isi pesan masih kosong'); }
+            const canSend = reasons.length === 0;
+            sendHint.textContent = canSend ? defaultHint : 'Tombol kirim belum aktif: ' + reasons.join('; ') + '. Lengkapi lalu klik "Lihat pratinjau" lagi.';
+            sendHint.classList.toggle('text-rose-700', !canSend);
+            sendHint.classList.toggle('font-semibold', !canSend);
             sendButton.disabled = !canSend;
             confirmCount.value = canSend ? result.count : '';
             sendButton.textContent = canSend ? 'Kirim ke ' + result.count + ' penerima' : 'Kirim ke penerima';
