@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Konfirmasi kehadiran tamu undangan lewat link bersama:
- * - /und-vip  : VVIP & VIP, form ringkas diisi ajudan/protokol (Bahasa Indonesia)
+ * - /und-vip  : VVIP & VIP, form ringkas diisi ajudan/protokol (ID/EN, ada tamu luar negeri)
  * - /und-tamu : tamu undangan lain, form lengkap (ID/EN)
  * Kategori tidak dipilih tamu: panitia menetapkannya saat verifikasi. Semua isian hadir luring;
  * panitia dapat mengalihkan ke daring saat verifikasi.
@@ -69,13 +69,14 @@ class InvitationRsvpController extends Controller
             'responded_at' => now(),
             'approval_status' => 'menunggu',
             'decided_at' => null,
+            // Form ringkas tidak menanyakan bahasa: email mengikuti bahasa form yang dipakai ajudan
+            'email_lang' => $short ? $lang : $validated['email_lang'],
         ];
 
         if (! $short) {
             $data += [
                 'email' => strtolower($validated['email']),
                 'phone' => $validated['phone'],
-                'email_lang' => $validated['email_lang'],
                 'institution_type' => $validated['institution_type'],
                 'agrees_future_contact' => $request->boolean('agrees_future_contact'),
             ];
@@ -266,11 +267,11 @@ class InvitationRsvpController extends Controller
     }
 
     /**
-     * Link VVIP & VIP selalu Bahasa Indonesia; link tamu ikut ?lang= (default Indonesia).
+     * Bahasa form mengikuti ?lang= (default Indonesia), untuk /und-vip maupun /und-tamu.
      */
     private function applyLocale(Request $request, string $link): string
     {
-        $lang = $link === 'vip' ? 'id' : $request->query('lang', $request->input('lang', 'id'));
+        $lang = $request->query('lang', $request->input('lang', 'id'));
         $lang = in_array($lang, ['id', 'en'], true) ? $lang : 'id';
         app()->setLocale($lang);
 

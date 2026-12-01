@@ -21,11 +21,22 @@ class BlastDelivery extends Model
         return $this->belongsTo(BlastCampaign::class, 'blast_campaign_id');
     }
 
-    public function recipient(): Registration|Invitation|null
+    public function recipient(): Registration|Invitation|BlastContact|null
     {
-        return $this->recipient_type === 'invitation'
-            ? Invitation::find($this->recipient_id)
-            : Registration::find($this->recipient_id);
+        return match ($this->recipient_type) {
+            'invitation' => Invitation::find($this->recipient_id),
+            'contact' => BlastContact::find($this->recipient_id),
+            default => Registration::find($this->recipient_id),
+        };
+    }
+
+    public static function typeFor(Registration|Invitation|BlastContact $recipient): string
+    {
+        return match (true) {
+            $recipient instanceof Invitation => 'invitation',
+            $recipient instanceof BlastContact => 'contact',
+            default => 'registration',
+        };
     }
 
     /**
@@ -33,11 +44,18 @@ class BlastDelivery extends Model
      * - undangan yang diwakilkan -> perwakilannya (tembusan ajudan)
      * - undangan lain -> email undangan, atau ajudan bila email undangan kosong (tembusan ajudan)
      * - pendaftar publik -> email pendaftar
+     * - kontak impor Excel -> email kontak (tembusan email ajudan bila diisi)
      *
      * @return array{name: string, email: string, cc: ?string}
      */
-    public static function addressFor(Registration|Invitation $recipient): array
+    public static function addressFor(Registration|Invitation|BlastContact $recipient): array
     {
+        if ($recipient instanceof BlastContact) {
+            $cc = $recipient->cc_email && strcasecmp($recipient->cc_email, $recipient->email) !== 0 ? $recipient->cc_email : null;
+
+            return ['name' => $recipient->full_name, 'email' => $recipient->email, 'cc' => $cc];
+        }
+
         if ($recipient instanceof Registration) {
             return ['name' => $recipient->full_name, 'email' => $recipient->email, 'cc' => null];
         }
@@ -60,8 +78,18 @@ class BlastDelivery extends Model
      *
      * @return array<string, string>
      */
-    public static function placeholderValues(Registration|Invitation $recipient): array
+    public static function placeholderValues(Registration|Invitation|BlastContact $recipient): array
     {
+        if ($recipient instanceof BlastContact) {
+            return [
+                '{nama}' => (string) $recipient->full_name,
+                '{jabatan}' => (string) $recipient->job_title,
+                '{instansi}' => (string) $recipient->organization,
+                '{kode}' => '',
+                '{link}' => $recipient->rsvpLink(),
+            ];
+        }
+
         if ($recipient instanceof Registration) {
             return [
                 '{nama}' => (string) $recipient->full_name,

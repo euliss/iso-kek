@@ -30,7 +30,7 @@ class BlastCampaign extends Model
     /**
      * Buat kampanye, catat penerima, lalu antrekan pengiriman (setelah transaksi tersimpan).
      *
-     * @param  Collection<int, Registration|Invitation>  $recipients
+     * @param  Collection<int, Registration|Invitation|BlastContact>  $recipients
      */
     public static function launch(string $subject, string $body, string $audience, Collection $recipients): self
     {
@@ -46,7 +46,7 @@ class BlastCampaign extends Model
                 $address = BlastDelivery::addressFor($recipient);
 
                 $delivery = $campaign->deliveries()->create([
-                    'recipient_type' => $recipient instanceof Invitation ? 'invitation' : 'registration',
+                    'recipient_type' => BlastDelivery::typeFor($recipient),
                     'recipient_id' => $recipient->id,
                     'name' => $address['name'],
                     'email' => $address['email'],

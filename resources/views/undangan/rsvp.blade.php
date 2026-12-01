@@ -14,14 +14,12 @@
 
 @section('title', __('rsvp.title'))
 
-@unless($short)
-  @section('lang_switch')
+@section('lang_switch')
     <nav class="inline-flex rounded-full border border-slate-200 bg-slate-100 p-0.5 text-xs font-bold" aria-label="Bahasa / Language">
       <a href="{{ route('undangan.show', ['link' => $link, 'lang' => 'id']) }}" class="rounded-full px-3 py-1 {{ $lang === 'id' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">ID</a>
       <a href="{{ route('undangan.show', ['link' => $link, 'lang' => 'en']) }}" class="rounded-full px-3 py-1 {{ $lang === 'en' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">EN</a>
     </nav>
-  @endsection
-@endunless
+@endsection
 
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">

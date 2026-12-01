@@ -79,6 +79,25 @@ class InvitationRsvpTest extends TestCase
             ->assertDontSee('name="category"', false);
     }
 
+    public function test_vip_link_is_available_in_english_and_emails_follow_form_language(): void
+    {
+        Mail::fake();
+
+        $this->get('/und-vip?lang=en')
+            ->assertOk()
+            ->assertSee('completed by the aide or protocol officer')
+            ->assertSee('/und-vip?lang=id', false)
+            ->assertDontSee('name="email"', false);
+
+        $this->post('/und-vip?lang=en', $this->vipPayload())
+            ->assertRedirect(route('undangan.thanks', ['link' => 'vip', 'lang' => 'en']));
+
+        $invitation = Invitation::sole();
+        $this->assertSame('en', $invitation->email_lang);
+        $this->assertSame('en', $invitation->emailLang());
+        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('ajudan@kementerian.go.id'));
+    }
+
     public function test_guest_link_asks_institution_type_but_not_category_or_online(): void
     {
         $this->get('/und-tamu?lang=en')

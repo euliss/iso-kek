@@ -121,11 +121,11 @@ class Invitation extends Model
     }
 
     /**
-     * Bahasa email: form ringkas selalu Bahasa Indonesia.
+     * Bahasa email: bahasa pilihan tamu, atau bahasa form yang dipakai ajudan di /und-vip.
      */
     public function emailLang(): string
     {
-        return ! $this->usesShortForm() && $this->email_lang === 'en' ? 'en' : 'id';
+        return $this->email_lang === 'en' ? 'en' : 'id';
     }
 
     /**

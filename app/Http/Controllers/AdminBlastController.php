@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\SendBlastDelivery;
 use App\Mail\BlastMessage;
 use App\Models\BlastCampaign;
+use App\Models\BlastContact;
 use App\Models\BlastDelivery;
 use App\Models\Invitation;
 use App\Models\Registration;
@@ -16,10 +17,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
- * Blasting email per kategori & status: pratinjau, kirim uji, konfirmasi, log per penerima, kirim ulang yang gagal.
+ * Blasting email per kategori & status, atau ke kontak hasil impor Excel:
+ * pratinjau, kirim uji, konfirmasi, log per penerima, kirim ulang yang gagal.
  */
 class AdminBlastController extends Controller
 {
@@ -49,6 +52,11 @@ class AdminBlastController extends Controller
             'categories' => config('forum.invitation_categories'),
             'invitationStatuses' => self::INVITATION_STATUSES,
             'publicTypes' => ['investor' => 'Investor', 'media' => 'Media', 'umum' => 'Umum'],
+            'contactLists' => BlastContact::query()
+                ->selectRaw("list_name, COUNT(*) as total, SUM(CASE WHEN link = 'vip' THEN 1 ELSE 0 END) as vip, SUM(CASE WHEN link = 'tamu' THEN 1 ELSE 0 END) as tamu, SUM(CASE WHEN lang = 'en' THEN 1 ELSE 0 END) as english, MAX(updated_at) as last_import")
+                ->groupBy('list_name')
+                ->orderByDesc('last_import')
+                ->get(),
         ]);
     }
 
@@ -70,8 +78,15 @@ class AdminBlastController extends Controller
         $first = $recipients->first();
 
         $warnings = [];
-        if ($validated['source'] === 'registrations' && str_contains((string) ($validated['body'] ?? ''), '{link}')) {
-            $warnings[] = '{link} hanya berisi link undangan untuk sumber "Undangan khusus". Untuk pendaftar publik, {link} akan kosong.';
+        $usesLink = str_contains((string) ($validated['body'] ?? ''), '{link}');
+        if ($validated['source'] === 'registrations' && $usesLink) {
+            $warnings[] = '{link} hanya berisi link undangan untuk sumber "Undangan khusus" dan "Kontak impor Excel". Untuk pendaftar publik, {link} akan kosong.';
+        }
+        if ($validated['source'] === 'contacts' && $usesLink) {
+            $withoutLink = $recipients->filter(fn (BlastContact $contact): bool => $contact->rsvpLink() === '')->count();
+            if ($withoutLink > 0) {
+                $warnings[] = "{$withoutLink} kontak tidak punya kolom Link (vip/tamu), jadi {link} untuk mereka kosong.";
+            }
         }
         if ($recipients->count() > BlastCampaign::MAX_RECIPIENTS) {
             $warnings[] = 'Lebih dari '.BlastCampaign::MAX_RECIPIENTS.' penerima. Persempit filter (batas harian Gmail ±2.000 email).';
@@ -80,7 +95,7 @@ class AdminBlastController extends Controller
         return response()->json([
             'count' => $recipients->count(),
             'audience' => $this->audienceLabel($validated),
-            'recipients' => $recipients->take(100)->map(function (Registration|Invitation $recipient): array {
+            'recipients' => $recipients->take(100)->map(function (Registration|Invitation|BlastContact $recipient): array {
                 $address = BlastDelivery::addressFor($recipient);
 
                 return ['name' => $address['name'], 'email' => $address['email'], 'cc' => $address['cc']];
@@ -177,7 +192,9 @@ class AdminBlastController extends Controller
     private function audienceRules(): array
     {
         return [
-            'source' => ['required', Rule::in(['registrations', 'invitations'])],
+            'source' => ['required', Rule::in(['registrations', 'invitations', 'contacts'])],
+            'contact_lists' => ['nullable', 'array'],
+            'contact_lists.*' => ['string', 'max:100'],
             'public_types' => ['nullable', 'array'],
             'public_types.*' => [Rule::in(Registration::PUBLIC_TYPES)],
             'categories' => ['nullable', 'array'],
@@ -191,10 +208,20 @@ class AdminBlastController extends Controller
      * Filter kosong = semua.
      *
      * @param  array<string, mixed>  $filters
-     * @return Collection<int, Registration|Invitation>
+     * @return Collection<int, Registration|Invitation|BlastContact>
      */
     private function resolveRecipients(array $filters): Collection
     {
+        if ($filters['source'] === 'contacts') {
+            return BlastContact::query()
+                ->when(! empty($filters['contact_lists']), fn (Builder $query) => $query->whereIn('list_name', $filters['contact_lists']))
+                ->orderBy('id')
+                ->get()
+                // Satu email cukup sekali walau tercatat di beberapa daftar
+                ->unique(fn (BlastContact $contact): string => strtolower($contact->email))
+                ->values();
+        }
+
         if ($filters['source'] === 'registrations') {
             return Registration::query()
                 ->when(! empty($filters['public_types']), fn (Builder $query) => $query->whereIn('type', $filters['public_types']))
@@ -227,6 +254,12 @@ class AdminBlastController extends Controller
      */
     private function audienceLabel(array $filters): string
     {
+        if ($filters['source'] === 'contacts') {
+            $lists = empty($filters['contact_lists']) ? 'semua daftar' : implode(', ', $filters['contact_lists']);
+
+            return Str::limit("Kontak impor Excel: {$lists}", 250);
+        }
+
         if ($filters['source'] === 'registrations') {
             $types = empty($filters['public_types']) ? 'semua kategori' : implode(', ', array_map('ucfirst', $filters['public_types']));
 

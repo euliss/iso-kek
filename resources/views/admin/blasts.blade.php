@@ -15,6 +15,78 @@
         </div>
     @endif
 
+    @if(session('import_issues'))
+        <div role="status" class="rounded-xl bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-xs space-y-0.5">
+            <div class="font-bold">Baris Excel yang dilewati:</div>
+            @foreach(session('import_issues') as $issue)<div>{{ $issue }}</div>@endforeach
+        </div>
+    @endif
+
+    {{-- Kontak impor Excel --}}
+    <section class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-4" aria-labelledby="contactsTitle">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 id="contactsTitle" class="text-sm font-extrabold text-slate-900">Kontak impor Excel</h2>
+                <p class="mt-1 text-slate-500 max-w-2xl">Untuk blasting awal ke calon tamu yang belum mengisi form apa pun. Isi template, impor, lalu pilih sumber "Kontak impor Excel" di langkah 1. Kolom Link (vip/tamu) menentukan isi <code>{link}</code>; Bahasa "en" membuka link dalam Bahasa Inggris.</p>
+            </div>
+            <a href="{{ route('admin.blasts.contacts.template') }}" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold transition-colors">Unduh template</a>
+        </div>
+
+        <form method="POST" action="{{ route('admin.blasts.contacts.import') }}" enctype="multipart/form-data" class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+            @csrf
+            <div>
+                <label for="list_name" class="block font-bold text-slate-700 mb-1">Nama daftar *</label>
+                <input type="text" id="list_name" name="list_name" required maxlength="100" autocomplete="off" list="contactListNames"
+                    value="{{ old('list_name') }}" placeholder="mis. Undangan awal – Kementerian" class="{{ $input }}">
+                <datalist id="contactListNames">
+                    @foreach($contactLists as $list)<option value="{{ $list->list_name }}"></option>@endforeach
+                </datalist>
+            </div>
+            <div>
+                <label for="contactFile" class="block font-bold text-slate-700 mb-1">File Excel (.xlsx) *</label>
+                <input type="file" id="contactFile" name="file" required accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-bold file:text-blue-800 hover:file:bg-blue-100">
+            </div>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold transition-colors">Impor</button>
+        </form>
+        <p class="text-slate-500">Nama daftar yang sudah ada = data ditambahkan ke daftar itu; email yang sama diperbarui, bukan digandakan.</p>
+
+        @if($contactLists->isNotEmpty())
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 text-[11px] uppercase text-slate-500">
+                        <tr>
+                            <th class="py-2 px-3">Daftar</th>
+                            <th class="py-2 px-3 text-right">Kontak</th>
+                            <th class="py-2 px-3 text-right">/und-vip</th>
+                            <th class="py-2 px-3 text-right">/und-tamu</th>
+                            <th class="py-2 px-3 text-right">Bahasa EN</th>
+                            <th class="py-2 px-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 tabular-nums">
+                        @foreach($contactLists as $list)
+                            <tr>
+                                <td class="py-2 px-3 font-semibold text-slate-900 break-words">{{ $list->list_name }}</td>
+                                <td class="py-2 px-3 text-right">{{ $list->total }}</td>
+                                <td class="py-2 px-3 text-right">{{ $list->vip }}</td>
+                                <td class="py-2 px-3 text-right">{{ $list->tamu }}</td>
+                                <td class="py-2 px-3 text-right">{{ $list->english }}</td>
+                                <td class="py-2 px-3 text-right">
+                                    <form method="POST" action="{{ route('admin.blasts.contacts.destroy') }}" onsubmit="return confirm('Hapus daftar ini beserta {{ $list->total }} kontaknya? Log blasting yang sudah terkirim tetap ada.')">
+                                        @csrf
+                                        <input type="hidden" name="list_name" value="{{ $list->list_name }}">
+                                        <button type="submit" class="font-bold text-rose-700 hover:underline">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </section>
+
     <form method="POST" action="{{ route('admin.blasts.send') }}" id="blastForm" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         @csrf
         <input type="hidden" name="confirm_count" id="confirmCount" value="">
@@ -26,7 +98,7 @@
                 <h2 class="text-sm font-extrabold text-slate-900">1. Penerima</h2>
 
                 <div class="flex flex-wrap gap-2">
-                    @foreach(['invitations' => 'Undangan khusus', 'registrations' => 'Pendaftar publik'] as $value => $label)
+                    @foreach(['invitations' => 'Undangan khusus', 'registrations' => 'Pendaftar publik', 'contacts' => 'Kontak impor Excel'] as $value => $label)
                         <label class="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-3 py-2 cursor-pointer has-[:checked]:border-blue-700 has-[:checked]:bg-blue-50 font-semibold">
                             <input type="radio" name="source" value="{{ $value }}" class="text-blue-700 focus:ring-blue-600" @checked($source === $value) data-audience>
                             {{ $label }}
@@ -72,6 +144,19 @@
                     </div>
                     <p class="text-slate-500">Untuk memilih pendaftar satu per satu, centang mereka di tab Pendaftar Publik.</p>
                 </div>
+
+                <div data-source-panel="contacts" class="space-y-2">
+                    <div class="font-bold text-slate-700">Daftar <span class="font-normal text-slate-400">(kosong = semua)</span></div>
+                    @forelse($contactLists as $list)
+                        <label class="flex items-start gap-2">
+                            <input type="checkbox" name="contact_lists[]" value="{{ $list->list_name }}" class="{{ $check }} mt-0.5" @checked(in_array($list->list_name, old('contact_lists', []), true)) data-audience>
+                            <span>{{ $list->list_name }} <span class="text-slate-400">({{ $list->total }})</span></span>
+                        </label>
+                    @empty
+                        <p class="text-slate-500">Belum ada kontak. Impor file Excel di bagian atas.</p>
+                    @endforelse
+                    <p class="text-slate-500">Email yang tercatat di beberapa daftar hanya dikirimi sekali. Tamu luar negeri: buat daftar terpisah dan kirim pesan berbahasa Inggris.</p>
+                </div>
             </fieldset>
 
             {{-- 2. Pesan --}}
@@ -93,7 +178,7 @@
                             <button type="button" data-insert="{{ $tag }}" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100 hover:bg-blue-100">{{ $tag }}</button>
                         @endforeach
                     </div>
-                    <p class="mt-1 text-[11px] text-slate-500"><code>{link}</code> = link konfirmasi bersama sesuai kelompok tamu (/und-vip atau /und-tamu). <code>{kode}</code> = kode registrasi pendaftar publik.</p>
+                    <p class="mt-1 text-[11px] text-slate-500"><code>{link}</code> = link konfirmasi bersama sesuai kelompok tamu (/und-vip atau /und-tamu; untuk kontak Excel mengikuti kolom Link &amp; Bahasa). <code>{kode}</code> = kode registrasi pendaftar publik.</p>
                 </div>
             </fieldset>
 
