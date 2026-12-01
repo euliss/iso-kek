@@ -10,6 +10,9 @@
             'rep_title' => $invitation->rep_job_title,
         ], $lang) }}
     </p>
+    @if($invitation->rsvp_status !== 'tidak_hadir' && $invitation->attendance_mode === 'daring')
+        <p style="margin:14px 0 0;"><strong>{{ __('rsvp.online_note', [], $lang) }}</strong></p>
+    @endif
     @if($invitation->rsvp_status === 'tidak_hadir' && $invitation->wants_materials)
         <p style="margin:14px 0 0;">{{ __('rsvp.email_materials', [], $lang) }}</p>
     @endif

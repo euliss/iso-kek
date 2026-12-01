@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Mail\BlastMessage;
 use App\Mail\RegistrationApproved;
-use App\Mail\RegistrationRejected;
 use App\Models\BlastCampaign;
 use App\Models\BlastDelivery;
 use App\Models\Registration;
@@ -109,7 +108,7 @@ class AdminController extends Controller
             'media' => Registration::where('type', 'media')->count(),
             'under_review' => Registration::where('status', 'under_review')->count(),
             'approved' => Registration::where('status', 'approved')->count(),
-            'rejected' => Registration::where('status', 'rejected')->count(),
+            'approved_online' => Registration::where('status', 'approved')->where('attendance_type', 'daring')->count(),
             'checked_in' => Registration::where('is_checked_in', true)->count(),
         ];
 
@@ -123,8 +122,9 @@ class AdminController extends Controller
     }
 
     /**
-     * Setujui atau tolak satu/banyak pendaftar sekaligus. Email "disetujui"/"ditolak" hanya dikirim
-     * ke pendaftar yang statusnya benar-benar berubah, jadi klik ulang tidak mengirim email dobel.
+     * Setujui satu/banyak pendaftar sekaligus, sesuai pilihan hadirnya (decision=approve),
+     * atau setujui dengan mengalihkan kehadirannya ke daring (decision=online).
+     * Email hanya dikirim bila status atau cara hadir benar-benar berubah, jadi klik ulang tidak mengirim email dobel.
      */
     public function decide(Request $request): RedirectResponse
     {
@@ -135,29 +135,32 @@ class AdminController extends Controller
         $validated = $request->validate([
             'ids' => ['required', 'array', 'min:1', 'max:500'],
             'ids.*' => ['integer'],
-            'decision' => ['required', Rule::in(['approve', 'reject'])],
+            'decision' => ['required', Rule::in(['approve', 'online'])],
         ], [], ['ids' => 'Pendaftar', 'decision' => 'Keputusan']);
 
-        $target = $validated['decision'] === 'approve' ? 'approved' : 'rejected';
+        $toOnline = $validated['decision'] === 'online';
         $changed = Registration::query()
             ->whereIn('id', $validated['ids'])
-            ->where('status', '!=', $target)
-            ->get();
+            ->get()
+            ->filter(fn (Registration $registration): bool => $registration->status !== 'approved'
+                || ($toOnline && $registration->attendance_type !== 'daring'));
 
         foreach ($changed as $registration) {
-            $registration->update(['status' => $target, 'decided_at' => now()]);
-            Mail::to($registration->email)->queue($target === 'approved'
-                ? new RegistrationApproved($registration)
-                : new RegistrationRejected($registration));
+            $registration->update([
+                'status' => 'approved',
+                'attendance_type' => $toOnline ? 'daring' : ($registration->attendance_type ?: 'luring'),
+                'decided_at' => now(),
+            ]);
+            Mail::to($registration->email)->queue(new RegistrationApproved($registration));
         }
 
-        Log::info("Registrations {$target}: ".$changed->pluck('reg_code')->implode(', '));
+        Log::info('Registrations approved'.($toOnline ? ' (online)' : '').': '.$changed->pluck('reg_code')->implode(', '));
 
-        $verb = $target === 'approved' ? 'disetujui' : 'ditolak';
+        $verb = $toOnline ? 'disetujui dan dialihkan ke daring' : 'disetujui';
         $unchanged = count(array_unique($validated['ids'])) - $changed->count();
         $message = "{$changed->count()} pendaftar {$verb}; email pemberitahuan masuk antrean.";
         if ($unchanged > 0) {
-            $message .= " {$unchanged} pendaftar dilewati karena statusnya sudah {$verb}.";
+            $message .= " {$unchanged} pendaftar dilewati karena sudah {$verb}.";
         }
 
         return back()->with('success', $message);

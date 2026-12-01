@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\InvitationRejected;
 use App\Mail\InvitationResponseReceived;
 use App\Mail\RepresentativeCurated;
 use App\Models\Invitation;
@@ -22,7 +21,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * CMS tamu undangan: antrean verifikasi isian dari link /und-vip dan /und-tamu,
- * penetapan kategori & tingkat kursi, rekap kursi, export.
+ * penetapan kategori & tingkat kursi (atau pengalihan ke daring), rekap kursi, export.
  */
 class AdminInvitationController extends Controller
 {
@@ -51,8 +50,10 @@ class AdminInvitationController extends Controller
     }
 
     /**
-     * Setujui (sekaligus tetapkan kategori, tingkat kursi, dan kursi wakil) atau tolak satu isian.
-     * Email hanya dikirim saat keputusan berubah, jadi menyimpan ulang kategori tidak mengirim email dobel.
+     * Setujui satu isian sekaligus menetapkan kategori, tingkat kursi, dan kursi wakil (decision=approve),
+     * atau setujui dengan mengalihkan kehadiran ke daring (decision=online).
+     * Email hanya dikirim saat disetujui pertama kali atau saat dialihkan ke daring,
+     * jadi menyimpan ulang kategori tidak mengirim email dobel.
      */
     public function decide(Request $request, Invitation $invitation): RedirectResponse
     {
@@ -60,51 +61,40 @@ class AdminInvitationController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $decision = $request->input('decision');
-
-        if ($decision === 'reject') {
-            $wasRejected = $invitation->approval_status === 'ditolak';
-            $invitation->update(['approval_status' => 'ditolak', 'decided_at' => now()]);
-
-            if (! $wasRejected) {
-                foreach ($invitation->inviteeAndAideEmails() as $recipient) {
-                    Mail::to($recipient)->queue(new InvitationRejected($invitation));
-                }
-            }
-
-            Log::info("Invitation {$invitation->id} rejected.");
-
-            return back()->with('success', "Isian {$invitation->full_name} ditolak.".($wasRejected ? '' : ' Email pemberitahuan masuk antrean.'));
-        }
-
         $isRepresented = $invitation->rsvp_status === 'diwakilkan';
         $validated = $request->validateWithBag('decision'.$invitation->id, [
-            'decision' => ['required', Rule::in(['approve'])],
+            'decision' => ['required', Rule::in($invitation->rsvp_status === 'tidak_hadir' ? ['approve'] : ['approve', 'online'])],
             'category' => ['required', Rule::in(array_keys(config('forum.invitation_categories')))],
             'tier' => ['required', Rule::in(array_keys(config('forum.invitation_tiers')))],
             'rep_tier' => [$isRepresented ? 'required' : 'nullable', Rule::in(array_keys(config('forum.invitation_tiers')))],
             'protocol_order' => ['nullable', 'integer', 'min:1', 'max:999'],
             'committee_notes' => ['nullable', 'string', 'max:1000'],
         ], [], [
-            'category' => 'Kategori', 'tier' => 'Tingkat kursi', 'rep_tier' => 'Kursi perwakilan',
+            'decision' => 'Keputusan', 'category' => 'Kategori', 'tier' => 'Tingkat kursi', 'rep_tier' => 'Kursi perwakilan',
             'protocol_order' => 'Urutan protokol', 'committee_notes' => 'Catatan panitia',
         ]);
 
+        $toOnline = $validated['decision'] === 'online';
         $wasApproved = $invitation->isApproved();
+        $movedOnline = $toOnline && $invitation->attendance_mode !== 'daring';
+
         $invitation->update([
             'category' => $validated['category'],
             'tier' => $validated['tier'],
             'protocol_order' => $validated['protocol_order'] ?? null,
             'committee_notes' => $validated['committee_notes'] ?? null,
             'approval_status' => 'disetujui',
-            'decided_at' => $wasApproved ? $invitation->decided_at : now(),
+            'attendance_mode' => $toOnline ? 'daring' : $invitation->attendance_mode,
+            'decided_at' => $wasApproved && ! $movedOnline ? $invitation->decided_at : now(),
         ] + ($isRepresented ? [
             'curation_status' => 'terkurasi',
             'rep_tier' => $validated['rep_tier'],
             'curated_at' => $invitation->curated_at ?? now(),
         ] : []));
 
-        if (! $wasApproved) {
+        $notify = ! $wasApproved || $movedOnline;
+
+        if ($notify) {
             foreach ($invitation->inviteeAndAideEmails() as $recipient) {
                 Mail::to($recipient)->queue(new InvitationResponseReceived($invitation));
             }
@@ -114,11 +104,15 @@ class AdminInvitationController extends Controller
             }
         }
 
-        Log::info("Invitation {$invitation->id} approved as {$invitation->category}/{$invitation->tier}.");
+        Log::info("Invitation {$invitation->id} approved as {$invitation->category}/{$invitation->tier}".($toOnline ? ' (online)' : '').'.');
 
-        return back()->with('success', $wasApproved
-            ? "Data {$invitation->full_name} diperbarui (tanpa email baru)."
-            : "Isian {$invitation->full_name} disetujui. Email konfirmasi masuk antrean.");
+        $message = match (true) {
+            $movedOnline => "Isian {$invitation->full_name} disetujui dan dialihkan ke daring. Email pemberitahuan masuk antrean.",
+            ! $wasApproved => "Isian {$invitation->full_name} disetujui. Email konfirmasi masuk antrean.",
+            default => "Data {$invitation->full_name} diperbarui (tanpa email baru).",
+        };
+
+        return back()->with('success', $message);
     }
 
     public function destroy(Invitation $invitation): RedirectResponse
@@ -141,8 +135,8 @@ class AdminInvitationController extends Controller
 
         $items = $this->filteredQuery($request)->orderBy('tier')->orderByRaw('protocol_order IS NULL, protocol_order')->get();
 
-        $headers = ['No', 'Verifikasi', 'Link', 'Kategori', 'Tingkat', 'Urutan Protokol', 'Nama', 'Jabatan', 'Instansi', 'Email', 'No HP',
-            'Jawaban', 'Hadir Daring/Luring', 'Pendamping', 'Kebutuhan Khusus', 'Penandatangan MoU', 'Nama Wakil', 'Jabatan Wakil',
+        $headers = ['No', 'Verifikasi', 'Link', 'Kategori', 'Tingkat', 'Urutan Protokol', 'Nama', 'Jabatan', 'Instansi', 'Jenis Institusi', 'Email', 'No HP',
+            'Jawaban', 'Hadir Daring/Luring', 'Pendamping', 'Kebutuhan Khusus', 'Nama Wakil', 'Jabatan Wakil',
             'Peran Wakil', 'Email Wakil', 'HP Wakil', 'Kursi Wakil', 'Ajudan/Protokol', 'HP Ajudan', 'Email Ajudan',
             'Alasan Tidak Hadir', 'Minta Materi', 'Dijawab', 'Diputuskan', 'Catatan Panitia'];
 
@@ -164,10 +158,11 @@ class AdminInvitationController extends Controller
 
             $sheet->fromArray([[
                 $index + 1, $item->approvalLabel(), '/und-'.$item->linkKey(), $item->categoryLabel(), Invitation::tierLabel($item->tier),
-                $item->protocol_order, $item->full_name, $item->job_title, $item->organization, $item->email, $item->phone, $item->statusLabel(),
+                $item->protocol_order, $item->full_name, $item->job_title, $item->organization,
+                $item->institution_type ? config("forum.institution_types.{$item->institution_type}.0", $item->institution_type) : '',
+                $item->email, $item->phone, $item->statusLabel(),
                 in_array($item->rsvp_status, ['hadir', 'diwakilkan'], true) ? ucfirst($item->attendance_mode) : '',
                 $item->companions_count, $needs->implode(', '),
-                trim(($item->signatory_name ?? '').($item->signatory_job_title ? " ({$item->signatory_job_title})" : '')),
                 $item->rep_name, $item->rep_job_title, $item->rep_role, $item->rep_email, $item->rep_phone,
                 $item->rep_tier ? Invitation::tierLabel($item->rep_tier) : '',
                 $item->aide_name, $item->aide_phone, $item->aide_email, $item->decline_reason,
@@ -231,7 +226,7 @@ class AdminInvitationController extends Controller
         return [
             'menunggu' => Invitation::where('approval_status', 'menunggu')->count(),
             'disetujui' => $approved()->count(),
-            'ditolak' => Invitation::where('approval_status', 'ditolak')->count(),
+            'daring' => $approved()->where('rsvp_status', '!=', 'tidak_hadir')->where('attendance_mode', 'daring')->count(),
             'hadir' => $approved()->where('rsvp_status', 'hadir')->count(),
             'diwakilkan' => $approved()->where('rsvp_status', 'diwakilkan')->count(),
             'tidak_hadir' => $approved()->where('rsvp_status', 'tidak_hadir')->count(),

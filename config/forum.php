@@ -55,14 +55,14 @@ return [
             'path' => 'und-tamu',
             'label' => 'Tamu undangan lain',
             'categories' => ['perwakilan_asing', 'mitra_mou', 'pengisi_acara', 'mitra_pemangku', 'media_undangan'],
-            'default_category' => null,
+            // Tamu tidak memilih kategori; ini hanya nilai awal sebelum ditetapkan panitia
+            'default_category' => 'mitra_pemangku',
         ],
     ],
 
     'invitation_approval_statuses' => [
         'menunggu' => 'Menunggu verifikasi',
         'disetujui' => 'Disetujui',
-        'ditolak' => 'Ditolak',
     ],
 
     'invitation_tiers' => [

@@ -15,14 +15,14 @@ class Registration extends Model
     public const PUBLIC_TYPES = ['investor', 'media', 'umum'];
 
     /**
-     * Status verifikasi: pendaftar baru menunggu, lalu disetujui atau ditolak panitia.
+     * Status verifikasi: pendaftar baru menunggu, lalu disetujui panitia
+     * (hadir luring sesuai pilihannya, atau dialihkan ke daring).
      *
      * @var array<string, string>
      */
     public const STATUSES = [
         'under_review' => 'Menunggu verifikasi',
         'approved' => 'Disetujui',
-        'rejected' => 'Ditolak',
     ];
 
     protected $guarded = ['id'];
@@ -46,7 +46,9 @@ class Registration extends Model
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+        $label = self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+
+        return $this->status === 'approved' && $this->attendance_type === 'daring' ? $label.' · Daring' : $label;
     }
 
     public function emailLang(): string

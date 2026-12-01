@@ -65,11 +65,8 @@ return [
     'curated_body' => 'Panitia telah mengonfirmasi kehadiran Anda sebagai perwakilan :name pada Indonesia SEZ Outlook 2027.',
     'curated_tier' => 'Kategori kehadiran',
 
-    'category' => 'Kategori tamu',
-    'category_hint' => 'Pilih yang paling sesuai. Panitia dapat menyesuaikannya saat verifikasi.',
     'change_answer' => 'Ubah jawaban',
     'received_subject' => '[Indonesia SEZ Outlook 2027] Konfirmasi Diterima, Menunggu Verifikasi',
     'received_body' => 'Terima kasih. Konfirmasi kehadiran untuk :name telah kami terima dan sedang diverifikasi panitia. Kami akan mengirim email konfirmasi setelah verifikasi selesai.',
-    'rejected_subject' => '[Indonesia SEZ Outlook 2027] Informasi Konfirmasi Kehadiran',
-    'rejected_body' => 'Terima kasih atas konfirmasi untuk :name. Mohon maaf, konfirmasi tersebut belum dapat kami verifikasi. Bila menurut Anda ini keliru, silakan hubungi panitia.',
+    'online_note' => 'Karena keterbatasan kapasitas ruangan, kehadiran dialihkan menjadi daring (online). Tautan siaran langsung akan kami kirim melalui email menjelang acara.',
 ];

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Mail\AlreadyRegistered;
 use App\Mail\RegistrationApproved;
-use App\Mail\RegistrationRejected;
 use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -66,22 +65,38 @@ class AdminRegistrationDecisionTest extends TestCase
         Mail::assertQueuedCount(1);
     }
 
-    public function test_bulk_reject_only_emails_changed_registrations(): void
+    public function test_moving_online_approves_and_emails_online_notice(): void
     {
         Mail::fake();
         $pending = $this->registration('a@example.com');
-        $alreadyRejected = $this->registration('b@example.com', 'rejected');
-        $approved = $this->registration('c@example.com', 'approved');
+        $approvedOffline = $this->registration('b@example.com', 'approved');
+        $alreadyOnline = $this->registration('c@example.com', 'approved');
+        $alreadyOnline->update(['attendance_type' => 'daring']);
 
         $this->withSession(['admin_authenticated' => true])
             ->post(route('admin.registrations.decide'), [
-                'ids' => [$pending->id, $alreadyRejected->id, $approved->id],
-                'decision' => 'reject',
+                'ids' => [$pending->id, $approvedOffline->id, $alreadyOnline->id],
+                'decision' => 'online',
             ])->assertSessionHas('success');
 
-        $this->assertSame(['rejected', 'rejected', 'rejected'], Registration::orderBy('id')->pluck('status')->all());
-        Mail::assertQueued(RegistrationRejected::class, 2);
-        Mail::assertNotQueued(RegistrationRejected::class, fn (RegistrationRejected $mail) => $mail->hasTo('b@example.com'));
+        $this->assertSame(['approved', 'approved', 'approved'], Registration::orderBy('id')->pluck('status')->all());
+        $this->assertSame(['daring', 'daring', 'daring'], Registration::orderBy('id')->pluck('attendance_type')->all());
+        Mail::assertQueued(RegistrationApproved::class, 2);
+        Mail::assertNotQueued(RegistrationApproved::class, fn (RegistrationApproved $mail) => $mail->hasTo('c@example.com'));
+
+        $html = (new RegistrationApproved($pending->refresh()))->render();
+        $this->assertStringContainsString('peserta daring', $html);
+    }
+
+    public function test_reject_is_no_longer_a_valid_decision(): void
+    {
+        $registration = $this->registration('a@example.com');
+
+        $this->withSession(['admin_authenticated' => true])
+            ->post(route('admin.registrations.decide'), ['ids' => [$registration->id], 'decision' => 'reject'])
+            ->assertSessionHasErrors('decision');
+
+        $this->assertSame('under_review', $registration->refresh()->status);
     }
 
     public function test_decision_requires_valid_input(): void
@@ -100,14 +115,7 @@ class AdminRegistrationDecisionTest extends TestCase
         $this->assertStringContainsString($registration->reg_code, $html);
         $this->assertStringContainsString('Selasa, 8 Desember 2026', $html);
         $this->assertStringContainsString('resmi terdaftar', $html);
-    }
-
-    public function test_rejected_email_is_polite_and_has_no_event_details(): void
-    {
-        $html = (new RegistrationRejected($this->registration('a@example.com', 'rejected')))->render();
-
-        $this->assertStringContainsString('belum dapat kami setujui', $html);
-        $this->assertStringNotContainsString('Detail acara', $html);
+        $this->assertStringNotContainsString('peserta daring', $html);
     }
 
     public function test_duplicate_email_notice_follows_current_status(): void
@@ -125,6 +133,8 @@ class AdminRegistrationDecisionTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Menunggu verifikasi')
-            ->assertSee('Setujui terpilih');
+            ->assertSee('Setujui terpilih')
+            ->assertSee('Alihkan ke daring')
+            ->assertDontSee('Tolak terpilih');
     }
 }

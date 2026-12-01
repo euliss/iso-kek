@@ -7,4 +7,7 @@
         <tr><td style="padding:2px 12px 2px 0; color:#64748b;">{{ __('rsvp.curated_tier', [], $lang) }}</td><td style="padding:2px 0; font-weight:700; color:#0b1e4f;">{{ \App\Models\Invitation::tierLabel($invitation->rep_tier, $lang) }}</td></tr>
         <tr><td style="padding:2px 12px 2px 0; color:#64748b;">{{ __('rsvp.rep_role', [], $lang) }}</td><td style="padding:2px 0;">{{ $invitation->rep_role }}</td></tr>
     </table>
+    @if($invitation->rsvp_status !== 'tidak_hadir' && $invitation->attendance_mode === 'daring')
+        <p style="margin:14px 0 0;"><strong>{{ __('rsvp.online_note', [], $lang) }}</strong></p>
+    @endif
 @endsection

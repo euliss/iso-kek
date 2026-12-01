@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Mail\InvitationRejected;
 use App\Mail\InvitationResponseReceived;
 use App\Mail\RepresentativeCurated;
 use App\Models\Invitation;
@@ -25,7 +24,7 @@ class AdminInvitationTest extends TestCase
         $invitation = Invitation::factory()->viaVipLink()->create();
 
         $this->get(route('admin.invitations.index'))->assertRedirect(route('admin.login'));
-        $this->post(route('admin.invitations.decide', $invitation), ['decision' => 'reject'])->assertRedirect(route('admin.login'));
+        $this->post(route('admin.invitations.decide', $invitation), ['decision' => 'approve'])->assertRedirect(route('admin.login'));
         $this->assertSame('menunggu', $invitation->refresh()->approval_status);
     }
 
@@ -40,7 +39,8 @@ class AdminInvitationTest extends TestCase
             ->assertSee('/und-tamu')
             ->assertSee('Menteri Antre')
             ->assertDontSee('Sudah Disetujui')
-            ->assertDontSee('Import dari Excel');
+            ->assertDontSee('Import dari Excel')
+            ->assertSee('Alihkan ke daring');
     }
 
     public function test_approving_sets_category_and_tier_and_sends_confirmation_once(): void
@@ -87,17 +87,43 @@ class AdminInvitationTest extends TestCase
         Mail::assertQueued(InvitationResponseReceived::class, fn (InvitationResponseReceived $mail) => $mail->hasTo($invitation->aide_email));
     }
 
-    public function test_rejecting_sends_polite_notice_once(): void
+    public function test_moving_online_approves_and_excludes_from_seat_recap(): void
     {
         Mail::fake();
-        $invitation = Invitation::factory()->viaVipLink()->create();
+        $invitation = Invitation::factory()->viaVipLink()->create(['tier' => 'vvip']);
 
-        $this->asAdmin()->post(route('admin.invitations.decide', $invitation), ['decision' => 'reject'])->assertSessionHas('success');
-        $this->asAdmin()->post(route('admin.invitations.decide', $invitation), ['decision' => 'reject']);
+        $this->asAdmin()->post(route('admin.invitations.decide', $invitation), [
+            'decision' => 'online', 'category' => 'vvip', 'tier' => 'vvip',
+        ])->assertSessionHas('success');
 
-        $this->assertSame('ditolak', $invitation->refresh()->approval_status);
-        Mail::assertQueued(InvitationRejected::class, 1);
-        $this->assertStringContainsString('belum dapat kami verifikasi', (new InvitationRejected($invitation))->render());
+        $invitation->refresh();
+        $this->assertSame('disetujui', $invitation->approval_status);
+        $this->assertSame('daring', $invitation->attendance_mode);
+        Mail::assertQueued(InvitationResponseReceived::class, 1);
+        $this->assertStringContainsString('dialihkan menjadi daring', (new InvitationResponseReceived($invitation))->render());
+
+        $this->asAdmin()->post(route('admin.invitations.decide', $invitation), [
+            'decision' => 'online', 'category' => 'vvip', 'tier' => 'vvip',
+        ]);
+        Mail::assertQueuedCount(1);
+
+        $seats = $this->asAdmin()->get(route('admin.invitations.index'))->viewData('seats');
+        $this->assertSame(0, $seats['vvip']['people']);
+    }
+
+    public function test_declined_answer_cannot_be_moved_online_and_reject_is_gone(): void
+    {
+        $declined = Invitation::factory()->viaVipLink()->create(['rsvp_status' => 'tidak_hadir']);
+
+        $this->asAdmin()->post(route('admin.invitations.decide', $declined), [
+            'decision' => 'online', 'category' => 'vvip', 'tier' => 'vvip',
+        ])->assertSessionHasErrorsIn('decision'.$declined->id, 'decision');
+
+        $this->asAdmin()->post(route('admin.invitations.decide', $declined), [
+            'decision' => 'reject', 'category' => 'vvip', 'tier' => 'vvip',
+        ])->assertSessionHasErrorsIn('decision'.$declined->id, 'decision');
+
+        $this->assertSame('menunggu', $declined->refresh()->approval_status);
     }
 
     public function test_seat_recap_counts_only_approved_guests(): void

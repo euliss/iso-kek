@@ -15,7 +15,9 @@ use Illuminate\Validation\Rule;
 /**
  * Konfirmasi kehadiran tamu undangan lewat link bersama:
  * - /und-vip  : VVIP & VIP, form ringkas diisi ajudan/protokol (Bahasa Indonesia)
- * - /und-tamu : tamu undangan lain, form lengkap (ID/EN), tamu memilih kategorinya
+ * - /und-tamu : tamu undangan lain, form lengkap (ID/EN)
+ * Kategori tidak dipilih tamu: panitia menetapkannya saat verifikasi. Semua isian hadir luring;
+ * panitia dapat mengalihkan ke daring saat verifikasi.
  * Jawaban: Hadir / Diwakilkan / Tidak hadir. Setiap isian menunggu verifikasi panitia;
  * email "terkonfirmasi" baru dikirim setelah disetujui (AdminInvitationController::decide).
  */
@@ -31,7 +33,6 @@ class InvitationRsvpController extends Controller
             'link' => $link,
             'short' => $link === 'vip',
             'invitation' => new Invitation(['entry_link' => $link, 'category' => $this->defaultCategory($link)]),
-            'categories' => $this->categoriesFor($link),
             'lang' => $lang,
             'formToken' => Crypt::encryptString((string) now()->timestamp),
             'options' => config('forum'),
@@ -55,7 +56,6 @@ class InvitationRsvpController extends Controller
 
         $validated = $request->validate($this->rules($request, $link), [], $this->attributeNames());
         $answer = $validated['rsvp_status'];
-        $category = $short ? null : $validated['category'];
 
         $data = [
             'full_name' => $validated['full_name'],
@@ -73,7 +73,6 @@ class InvitationRsvpController extends Controller
 
         if (! $short) {
             $data += [
-                'category' => $category,
                 'email' => strtolower($validated['email']),
                 'phone' => $validated['phone'],
                 'email_lang' => $validated['email_lang'],
@@ -83,14 +82,11 @@ class InvitationRsvpController extends Controller
         }
 
         $isComing = in_array($answer, ['hadir', 'diwakilkan'], true);
-        $isMouPartner = $category === 'mitra_mou';
         $data += [
-            'attendance_mode' => $isComing && $this->allowsOnline($category) ? ($validated['attendance_mode'] ?? 'luring') : 'luring',
+            'attendance_mode' => 'luring',
             'companions_count' => $isComing ? (int) ($validated['companions_count'] ?? 0) : 0,
             'special_needs' => $isComing ? ($validated['special_needs'] ?? []) : [],
             'special_needs_note' => $isComing ? ($validated['special_needs_note'] ?? null) : null,
-            'signatory_name' => $isMouPartner && $isComing ? $validated['signatory_name'] : null,
-            'signatory_job_title' => $isMouPartner && $isComing ? $validated['signatory_job_title'] : null,
             'decline_reason' => $answer === 'tidak_hadir' ? ($validated['decline_reason'] ?? null) : null,
             'wants_materials' => $answer === 'tidak_hadir' && $request->boolean('wants_materials'),
         ];
@@ -121,7 +117,7 @@ class InvitationRsvpController extends Controller
         } else {
             $invitation = Invitation::create($data + [
                 'entry_link' => $link,
-                'category' => $category ?? $this->defaultCategory($link),
+                'category' => $this->defaultCategory($link),
             ]);
         }
 
@@ -177,7 +173,6 @@ class InvitationRsvpController extends Controller
     {
         $short = $link === 'vip';
         $answer = $request->input('rsvp_status');
-        $category = $short ? null : $request->input('category');
         $isComing = in_array($answer, ['hadir', 'diwakilkan'], true);
         $phone = ['string', 'max:30', 'regex:/^\+?[0-9 ()\-]{7,30}$/'];
 
@@ -194,7 +189,6 @@ class InvitationRsvpController extends Controller
 
         if (! $short) {
             $rules += [
-                'category' => ['required', Rule::in(array_keys($this->categoriesFor($link)))],
                 'email' => ['required', 'email', 'max:150'],
                 'phone' => ['required', ...$phone],
                 'email_lang' => ['required', Rule::in(['id', 'en'])],
@@ -210,15 +204,6 @@ class InvitationRsvpController extends Controller
                 'special_needs.*' => [Rule::in(array_keys(config('forum.special_needs')))],
                 'special_needs_note' => ['nullable', 'string', 'max:255'],
             ];
-
-            if ($this->allowsOnline($category)) {
-                $rules['attendance_mode'] = ['required', Rule::in(['luring', 'daring'])];
-            }
-
-            if ($category === 'mitra_mou') {
-                $rules['signatory_name'] = ['required', 'string', 'max:150'];
-                $rules['signatory_job_title'] = ['required', 'string', 'max:150'];
-            }
         }
 
         if ($answer === 'diwakilkan') {
@@ -241,28 +226,9 @@ class InvitationRsvpController extends Controller
         return $rules;
     }
 
-    /**
-     * Kategori yang bisa dipilih di link ini, label sesuai bahasa form.
-     *
-     * @return array<string, string>
-     */
-    private function categoriesFor(string $link): array
-    {
-        $index = app()->getLocale() === 'en' ? 1 : 0;
-
-        return collect(config("forum.invitation_links.{$link}.categories"))
-            ->mapWithKeys(fn (string $key): array => [$key => config("forum.invitation_categories.{$key}.label.{$index}", $key)])
-            ->all();
-    }
-
     private function defaultCategory(string $link): ?string
     {
         return config("forum.invitation_links.{$link}.default_category");
-    }
-
-    private function allowsOnline(?string $category): bool
-    {
-        return $category !== null && (bool) config("forum.invitation_categories.{$category}.online");
     }
 
     /**
@@ -272,10 +238,9 @@ class InvitationRsvpController extends Controller
     {
         $names = [
             'full_name' => __('form.full_name'), 'job_title' => __('form.job_title'), 'organization' => __('form.organization'),
-            'category' => __('rsvp.category'), 'email' => __('form.email'), 'phone' => __('form.phone'), 'email_lang' => __('form.email_lang'),
+            'email' => __('form.email'), 'phone' => __('form.phone'), 'email_lang' => __('form.email_lang'),
             'institution_type' => __('form.institution_type'), 'rsvp_status' => __('rsvp.attendance'),
-            'attendance_mode' => __('rsvp.attendance_mode'), 'companions_count' => __('rsvp.companions_count'),
-            'signatory_name' => __('rsvp.signatory_name'), 'signatory_job_title' => __('rsvp.signatory_job_title'),
+            'companions_count' => __('rsvp.companions_count'),
             'aide_name' => __('rsvp.aide_name'), 'aide_phone' => __('rsvp.aide_phone'), 'aide_email' => __('rsvp.aide_email'),
             'rep_name' => __('rsvp.rep_name'), 'rep_job_title' => __('rsvp.rep_job_title'), 'rep_role' => __('rsvp.rep_role'),
             'rep_email' => __('rsvp.rep_email'), 'rep_phone' => __('rsvp.rep_phone'), 'decline_reason' => __('rsvp.decline_reason'),

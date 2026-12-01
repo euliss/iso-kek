@@ -81,13 +81,13 @@
             <a href="{{ route('admin.dashboard', ['status' => 'under_review']) }}" class="block bg-white p-4 rounded-2xl border border-amber-300 bg-amber-50/40 shadow-sm hover:border-amber-500">
                 <div class="text-[11px] font-bold uppercase text-amber-700">Menunggu Verifikasi</div>
                 <div class="text-2xl font-black text-amber-700 mt-1 tabular-nums">{{ $metrics['under_review'] }}</div>
-                <div class="text-[10px] text-slate-500 mt-1">Perlu disetujui/ditolak</div>
+                <div class="text-[10px] text-slate-500 mt-1">Perlu diverifikasi</div>
             </a>
 
             <a href="{{ route('admin.dashboard', ['status' => 'approved']) }}" class="block bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400">
                 <div class="text-[11px] font-bold uppercase text-emerald-600">Disetujui</div>
                 <div class="text-2xl font-black text-emerald-700 mt-1 tabular-nums">{{ $metrics['approved'] }}</div>
-                <div class="text-[10px] text-slate-500 mt-1">Ditolak: {{ $metrics['rejected'] }}</div>
+                <div class="text-[10px] text-slate-500 mt-1">Di antaranya daring: {{ $metrics['approved_online'] }}</div>
             </a>
 
             <div class="bg-white p-4 rounded-2xl border border-indigo-200 bg-indigo-50/30 shadow-sm">
@@ -217,8 +217,7 @@
                                 <td class="py-3 px-4">
                                     @php
                                         $statusStyle = match ($item->status) {
-                                            'approved', 'confirmed' => 'bg-emerald-50 text-emerald-700 border-emerald-300',
-                                            'rejected' => 'bg-rose-50 text-rose-700 border-rose-300',
+                                            'approved', 'confirmed' => $item->attendance_type === 'daring' ? 'bg-sky-50 text-sky-700 border-sky-300' : 'bg-emerald-50 text-emerald-700 border-emerald-300',
                                             default => 'bg-amber-50 text-amber-700 border-amber-300',
                                         };
                                     @endphp
@@ -234,11 +233,11 @@
                                                 <button type="submit" name="decision" value="approve" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Setujui</button>
                                             </form>
                                         @endif
-                                        @if($item->status !== 'rejected')
-                                            <form method="POST" action="{{ route('admin.registrations.decide') }}" onsubmit="return confirm('Tolak pendaftaran {{ $item->reg_code }}? Email pemberitahuan penolakan akan dikirim.')">
+                                        @if(! ($item->status === 'approved' && $item->attendance_type === 'daring'))
+                                            <form method="POST" action="{{ route('admin.registrations.decide') }}" onsubmit="return confirm('Setujui {{ $item->reg_code }} sebagai peserta daring? Email pemberitahuan akan dikirim.')">
                                                 @csrf
                                                 <input type="hidden" name="ids[]" value="{{ $item->id }}">
-                                                <button type="submit" name="decision" value="reject" class="px-2 py-1 rounded-md border border-rose-300 text-rose-700 hover:bg-rose-50 text-[11px] font-bold">Tolak</button>
+                                                <button type="submit" name="decision" value="online" class="px-2 py-1 rounded-md border border-sky-300 text-sky-700 hover:bg-sky-50 text-[11px] font-bold">Alihkan ke daring</button>
                                             </form>
                                         @endif
                                     </div>
@@ -284,8 +283,8 @@
         <button type="button" onclick="decideSelected('approve')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold">
             Setujui terpilih
         </button>
-        <button type="button" onclick="decideSelected('reject')" class="px-4 py-2 rounded-xl border border-rose-300 text-rose-200 hover:bg-rose-900/40 font-extrabold">
-            Tolak terpilih
+        <button type="button" onclick="decideSelected('online')" class="px-4 py-2 rounded-xl border border-sky-300 text-sky-100 hover:bg-sky-900/40 font-extrabold">
+            Alihkan ke daring
         </button>
         <button type="button" onclick="openBlastModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold">
             Kirim Email
@@ -365,12 +364,12 @@
             }, 3000);
         }
 
-        // Setujui / tolak semua peserta yang dipilih (pilihan yang sama dengan bar Kirim Email)
+        // Setujui / alihkan ke daring semua peserta yang dipilih (pilihan yang sama dengan bar Kirim Email)
         function decideSelected(decision) {
             const ids = Object.keys(blastSelection);
             if (ids.length === 0) return;
-            const verb = decision === 'approve' ? 'Setujui' : 'Tolak';
-            if (!confirm(`${verb} ${ids.length} pendaftar terpilih? Email pemberitahuan akan dikirim ke masing-masing pendaftar.`)) return;
+            const action = decision === 'approve' ? 'Setujui' : 'Setujui sebagai peserta daring';
+            if (!confirm(`${action} ${ids.length} pendaftar terpilih? Email pemberitahuan akan dikirim ke masing-masing pendaftar.`)) return;
 
             const form = document.getElementById('bulkDecisionForm');
             form.querySelectorAll('input[name="ids[]"]').forEach(input => input.remove());

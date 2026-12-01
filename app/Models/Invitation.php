@@ -69,7 +69,9 @@ class Invitation extends Model
 
     public function approvalLabel(): string
     {
-        return config("forum.invitation_approval_statuses.{$this->approval_status}", (string) $this->approval_status);
+        $label = config("forum.invitation_approval_statuses.{$this->approval_status}", (string) $this->approval_status);
+
+        return $this->isApproved() && $this->rsvp_status !== 'tidak_hadir' && $this->attendance_mode === 'daring' ? $label.' · Daring' : $label;
     }
 
     public function isApproved(): bool

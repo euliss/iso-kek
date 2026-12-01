@@ -45,19 +45,6 @@ class AdminBlastCampaignTest extends TestCase
             ->assertJsonPath('email_html', fn (string $html) => str_contains($html, '/und-tamu'));
     }
 
-    public function test_rejected_invitations_are_never_blasted(): void
-    {
-        Invitation::factory()->create(['email' => 'ok@kl.go.id']);
-        Invitation::factory()->create(['email' => 'ditolak@kl.go.id', 'approval_status' => 'ditolak']);
-
-        $this->asAdmin()->postJson(route('admin.blasts.preview'), [
-            'source' => 'invitations', 'subject' => 'Info', 'body' => 'Halo {nama}',
-        ])
-            ->assertOk()
-            ->assertJsonPath('count', 1)
-            ->assertJsonPath('recipients.0.email', 'ok@kl.go.id');
-    }
-
     public function test_represented_invitation_is_emailed_through_representative_with_aide_in_cc(): void
     {
         Invitation::factory()->representedPendingCuration()->create([

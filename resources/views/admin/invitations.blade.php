@@ -8,7 +8,6 @@
         $approvalStyles = [
             'menunggu' => 'bg-amber-100 text-amber-800',
             'disetujui' => 'bg-emerald-100 text-emerald-800',
-            'ditolak' => 'bg-rose-100 text-rose-800',
         ];
         $answerStyles = ['hadir' => 'text-emerald-700', 'diwakilkan' => 'text-blue-700', 'tidak_hadir' => 'text-rose-700'];
         $tierStyles = ['vvip' => 'bg-[#16256F] text-white', 'vip' => 'bg-amber-400 text-slate-900', 'undangan' => 'bg-slate-200 text-slate-800'];
@@ -24,7 +23,7 @@
     <!-- Link bersama -->
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
         <h2 class="text-sm font-extrabold text-slate-900">Link konfirmasi tamu undangan</h2>
-        <p class="mt-1 text-slate-500">Cantumkan di surat undangan. Link ini tidak muncul di halaman depan, tetapi siapa pun yang memegangnya bisa mengisi, jadi setiap isian wajib diverifikasi di bawah.</p>
+        <p class="mt-1 text-slate-500">Cantumkan di surat undangan. Link ini tidak muncul di halaman depan, tetapi siapa pun yang memegangnya bisa mengisi, jadi setiap isian wajib diverifikasi di bawah. Isian yang bukan tamu undangan cukup dihapus.</p>
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
             @foreach($links as $key => $definition)
                 @php $url = route('undangan.show', ['link' => $key]); @endphp
@@ -47,7 +46,7 @@
         @foreach([
             ['Menunggu verifikasi', $metrics['menunggu'], 'text-amber-600', ['approval' => 'menunggu']],
             ['Disetujui', $metrics['disetujui'], 'text-emerald-700', ['approval' => 'disetujui']],
-            ['Ditolak', $metrics['ditolak'], 'text-rose-700', ['approval' => 'ditolak']],
+            ['Dialihkan daring', $metrics['daring'], 'text-sky-700', ['approval' => 'disetujui']],
             ['Hadir (disetujui)', $metrics['hadir'], 'text-slate-900', ['approval' => 'disetujui', 'status' => 'hadir']],
             ['Diwakilkan (disetujui)', $metrics['diwakilkan'], 'text-blue-700', ['approval' => 'disetujui', 'status' => 'diwakilkan']],
             ['Tidak hadir (disetujui)', $metrics['tidak_hadir'], 'text-slate-500', ['approval' => 'disetujui', 'status' => 'tidak_hadir']],
@@ -131,12 +130,11 @@
 
                 <div class="min-w-0 space-y-0.5 text-slate-600">
                     <div class="font-bold {{ $answerStyles[$item->rsvp_status] ?? '' }}">{{ $item->statusLabel() }}</div>
-                    <div>Kategori isian: {{ $item->categoryLabel() }}</div>
+                    @if($item->institution_type)<div>Jenis institusi: {{ config("forum.institution_types.{$item->institution_type}.0", $item->institution_type) }}</div>@endif
                     @if(in_array($item->rsvp_status, ['hadir', 'diwakilkan'], true))
                         <div>{{ $item->attendance_mode === 'daring' ? 'Daring' : 'Luring' }} · {{ $item->companions_count }} pendamping</div>
                         @if($item->special_needs)<div>{{ collect($item->special_needs)->map(fn ($key) => config("forum.special_needs.{$key}.0", $key))->implode(', ') }}</div>@endif
                         @if($item->special_needs_note)<div>{{ $item->special_needs_note }}</div>@endif
-                        @if($item->signatory_name)<div>Penandatangan MoU: {{ $item->signatory_name }} ({{ $item->signatory_job_title }})</div>@endif
                     @endif
                     @if($item->rsvp_status === 'diwakilkan')
                         <div class="pt-1 font-semibold text-slate-800">Wakil: {{ $item->rep_name }}</div>
@@ -198,15 +196,15 @@
                         <button type="submit" name="decision" value="approve" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
                             {{ $item->isApproved() ? 'Simpan data' : 'Setujui' }}
                         </button>
-                        @if($item->approval_status !== 'ditolak')
-                            <button type="submit" name="decision" value="reject" formnovalidate
-                                    onclick="return confirm('Tolak isian {{ addslashes($item->full_name) }}? Email pemberitahuan penolakan akan dikirim.')"
-                                    class="px-3 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-bold">Tolak</button>
-                        @else
-                            <span class="self-center text-center text-rose-700 font-semibold">Sudah ditolak</span>
+                        @if($item->rsvp_status !== 'tidak_hadir' && ! ($item->isApproved() && $item->attendance_mode === 'daring'))
+                            <button type="submit" name="decision" value="online"
+                                    onclick="return confirm('Setujui {{ addslashes($item->full_name) }} dan alihkan kehadirannya ke daring? Email pemberitahuan akan dikirim.')"
+                                    class="px-3 py-2 rounded-xl border border-sky-300 text-sky-700 hover:bg-sky-50 font-bold">Alihkan ke daring</button>
+                        @elseif($item->attendance_mode === 'daring' && $item->rsvp_status !== 'tidak_hadir')
+                            <span class="self-center text-center text-sky-700 font-semibold">Hadir daring</span>
                         @endif
                     </form>
-                    <form method="POST" action="{{ route('admin.invitations.destroy', $item) }}" class="text-right" onsubmit="return confirm('Hapus isian {{ addslashes($item->full_name) }}? Tidak ada email yang dikirim.')">
+                    <form method="POST" action="{{ route('admin.invitations.destroy', $item) }}" class="text-right" onsubmit="return confirm('Hapus isian {{ addslashes($item->full_name) }}? Gunakan untuk isian palsu atau data uji coba. Tidak ada email yang dikirim.')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="text-[11px] font-bold text-slate-400 hover:text-rose-700">Hapus isian</button>

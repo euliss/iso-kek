@@ -197,7 +197,6 @@ class AdminBlastController extends Controller
     {
         if ($filters['source'] === 'registrations') {
             return Registration::query()
-                ->where('status', '!=', 'rejected')
                 ->when(! empty($filters['public_types']), fn (Builder $query) => $query->whereIn('type', $filters['public_types']))
                 ->orderBy('id')
                 ->get();
@@ -206,7 +205,6 @@ class AdminBlastController extends Controller
         $statuses = $filters['statuses'] ?? [];
 
         return Invitation::query()
-            ->where('approval_status', '!=', 'ditolak')
             ->when(! empty($filters['categories']), fn (Builder $query) => $query->whereIn('category', $filters['categories']))
             ->when(! empty($statuses), function (Builder $query) use ($statuses): void {
                 $query->where(function (Builder $builder) use ($statuses): void {

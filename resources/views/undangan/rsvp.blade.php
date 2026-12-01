@@ -5,7 +5,6 @@
     $pick = fn (array $list): array => array_map(fn (array $labels): string => $labels[$li], $list);
     $input = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30';
     $answer = old('rsvp_status');
-    $onlineCategories = collect($options['invitation_categories'])->filter(fn ($definition) => $definition['online'])->keys()->implode(' ');
     $statusText = [
         'hadir' => __('rsvp.opt_hadir'),
         'diwakilkan' => __('rsvp.opt_diwakilkan'),
@@ -57,17 +56,6 @@
         <p class="text-xs text-slate-500">{{ __('rsvp.invitee_data_hint') }}</p>
       </div>
 
-      @unless($short)
-        <x-form.field name="category" :label="__('rsvp.category')" required :hint="__('rsvp.category_hint')">
-          <select name="category" id="category" required class="{{ $input }}" data-category-choice>
-            <option value="">{{ __('form.select') }}</option>
-            @foreach($categories as $value => $text)
-              <option value="{{ $value }}" @selected(old('category') === $value)>{{ $text }}</option>
-            @endforeach
-          </select>
-        </x-form.field>
-      @endunless
-
       <x-form.field name="full_name" :label="__('form.full_name')" required>
         <input type="text" name="full_name" id="full_name" autocomplete="name" value="{{ old('full_name', $invitation->full_name) }}" required maxlength="150" class="{{ $input }}">
       </x-form.field>
@@ -77,6 +65,16 @@
       <x-form.field name="organization" :label="__('form.organization')" required>
         <input type="text" name="organization" id="organization" autocomplete="organization" value="{{ old('organization', $invitation->organization) }}" required maxlength="200" class="{{ $input }}">
       </x-form.field>
+      @unless($short)
+        <x-form.field name="institution_type" :label="__('form.institution_type')" required>
+          <select name="institution_type" id="institution_type" required class="{{ $input }}">
+            <option value="">{{ __('form.select') }}</option>
+            @foreach($pick($options['institution_types']) as $value => $text)
+              <option value="{{ $value }}" @selected(old('institution_type', $invitation->institution_type) === $value)>{{ $text }}</option>
+            @endforeach
+          </select>
+        </x-form.field>
+      @endunless
 
       @unless($short)
         <x-form.field name="email" :label="__('form.email')" required :hint="__('form.email_hint')">
@@ -87,14 +85,6 @@
         </x-form.field>
         <x-form.radio-group name="email_lang" :label="__('form.email_lang')" required :checked="$invitation->email_lang ?: $lang"
           :options="['id' => 'Bahasa Indonesia', 'en' => 'English']" />
-        <x-form.field name="institution_type" :label="__('form.institution_type')" required>
-          <select name="institution_type" id="institution_type" required class="{{ $input }}">
-            <option value="">{{ __('form.select') }}</option>
-            @foreach($pick($options['institution_types']) as $value => $text)
-              <option value="{{ $value }}" @selected(old('institution_type', $invitation->institution_type) === $value)>{{ $text }}</option>
-            @endforeach
-          </select>
-        </x-form.field>
       @endunless
     </section>
 
@@ -106,25 +96,6 @@
 
     {{-- Hadir atau Diwakilkan --}}
     <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan">
-      @unless($short)
-        <div data-show-category="{{ $onlineCategories }}">
-          <x-form.radio-group name="attendance_mode" :label="__('rsvp.attendance_mode')" :checked="old('attendance_mode', 'luring')"
-            :options="['luring' => __('rsvp.mode_luring'), 'daring' => __('rsvp.mode_daring')]" />
-        </div>
-
-        <div class="space-y-5" data-show-category="mitra_mou">
-        <div>
-          <h2 class="font-display text-base font-bold text-brand-navy">{{ __('rsvp.signatory') }}</h2>
-        </div>
-        <x-form.field name="signatory_name" :label="__('rsvp.signatory_name')" required>
-          <input type="text" name="signatory_name" id="signatory_name" value="{{ old('signatory_name', $invitation->signatory_name) }}" maxlength="150" data-required class="{{ $input }}">
-        </x-form.field>
-        <x-form.field name="signatory_job_title" :label="__('rsvp.signatory_job_title')" required>
-          <input type="text" name="signatory_job_title" id="signatory_job_title" value="{{ old('signatory_job_title', $invitation->signatory_job_title) }}" maxlength="150" data-required class="{{ $input }}">
-        </x-form.field>
-        </div>
-      @endunless
-
       <x-form.field name="companions_count" :label="__('rsvp.companions_count')">
         <input type="number" name="companions_count" id="companions_count" min="0" max="10" value="{{ old('companions_count', $invitation->companions_count) }}" class="{{ $input }} max-w-[8rem]">
       </x-form.field>
@@ -231,12 +202,10 @@
     const first = errors.length ? document.querySelector('[aria-invalid="true"]') : null;
     if (first) { first.focus(); }
   })();
-  // Tampilkan hanya bagian yang sesuai jawaban & kategori. Tanpa JavaScript, semua bagian tetap tampil.
+  // Tampilkan hanya bagian yang sesuai jawaban. Tanpa JavaScript, semua bagian tetap tampil.
   (function () {
     const form = document.getElementById('rsvpForm');
     const sections = form.querySelectorAll('[data-show-when]');
-    const categoryBlocks = form.querySelectorAll('[data-show-category]');
-    const categorySelect = form.querySelector('[data-category-choice]');
 
     function apply() {
       const checked = form.querySelector('input[name="rsvp_status"]:checked');
@@ -246,20 +215,11 @@
         section.hidden = !visible;
         section.querySelectorAll('[data-required]').forEach(function (field) { field.required = visible; });
       });
-
-      const category = categorySelect ? categorySelect.value : '';
-      categoryBlocks.forEach(function (block) {
-        const parentVisible = !block.closest('[data-show-when]') || !block.closest('[data-show-when]').hidden;
-        const visible = parentVisible && block.dataset.showCategory.split(' ').includes(category);
-        block.hidden = !visible;
-        block.querySelectorAll('[data-required]').forEach(function (field) { field.required = visible; });
-      });
     }
 
     form.querySelectorAll('input[name="rsvp_status"]').forEach(function (radio) {
       radio.addEventListener('change', apply);
     });
-    if (categorySelect) { categorySelect.addEventListener('change', apply); }
     apply();
 
     form.addEventListener('submit', function () {

@@ -50,7 +50,6 @@ class InvitationRsvpTest extends TestCase
     {
         return array_merge([
             'form_token' => $this->humanToken(),
-            'category' => 'perwakilan_asing',
             'full_name' => 'Hiroshi Tanaka',
             'job_title' => 'Counsellor',
             'organization' => 'Embassy of Japan',
@@ -80,14 +79,14 @@ class InvitationRsvpTest extends TestCase
             ->assertDontSee('name="category"', false);
     }
 
-    public function test_guest_link_lets_guest_pick_category_and_language(): void
+    public function test_guest_link_asks_institution_type_but_not_category_or_online(): void
     {
         $this->get('/und-tamu?lang=en')
             ->assertOk()
-            ->assertSee('Guest category')
-            ->assertSee('name="category"', false)
-            ->assertSee('MoU Partner')
-            ->assertDontSee('value="vvip"', false);
+            ->assertSee('name="institution_type"', false)
+            ->assertDontSee('name="category"', false)
+            ->assertDontSee('name="attendance_mode"', false)
+            ->assertDontSee('name="signatory_name"', false);
     }
 
     public function test_vip_submission_waits_for_verification_and_acknowledges_aide(): void
@@ -154,16 +153,12 @@ class InvitationRsvpTest extends TestCase
 
         $invitation = Invitation::sole();
         $this->assertSame('tamu', $invitation->entry_link);
-        $this->assertSame('perwakilan_asing', $invitation->category);
+        $this->assertSame('mitra_pemangku', $invitation->category);
+        $this->assertSame('lainnya', $invitation->institution_type);
+        $this->assertSame('luring', $invitation->attendance_mode);
         $this->assertSame('hiroshi@embassy.test', $invitation->email);
         $this->assertSame('en', $invitation->emailLang());
         Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('hiroshi@embassy.test'));
-    }
-
-    public function test_guest_cannot_pick_vip_category(): void
-    {
-        $this->post('/und-tamu', $this->guestPayload(['category' => 'vvip']))
-            ->assertSessionHasErrors('category');
     }
 
     public function test_represented_answer_requires_representative_contact(): void
@@ -190,10 +185,10 @@ class InvitationRsvpTest extends TestCase
         Mail::assertNotQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('sari@kementerian.go.id'));
     }
 
-    public function test_mou_partner_must_provide_signatory(): void
+    public function test_guest_must_choose_institution_type(): void
     {
-        $this->post('/und-tamu', $this->guestPayload(['category' => 'mitra_mou']))
-            ->assertSessionHasErrors(['signatory_name', 'signatory_job_title']);
+        $this->post('/und-tamu', $this->guestPayload(['institution_type' => '']))
+            ->assertSessionHasErrors('institution_type');
     }
 
     public function test_declining_clears_representative_fields(): void

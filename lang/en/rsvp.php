@@ -65,11 +65,8 @@ return [
     'curated_body' => 'The committee has confirmed your attendance as the representative of :name at Indonesia SEZ Outlook 2027.',
     'curated_tier' => 'Attendance category',
 
-    'category' => 'Guest category',
-    'category_hint' => 'Choose the closest match. The committee may adjust it during verification.',
     'change_answer' => 'Change your answer',
     'received_subject' => '[Indonesia SEZ Outlook 2027] Confirmation Received, Pending Verification',
     'received_body' => 'Thank you. The attendance confirmation for :name has been received and is being verified by the committee. We will send a confirmation email once verification is complete.',
-    'rejected_subject' => '[Indonesia SEZ Outlook 2027] Attendance Confirmation Update',
-    'rejected_body' => 'Thank you for the confirmation for :name. We regret that we are unable to verify it. If you believe this is a mistake, please contact the committee.',
+    'online_note' => 'Due to limited venue capacity, attendance has been moved online. We will email the live stream link ahead of the event.',
 ];
