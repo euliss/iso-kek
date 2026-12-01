@@ -243,18 +243,22 @@ class AdminBlastContactController extends Controller
     }
 
     /**
-     * "vip", "/und-vip", atau URL lengkap -> vip; begitu juga tamu. Kosong -> null, lainnya -> false.
+     * Hanya "vip"/"tamu" persis, atau alamat yang berakhiran /und-vip / /und-tamu (boleh dengan ?lang=).
+     * Kosong -> null; salah ketik seperti "vvvip" -> false supaya barisnya dilaporkan.
      */
     private function normalizeLink(string $value): string|false|null
     {
-        $value = strtolower($value);
+        $value = strtolower(trim($value));
 
-        return match (true) {
-            $value === '' => null,
-            str_contains($value, 'vip') => 'vip',
-            str_contains($value, 'tamu') => 'tamu',
-            default => false,
-        };
+        if ($value === '') {
+            return null;
+        }
+
+        if (preg_match('~^(?:(?:https?://[^/]+)?/?und-)?(vip|tamu)/?(?:\?.*)?$~', $value, $match) === 1) {
+            return $match[1];
+        }
+
+        return false;
     }
 
     private function normalizeLang(string $value): string|false
