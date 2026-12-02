@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminBlastController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminInvitationController;
 use App\Http\Controllers\AdminLandingController;
+use App\Http\Controllers\AdminLiveUpdateController;
 use App\Http\Controllers\InvitationRsvpController;
 use App\Http\Controllers\PublicRegistrationController;
 use App\Http\Controllers\RegistrationController;
@@ -32,6 +33,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
 
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/pembaruan', AdminLiveUpdateController::class)->middleware('throttle:120,1')->name('live');
     Route::post('/registrations/keputusan', [AdminController::class, 'decide'])->name('registrations.decide');
     Route::post('/registrations/{id}/check-in', [AdminController::class, 'toggleCheckIn'])->name('registrations.checkin');
     Route::delete('/registrations/{id}', [AdminController::class, 'destroy'])->name('registrations.destroy');

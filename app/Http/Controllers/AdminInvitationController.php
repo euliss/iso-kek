@@ -46,6 +46,7 @@ class AdminInvitationController extends Controller
             'tiers' => config('forum.invitation_tiers'),
             'links' => config('forum.invitation_links'),
             'approvalStatuses' => config('forum.invitation_approval_statuses'),
+            'live' => AdminLiveUpdateController::fingerprint(Invitation::query()),
         ]);
     }
 

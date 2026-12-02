@@ -42,7 +42,7 @@
     </div>
 
     <!-- KPI -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 tabular-nums">
+    <div id="liveMetrics" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 tabular-nums">
         @foreach([
             ['Menunggu verifikasi', $metrics['menunggu'], 'text-amber-600', ['approval' => 'menunggu']],
             ['Disetujui', $metrics['disetujui'], 'text-emerald-700', ['approval' => 'disetujui']],
@@ -59,7 +59,7 @@
     </div>
 
     <!-- Rekap kursi -->
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+    <div id="liveSeats" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
             <h2 class="text-sm font-extrabold text-slate-900">Rekap kursi hadir luring</h2>
             <p class="text-[11px] text-slate-500">Hanya yang sudah disetujui. Wakil dihitung menurut kursinya. Tambahkan cadangan ±10% untuk Investor &amp; Umum.</p>
@@ -104,7 +104,8 @@
         <a href="{{ route('admin.invitations.export', request()->only(['search', 'approval', 'link', 'status'])) }}" class="ml-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Export Excel</a>
     </form>
 
-    <!-- Daftar isian -->
+    <!-- Daftar isian (diperbarui otomatis saat ada isian baru) -->
+    <div id="liveList">
     <div class="space-y-3">
         @forelse($invitations as $item)
             @php
@@ -158,7 +159,7 @@
                             @foreach($bag->all() as $error)<div>{{ $error }}</div>@endforeach
                         </div>
                     @endif
-                    <form method="POST" action="{{ route('admin.invitations.decide', $item) }}" class="grid grid-cols-2 gap-2" data-decision-form>
+                    <form method="POST" action="{{ route('admin.invitations.decide', $item) }}" class="grid grid-cols-2 gap-2" data-decision-form @if($bag->any() || $useOld) data-live-dirty @endif>
                         @csrf
                         <input type="hidden" name="_invitation" value="{{ $item->id }}">
                         <label class="col-span-2">
@@ -224,6 +225,7 @@
     </div>
 
     <div>{{ $invitations->links() }}</div>
+    </div>
 @endsection
 
 @push('scripts')
@@ -240,14 +242,15 @@
             setTimeout(() => { button.textContent = original; }, 1500);
         }
 
-        // Ganti kategori -> tingkat kursi ikut menyesuaikan (bisa diubah manual sesudahnya)
-        document.querySelectorAll('[data-decision-form]').forEach(form => {
-            const category = form.querySelector('[data-category]');
-            const tier = form.querySelector('[data-tier-select]');
-            category.addEventListener('change', () => {
-                const suggested = category.selectedOptions[0]?.dataset.tier;
-                if (suggested) { tier.value = suggested; }
-            });
+        // Ganti kategori -> tingkat kursi ikut menyesuaikan (bisa diubah manual sesudahnya).
+        // Didelegasikan ke document supaya tetap jalan setelah daftar diperbarui otomatis.
+        document.addEventListener('change', event => {
+            const category = event.target.closest('[data-category]');
+            if (!category) { return; }
+            const tier = category.closest('[data-decision-form]')?.querySelector('[data-tier-select]');
+            const suggested = category.selectedOptions[0]?.dataset.tier;
+            if (tier && suggested) { tier.value = suggested; }
         });
     </script>
+    @include('admin.partials.live-update', ['liveKey' => 'invitations', 'liveRegions' => ['#liveMetrics', '#liveSeats', '#liveList']])
 @endpush

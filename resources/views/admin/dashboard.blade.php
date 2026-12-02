@@ -54,7 +54,7 @@
         </div>
 
         <!-- Metric KPI Cards Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 tabular-nums">
+        <div id="liveMetrics" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 tabular-nums">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="text-[11px] font-bold uppercase text-slate-400">Total Pendaftar</div>
                 <div class="text-2xl font-black text-slate-900 mt-1">{{ $metrics['total'] }}</div>
@@ -149,8 +149,8 @@
             </form>
         </div>
 
-        <!-- Master Data Table -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Master Data Table (diperbarui otomatis saat ada pendaftar baru) -->
+        <div id="liveList" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
@@ -465,6 +465,8 @@
 
 
         renderSelection();
+        document.addEventListener('admin:live-updated', renderSelection);
     </script>
+    @include('admin.partials.live-update', ['liveKey' => 'registrations', 'liveRegions' => ['#liveMetrics', '#liveList']])
 </body>
 </html>

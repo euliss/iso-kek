@@ -114,7 +114,9 @@ class AdminController extends Controller
             'failed' => DB::table('failed_jobs')->count(),
         ];
 
-        return view('admin.dashboard', compact('registrations', 'metrics', 'mailQueue'));
+        $live = AdminLiveUpdateController::fingerprint(Registration::query());
+
+        return view('admin.dashboard', compact('registrations', 'metrics', 'mailQueue', 'live'));
     }
 
     /**
