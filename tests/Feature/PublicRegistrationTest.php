@@ -89,16 +89,17 @@ class PublicRegistrationTest extends TestCase
 
     public function test_expired_form_session_returns_to_form_with_input_instead_of_page_expired(): void
     {
-        $request = Request::create('/daftar/umum?lang=en', 'POST', ['full_name' => 'Rina Wulandari', '_token' => 'lama', 'form_token' => 'lama']);
+        $formUrl = 'http://localhost/daftar/umum?lang=en';
+        $request = Request::create($formUrl, 'POST', ['full_name' => 'Rina Wulandari', '_token' => 'lama', 'form_token' => 'lama']);
         $request->setLaravelSession($this->app['session.store']);
-        $request->headers->set('referer', url('/daftar/umum?lang=en'));
+        $request->headers->set('referer', $formUrl);
         $this->app->instance('request', $request);
         $this->app['url']->setRequest($request);
 
         $response = $this->app[ExceptionHandler::class]->render($request, new TokenMismatchException);
 
         $this->assertSame(302, $response->getStatusCode());
-        $this->assertSame(url('/daftar/umum?lang=en'), $response->headers->get('Location'));
+        $this->assertSame($formUrl, $response->headers->get('Location'));
         $this->assertSame('Rina Wulandari', session('_old_input.full_name'));
         $this->assertArrayNotHasKey('_token', session('_old_input'));
         $this->assertStringContainsString('session expired', session('errors')->first('form_token'));
