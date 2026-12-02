@@ -45,6 +45,7 @@ class InvitationResponseReceived extends Mailable implements ShouldQueue
             with: [
                 'invitation' => $this->invitation,
                 'lang' => $lang,
+                'isOnline' => $this->invitation->attendance_mode === 'daring',
                 'showEventDetails' => $this->invitation->rsvp_status !== 'tidak_hadir',
             ],
         );

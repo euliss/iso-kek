@@ -116,6 +116,22 @@ class AdminRegistrationDecisionTest extends TestCase
         $this->assertStringContainsString('Selasa, 8 Desember 2026', $html);
         $this->assertStringContainsString('resmi terdaftar', $html);
         $this->assertStringNotContainsString('peserta daring', $html);
+        $this->assertStringContainsString('Tunjukkan kode ini di meja registrasi', $html);
+        $this->assertStringContainsString('Hotel Borobudur Jakarta', $html);
+        $this->assertStringContainsString('Bahasa Inggris', $html);
+    }
+
+    public function test_online_approved_email_shows_online_venue_in_english(): void
+    {
+        $registration = $this->registration('b@example.com', 'approved');
+        $registration->update(['attendance_type' => 'daring', 'email_lang' => 'en']);
+
+        $html = (new RegistrationApproved($registration))->render();
+
+        $this->assertStringContainsString('Online. The live stream link', $html);
+        $this->assertStringNotContainsString('Hotel Borobudur Jakarta', $html);
+        $this->assertStringNotContainsString('registration desk', $html);
+        $this->assertStringContainsString('National Council for Special Economic Zones', $html);
     }
 
     public function test_duplicate_email_notice_follows_current_status(): void

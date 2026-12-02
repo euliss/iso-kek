@@ -15,6 +15,7 @@ return [
         'umum' => 'Pendaftaran Anda telah disetujui. Anda resmi terdaftar sebagai peserta Indonesia SEZ Business Forum 2026.',
     ],
     'reg_code' => 'Kode registrasi',
+    'reg_code_hint' => 'Tunjukkan kode ini di meja registrasi pada hari acara.',
     'approved_online' => 'Karena keterbatasan kapasitas ruangan, Anda terdaftar sebagai peserta daring (online). Tautan siaran langsung akan kami kirim melalui email menjelang acara.',
     'duplicate_subject' => '[Indonesia SEZ Business Forum 2026] Email Anda Sudah Terdaftar',
     'duplicate_body' => [
@@ -26,6 +27,9 @@ return [
     'date' => 'Tanggal',
     'time' => 'Waktu',
     'venue' => 'Lokasi',
+    'venue_online' => 'Daring (online). Tautan siaran langsung dikirim menjelang acara.',
+    'language' => 'Bahasa',
+    'language_value' => 'Bahasa Inggris',
     'contact_line' => 'Pertanyaan seputar acara dapat disampaikan ke :email atau :phone.',
     'closing' => 'Hormat kami,',
     'signature' => 'Panitia Indonesia SEZ Business Forum 2026',

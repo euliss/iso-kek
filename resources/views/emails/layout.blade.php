@@ -20,7 +20,12 @@
                     <tr><td colspan="2" style="padding:10px 14px 4px; font-weight:700; color:#0b1e4f;">{{ __('email.event_details', [], $lang ?? 'id') }}</td></tr>
                     <tr><td style="padding:4px 14px; color:#64748b; width:90px;">{{ __('email.date', [], $lang ?? 'id') }}</td><td style="padding:4px 14px; font-weight:600;">{{ $event['date'][$langIndex] }}</td></tr>
                     <tr><td style="padding:4px 14px; color:#64748b;">{{ __('email.time', [], $lang ?? 'id') }}</td><td style="padding:4px 14px; font-weight:600;">{{ $event['time'][$langIndex] }}</td></tr>
-                    <tr><td style="padding:4px 14px 12px; color:#64748b; vertical-align:top;">{{ __('email.venue', [], $lang ?? 'id') }}</td><td style="padding:4px 14px 12px; font-weight:600;">{{ $event['venue'] }}<br><span style="font-weight:400; color:#64748b;">{{ $event['address'] }}</span></td></tr>
+                    @if($isOnline ?? false)
+                        <tr><td style="padding:4px 14px; color:#64748b; vertical-align:top;">{{ __('email.venue', [], $lang ?? 'id') }}</td><td style="padding:4px 14px; font-weight:600;">{{ __('email.venue_online', [], $lang ?? 'id') }}</td></tr>
+                    @else
+                        <tr><td style="padding:4px 14px; color:#64748b; vertical-align:top;">{{ __('email.venue', [], $lang ?? 'id') }}</td><td style="padding:4px 14px; font-weight:600;">{{ $event['venue'] }}<br><span style="font-weight:400; color:#64748b;">{{ $event['address'] }}</span></td></tr>
+                    @endif
+                    <tr><td style="padding:4px 14px 12px; color:#64748b;">{{ __('email.language', [], $lang ?? 'id') }}</td><td style="padding:4px 14px 12px; font-weight:600;">{{ __('email.language_value', [], $lang ?? 'id') }}</td></tr>
                 </table>
             @endif
 

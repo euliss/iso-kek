@@ -15,6 +15,7 @@ return [
         'umum' => 'Your registration has been approved. You are now officially registered for Indonesia SEZ Business Forum 2026.',
     ],
     'reg_code' => 'Registration code',
+    'reg_code_hint' => 'Please show this code at the registration desk on the event day.',
     'approved_online' => 'Due to limited venue capacity, you are registered as an online participant. We will email you the live stream link ahead of the event.',
     'duplicate_subject' => '[Indonesia SEZ Business Forum 2026] Your Email Is Already Registered',
     'duplicate_body' => [
@@ -26,8 +27,11 @@ return [
     'date' => 'Date',
     'time' => 'Time',
     'venue' => 'Venue',
+    'venue_online' => 'Online. The live stream link will be emailed ahead of the event.',
+    'language' => 'Language',
+    'language_value' => 'English',
     'contact_line' => 'For questions about the event, please contact :email or :phone.',
     'closing' => 'Kind regards,',
     'signature' => 'Indonesia SEZ Business Forum 2026 Organizing Committee',
-    'footer' => 'This email was sent by the Indonesia SEZ Business Forum 2026 Organizing Committee, Secretariat General of the National Special Economic Zone Council.',
+    'footer' => 'This email was sent by the Indonesia SEZ Business Forum 2026 Organizing Committee, Secretariat General of the National Council for Special Economic Zones.',
 ];

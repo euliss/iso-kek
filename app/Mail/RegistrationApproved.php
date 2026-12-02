@@ -40,6 +40,7 @@ class RegistrationApproved extends Mailable implements ShouldQueue
             with: [
                 'registration' => $this->registration,
                 'lang' => $this->registration->emailLang(),
+                'isOnline' => $this->registration->attendance_type === 'daring',
                 'showEventDetails' => true,
             ],
         );

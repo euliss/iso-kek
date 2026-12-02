@@ -39,12 +39,25 @@ class AdminBlastController extends Controller
      *
      * @var array<string, string>
      */
-    public const INVITATION_STATUSES = [
-        'belum_menjawab' => 'Belum menjawab',
-        'hadir' => 'Hadir',
-        'menunggu' => 'Menunggu kurasi',
-        'terkurasi' => 'Terkurasi',
-        'tidak_hadir' => 'Tidak hadir',
+    /**
+     * Filter undangan mengikuti alur sekarang: link bersama → jawaban → verifikasi panitia → luring/daring.
+     *
+     * @var array<string, array<string, string>>
+     */
+    public const INVITATION_FILTERS = [
+        'links' => ['vip' => '/und-vip (VVIP & VIP)', 'tamu' => '/und-tamu'],
+        'approvals' => ['menunggu' => 'Menunggu verifikasi', 'disetujui' => 'Disetujui'],
+        'answers' => ['hadir' => 'Hadir', 'diwakilkan' => 'Diwakilkan', 'tidak_hadir' => 'Tidak hadir'],
+        'modes' => ['luring' => 'Luring', 'daring' => 'Daring'],
+    ];
+
+    /**
+     * @var array<string, array<string, string>>
+     */
+    public const REGISTRATION_FILTERS = [
+        'public_types' => ['investor' => 'Investor', 'media' => 'Media', 'umum' => 'Umum'],
+        'public_statuses' => ['under_review' => 'Menunggu verifikasi', 'approved' => 'Disetujui'],
+        'public_modes' => ['luring' => 'Luring', 'daring' => 'Daring'],
     ];
 
     public function index(Request $request): View|RedirectResponse
@@ -62,8 +75,9 @@ class AdminBlastController extends Controller
         return view('admin.blasts', [
             'campaigns' => $campaigns,
             'categories' => config('forum.invitation_categories'),
-            'invitationStatuses' => self::INVITATION_STATUSES,
-            'publicTypes' => ['investor' => 'Investor', 'media' => 'Media', 'umum' => 'Umum'],
+            'invitationFilters' => self::INVITATION_FILTERS,
+            'registrationFilters' => self::REGISTRATION_FILTERS,
+            'filterCounts' => $this->filterCounts(),
             'selectedRegistrations' => $selectedIds->isEmpty()
                 ? collect()
                 : Registration::query()->whereIn('id', $selectedIds)->orderBy('full_name')->get(['id', 'full_name', 'email']),
@@ -334,13 +348,13 @@ class AdminBlastController extends Controller
             'contact_lists.*' => ['string', 'max:100'],
             'registration_ids' => ['nullable', 'array', 'max:'.BlastCampaign::MAX_RECIPIENTS],
             'registration_ids.*' => ['integer'],
-            'public_types' => ['nullable', 'array'],
-            'public_types.*' => [Rule::in(Registration::PUBLIC_TYPES)],
             'categories' => ['nullable', 'array'],
             'categories.*' => [Rule::in(array_keys(config('forum.invitation_categories')))],
-            'statuses' => ['nullable', 'array'],
-            'statuses.*' => [Rule::in(array_keys(self::INVITATION_STATUSES))],
-        ];
+        ] + collect(self::INVITATION_FILTERS + self::REGISTRATION_FILTERS)
+            ->flatMap(fn (array $options, string $field): array => [
+                $field => ['nullable', 'array'],
+                "{$field}.*" => [Rule::in(array_keys($options))],
+            ])->all();
     }
 
     /**
@@ -365,24 +379,18 @@ class AdminBlastController extends Controller
             return Registration::query()
                 ->when(! empty($filters['registration_ids']), fn (Builder $query) => $query->whereIn('id', $filters['registration_ids']))
                 ->when(empty($filters['registration_ids']) && ! empty($filters['public_types']), fn (Builder $query) => $query->whereIn('type', $filters['public_types']))
+                ->when(empty($filters['registration_ids']) && ! empty($filters['public_statuses']), fn (Builder $query) => $query->whereIn('status', $filters['public_statuses']))
+                ->when(empty($filters['registration_ids']) && ! empty($filters['public_modes']), fn (Builder $query) => $query->whereIn('attendance_type', $filters['public_modes']))
                 ->orderBy('id')
                 ->get();
         }
 
-        $statuses = $filters['statuses'] ?? [];
-
         return Invitation::query()
             ->when(! empty($filters['categories']), fn (Builder $query) => $query->whereIn('category', $filters['categories']))
-            ->when(! empty($statuses), function (Builder $query) use ($statuses): void {
-                $query->where(function (Builder $builder) use ($statuses): void {
-                    foreach ($statuses as $status) {
-                        match ($status) {
-                            'menunggu', 'terkurasi' => $builder->orWhere(fn (Builder $q) => $q->where('rsvp_status', 'diwakilkan')->where('curation_status', $status)),
-                            default => $builder->orWhere('rsvp_status', $status),
-                        };
-                    }
-                });
-            })
+            ->when(! empty($filters['links']), fn (Builder $query) => $query->whereIn('entry_link', $filters['links']))
+            ->when(! empty($filters['approvals']), fn (Builder $query) => $query->whereIn('approval_status', $filters['approvals']))
+            ->when(! empty($filters['answers']), fn (Builder $query) => $query->whereIn('rsvp_status', $filters['answers']))
+            ->when(! empty($filters['modes']), fn (Builder $query) => $query->whereIn('attendance_mode', $filters['modes'])->where('rsvp_status', '!=', 'tidak_hadir'))
             ->orderBy('id')
             ->get()
             ->filter(fn (Invitation $invitation): bool => filled(BlastDelivery::addressFor($invitation)['email']))
@@ -405,18 +413,52 @@ class AdminBlastController extends Controller
                 return 'Pilihan manual: '.count($filters['registration_ids']).' pendaftar publik';
             }
 
-            $types = empty($filters['public_types']) ? 'semua kategori' : implode(', ', array_map('ucfirst', $filters['public_types']));
-
-            return "Pendaftar publik: {$types}";
+            return Str::limit('Pendaftar publik: '.$this->describeFilters($filters, self::REGISTRATION_FILTERS), 250);
         }
 
-        $categories = empty($filters['categories'])
-            ? 'semua kategori'
-            : implode(', ', array_map(fn (string $key): string => config("forum.invitation_categories.{$key}.label.0"), $filters['categories']));
-        $statuses = empty($filters['statuses'])
-            ? 'semua status'
-            : implode(', ', array_map(fn (string $key): string => self::INVITATION_STATUSES[$key], $filters['statuses']));
+        $parts = $this->describeFilters($filters, self::INVITATION_FILTERS);
+        if (! empty($filters['categories'])) {
+            $parts .= ' · '.implode(', ', array_map(fn (string $key): string => config("forum.invitation_categories.{$key}.label.0"), $filters['categories']));
+        }
 
-        return "Undangan: {$categories} · {$statuses}";
+        return Str::limit('Undangan: '.$parts, 250);
+    }
+
+    /**
+     * Ringkasan filter yang dicentang, mis. "Disetujui · Daring"; kosong semua = "semua".
+     *
+     * @param  array<string, mixed>  $filters
+     * @param  array<string, array<string, string>>  $definitions
+     */
+    private function describeFilters(array $filters, array $definitions): string
+    {
+        $parts = collect($definitions)
+            ->filter(fn (array $options, string $field): bool => ! empty($filters[$field]))
+            ->map(fn (array $options, string $field): string => implode(', ', array_map(fn (string $key): string => $options[$key], $filters[$field])))
+            ->values();
+
+        return $parts->isEmpty() ? 'semua' : $parts->implode(' · ');
+    }
+
+    /**
+     * Jumlah data per pilihan filter, ditampilkan di samping kotak centang.
+     *
+     * @return array<string, array<string, int>>
+     */
+    private function filterCounts(): array
+    {
+        $countBy = fn ($query, string $column): array => $query->selectRaw("{$column} as filter_value, COUNT(*) as total")
+            ->groupBy($column)->pluck('total', 'filter_value')->map(fn ($total): int => (int) $total)->all();
+
+        return [
+            'links' => $countBy(Invitation::query(), 'entry_link'),
+            'approvals' => $countBy(Invitation::query(), 'approval_status'),
+            'answers' => $countBy(Invitation::query(), 'rsvp_status'),
+            'modes' => $countBy(Invitation::query()->where('rsvp_status', '!=', 'tidak_hadir'), 'attendance_mode'),
+            'categories' => $countBy(Invitation::query(), 'category'),
+            'public_types' => $countBy(Registration::query(), 'type'),
+            'public_statuses' => $countBy(Registration::query(), 'status'),
+            'public_modes' => $countBy(Registration::query(), 'attendance_type'),
+        ];
     }
 }

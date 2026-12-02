@@ -18,7 +18,7 @@ return [
         'time' => ['12.00 – 16.20 WIB', '12.00 – 16.20 WIB (UTC+7)'],
         'venue' => 'Hotel Borobudur Jakarta',
         'address' => 'Jl. Lapangan Banteng Selatan No.1, Pasar Baru, Sawah Besar, Jakarta Pusat',
-        'organizer' => ['Sekretariat Jenderal Dewan Nasional KEK', 'Secretariat General of the National SEZ Council'],
+        'organizer' => ['Sekretariat Jenderal Dewan Nasional KEK', 'Secretariat General of the National Council for SEZs'],
         'contact_email' => 'businessforum@kek.go.id',
         'contact_phone' => '(021) 3912491',
     ],

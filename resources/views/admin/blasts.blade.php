@@ -111,27 +111,31 @@
                 </div>
 
                 <div data-source-panel="invitations" class="space-y-3">
+                    <p class="text-slate-500">Di dalam satu kelompok, centang beberapa = salah satunya cocok. Antar kelompok = harus cocok semua. Kosong = semua. Angka dalam kurung = jumlah data saat ini.</p>
+                    @foreach(['links' => 'Link', 'approvals' => 'Verifikasi', 'answers' => 'Jawaban', 'modes' => 'Kehadiran'] as $field => $title)
+                        <div>
+                            <div class="font-bold text-slate-700 mb-1.5">{{ $title }}</div>
+                            <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+                                @foreach($invitationFilters[$field] as $key => $label)
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" name="{{ $field }}[]" value="{{ $key }}" class="{{ $check }}" @checked(in_array($key, old($field, []), true)) data-audience data-filter>
+                                        <span>{{ $label }} <span class="text-slate-400 tabular-nums">({{ $filterCounts[$field][$key] ?? 0 }})</span></span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
                     <div>
-                        <div class="font-bold text-slate-700 mb-1.5">Kategori <span class="font-normal text-slate-400">(kosong = semua)</span></div>
+                        <div class="font-bold text-slate-700 mb-1.5">Kategori</div>
                         <div class="grid gap-1.5 sm:grid-cols-2">
                             @foreach($categories as $key => $definition)
                                 <label class="flex items-start gap-2">
-                                    <input type="checkbox" name="categories[]" value="{{ $key }}" class="{{ $check }} mt-0.5" @checked(in_array($key, old('categories', []), true)) data-audience>
-                                    <span>{{ $definition['label'][0] }}</span>
+                                    <input type="checkbox" name="categories[]" value="{{ $key }}" class="{{ $check }} mt-0.5" @checked(in_array($key, old('categories', []), true)) data-audience data-filter>
+                                    <span>{{ $definition['label'][0] }} <span class="text-slate-400 tabular-nums">({{ $filterCounts['categories'][$key] ?? 0 }})</span></span>
                                 </label>
                             @endforeach
                         </div>
-                    </div>
-                    <div>
-                        <div class="font-bold text-slate-700 mb-1.5">Status <span class="font-normal text-slate-400">(kosong = semua)</span></div>
-                        <div class="flex flex-wrap gap-x-4 gap-y-1.5">
-                            @foreach($invitationStatuses as $key => $label)
-                                <label class="flex items-center gap-2">
-                                    <input type="checkbox" name="statuses[]" value="{{ $key }}" class="{{ $check }}" @checked(in_array($key, old('statuses', []), true)) data-audience>
-                                    <span>{{ $label }}</span>
-                                </label>
-                            @endforeach
-                        </div>
+                        <p class="mt-1 text-slate-500">Kategori VIP ditetapkan saat verifikasi; tamu yang belum diverifikasi masih memakai kategori awal (VVIP untuk /und-vip, Mitra/pemangku untuk /und-tamu).</p>
                     </div>
                     <p class="text-slate-500">Undangan yang diwakilkan menerima email lewat perwakilannya. Ajudan/protokol selalu mendapat tembusan (CC).</p>
                 </div>
@@ -152,15 +156,19 @@
                             <p class="text-slate-600">Hanya peserta ini yang dikirimi; filter kategori di bawah diabaikan.</p>
                         </div>
                     @endif
-                    <div class="font-bold text-slate-700">Kategori <span class="font-normal text-slate-400">(kosong = semua)</span></div>
-                    <div class="flex flex-wrap gap-x-4 gap-y-1.5">
-                        @foreach($publicTypes as $key => $label)
-                            <label class="flex items-center gap-2">
-                                <input type="checkbox" name="public_types[]" value="{{ $key }}" class="{{ $check }}" @checked(in_array($key, old('public_types', []), true)) data-audience>
-                                <span>{{ $label }}</span>
-                            </label>
-                        @endforeach
-                    </div>
+                    @foreach(['public_types' => 'Kategori', 'public_statuses' => 'Verifikasi', 'public_modes' => 'Kehadiran'] as $field => $title)
+                        <div>
+                            <div class="font-bold text-slate-700 mb-1.5">{{ $title }} <span class="font-normal text-slate-400">(kosong = semua)</span></div>
+                            <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+                                @foreach($registrationFilters[$field] as $key => $label)
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" name="{{ $field }}[]" value="{{ $key }}" class="{{ $check }}" @checked(in_array($key, old($field, []), true)) data-audience data-filter>
+                                        <span>{{ $label }} <span class="text-slate-400 tabular-nums">({{ $filterCounts[$field][$key] ?? 0 }})</span></span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
                     <p class="text-slate-500">Untuk memilih pendaftar satu per satu, centang mereka di tab Pendaftar Publik lalu klik <strong>Tulis email</strong>.</p>
                 </div>
 
@@ -168,7 +176,7 @@
                     <div class="font-bold text-slate-700">Daftar <span class="font-normal text-slate-400">(kosong = semua)</span></div>
                     @forelse($contactLists as $list)
                         <label class="flex items-start gap-2">
-                            <input type="checkbox" name="contact_lists[]" value="{{ $list->list_name }}" class="{{ $check }} mt-0.5" @checked(in_array($list->list_name, old('contact_lists', []), true)) data-audience>
+                            <input type="checkbox" name="contact_lists[]" value="{{ $list->list_name }}" class="{{ $check }} mt-0.5" @checked(in_array($list->list_name, old('contact_lists', []), true)) data-audience data-filter>
                             <span>{{ $list->list_name }} <span class="text-slate-400">({{ $list->total }})</span></span>
                         </label>
                     @empty
@@ -341,9 +349,20 @@
             sendHint.classList.remove('text-rose-700', 'font-semibold');
         }
 
+        // Ganti penerima/filter = jumlah penerima langsung dihitung ulang (pratinjau otomatis)
+        let autoPreviewTimer = null;
+        function schedulePreview() {
+            clearTimeout(autoPreviewTimer);
+            autoPreviewTimer = setTimeout(function () { document.getElementById('previewButton').click(); }, 400);
+        }
+
         form.querySelectorAll('[data-audience]').forEach(function (field) {
             field.addEventListener('input', invalidatePreview);
-            field.addEventListener('change', function () { showSourcePanel(); invalidatePreview(); });
+            field.addEventListener('change', function () {
+                showSourcePanel();
+                invalidatePreview();
+                if (field.type === 'radio' || field.hasAttribute('data-filter')) { schedulePreview(); }
+            });
         });
 
         let placeholderTarget = document.getElementById('body');

@@ -37,7 +37,7 @@ class RepresentativeCurated extends Mailable implements ShouldQueue
     {
         return new Content(
             view: 'emails.representative_curated',
-            with: ['invitation' => $this->invitation, 'lang' => $this->invitation->emailLang()],
+            with: ['invitation' => $this->invitation, 'lang' => $this->invitation->emailLang(), 'isOnline' => $this->invitation->attendance_mode === 'daring'],
         );
     }
 }
