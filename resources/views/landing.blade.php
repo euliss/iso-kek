@@ -226,15 +226,13 @@
           </article>
         @endforeach
 
-        {{-- Sesi menteri: 3 per baris --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {{-- Pembicara sesi: 4 per baris (satu sesi = satu baris di layar lebar) --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           @foreach($sessionSpeakers as $speaker)
             <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-brand-kv hover:shadow-md transition">
-              <div class="flex items-center gap-4 mb-4">
+              <div @class(['flex items-center gap-4', 'mb-4' => filled($speaker->text('topic')) || filled($speaker->text('description'))])>
                 @if($photo = $speaker->photoUrl())
                   <img src="{{ $photo }}" alt="{{ $speaker->text('name') }}" width="96" height="128" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-24 h-32 rounded-xl object-cover object-top border border-slate-200 bg-slate-100 shrink-0">
-                @else
-                  <div class="w-24 h-32 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0" title="Foto menyusul">{!! $personIcon !!}</div>
                 @endif
                 <div class="min-w-0">
                   <small class="text-xs font-semibold text-slate-500" data-i18n="item_{{ $speaker->id }}_badge">{{ $speaker->text('badge') }}</small>

@@ -52,15 +52,19 @@ class AdminLandingTest extends TestCase
         $this->get(route('admin.landing.edit'))->assertRedirect(route('admin.login'));
         $this->put(route('admin.landing.texts.update', 'hero'), [])->assertRedirect(route('admin.login'));
         $this->post(route('admin.landing.items.store', 'faqs'), [])->assertRedirect(route('admin.login'));
-        $this->assertSame(5, LandingItem::query()->where('list', 'faqs')->count());
+        $this->assertSame(count(config('landing.lists.faqs.defaults')), LandingItem::query()->where('list', 'faqs')->count());
     }
 
     public function test_landing_shows_initial_content_from_database(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('Keynote dan Enam Sesi Menteri')
+            ->assertSee('Opening Remarks dan Dua Sesi Investment Forum')
             ->assertSee('Airlangga Hartarto')
-            ->assertSee('Executive Luncheon &amp; Bilateral Networking', false)
+            ->assertSee('KEK Industropolis Batang')
+            ->assertSee('Investment Forum Sesi 1 – Industrial Path')
+            ->assertSee('Seluruh agenda masih bersifat tentatif dan dapat berubah.')
+            ->assertSee('Susunan narasumber masih bersifat tentatif dan dapat berubah.')
+            ->assertDontSee('Enam Sesi Menteri')
             ->assertSee('Apa itu Indonesia SEZ Business Forum 2026?')
             ->assertSee('youtube-nocookie.com/embed/yYtU1Z_wDhs', false);
     }
@@ -89,7 +93,7 @@ class AdminLandingTest extends TestCase
         ]);
 
         $this->assertSame(0, LandingText::query()->count());
-        $this->get('/')->assertSee('Keynote dan Enam Sesi Menteri');
+        $this->get('/')->assertSee('Opening Remarks dan Dua Sesi Investment Forum');
     }
 
     public function test_texts_are_escaped_on_the_landing_page(): void
@@ -195,11 +199,12 @@ class AdminLandingTest extends TestCase
         $this->assertSame([$second->id, $first->id], LandingItem::query()->ofList('agenda')->take(2)->pluck('id')->all());
 
         $this->asAdmin()->delete(route('admin.landing.items.destroy', $first))->assertRedirect();
-        $this->assertSame(3, LandingItem::query()->where('list', 'agenda')->count());
-        $this->get('/')->assertDontSee('Sesi Pembukaan &amp; Sambutan MC', false);
+        $total = count(config('landing.lists.agenda.defaults'));
+        $this->assertSame($total - 1, LandingItem::query()->where('list', 'agenda')->count());
+        $this->get('/')->assertDontSee('Networking &amp; Makan Siang', false);
 
         $this->asAdmin()->post(route('admin.landing.items.reset', 'agenda'))->assertRedirect();
-        $this->assertSame(4, LandingItem::query()->where('list', 'agenda')->count());
-        $this->get('/')->assertSee('Sesi Pembukaan &amp; Sambutan MC', false);
+        $this->assertSame($total, LandingItem::query()->where('list', 'agenda')->count());
+        $this->get('/')->assertSee('Networking &amp; Makan Siang', false);
     }
 }

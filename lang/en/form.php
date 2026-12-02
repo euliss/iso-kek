@@ -54,6 +54,8 @@ return [
     'submitting' => 'Submitting…',
     'errors_title' => 'Please check the following:',
     'too_fast' => 'The form was submitted too quickly. Please try again.',
+    'session_expired' => 'The form session expired because the page was left open for too long. Your answers are still here; please check them and submit again.',
+    'lang_switch_confirm' => 'Switching language reloads the form and clears what you have typed. Continue?',
 
     'thanks_title' => 'Registration received',
     'thanks_body' => [
@@ -61,7 +63,7 @@ return [
         'media' => 'Thank you, :name. Your media registration for Indonesia SEZ Business Forum 2026 has been received and is being verified by the committee.',
         'umum' => 'Thank you, :name. Your registration for Indonesia SEZ Business Forum 2026 has been received and is being verified by the committee.',
     ],
-    'thanks_email_note' => 'We will email you a confirmation once your registration is approved. If it is not in your inbox, please check your Spam folder.',
+    'thanks_email_note' => 'We have emailed you a receipt. Your confirmation will follow once the committee approves your registration. If it is not in your inbox, please check your Spam folder.',
     'thanks_duplicate' => 'This email was already registered. We have sent the registration status to that address.',
     'event_details' => 'Event details',
     'event_date' => 'Date',

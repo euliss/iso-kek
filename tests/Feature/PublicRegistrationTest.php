@@ -5,7 +5,10 @@ namespace Tests\Feature;
 use App\Mail\AlreadyRegistered;
 use App\Mail\RegistrationReceived;
 use App\Models\Registration;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -70,6 +73,35 @@ class PublicRegistrationTest extends TestCase
         $this->get('/daftar/umum')->assertOk()->assertSee('Pendaftaran Peserta Umum')->assertSee('Jenis institusi');
         $this->get('/daftar/investor?lang=en')->assertOk()->assertSee('Investor Registration');
         $this->get('/daftar/vip')->assertNotFound();
+    }
+
+    public function test_form_links_hints_to_fields_and_avoids_mobile_zoom(): void
+    {
+        $this->get('/daftar/umum')->assertOk()
+            ->assertSee('id="phone-hint"', false)
+            ->assertSee('aria-describedby="phone-hint"', false)
+            ->assertSee('text-base sm:text-sm', false)
+            ->assertSee('<option value="ID" selected>', false);
+
+        $this->get('/daftar/umum?lang=en')->assertOk()
+            ->assertDontSee('<option value="ID" selected>', false);
+    }
+
+    public function test_expired_form_session_returns_to_form_with_input_instead_of_page_expired(): void
+    {
+        $request = Request::create('/daftar/umum?lang=en', 'POST', ['full_name' => 'Rina Wulandari', '_token' => 'lama', 'form_token' => 'lama']);
+        $request->setLaravelSession($this->app['session.store']);
+        $request->headers->set('referer', url('/daftar/umum?lang=en'));
+        $this->app->instance('request', $request);
+        $this->app['url']->setRequest($request);
+
+        $response = $this->app[ExceptionHandler::class]->render($request, new TokenMismatchException);
+
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame(url('/daftar/umum?lang=en'), $response->headers->get('Location'));
+        $this->assertSame('Rina Wulandari', session('_old_input.full_name'));
+        $this->assertArrayNotHasKey('_token', session('_old_input'));
+        $this->assertStringContainsString('session expired', session('errors')->first('form_token'));
     }
 
     public function test_umum_registration_is_stored_and_confirmation_is_queued(): void

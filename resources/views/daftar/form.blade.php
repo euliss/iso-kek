@@ -3,7 +3,8 @@
 @php
     $li = $lang === 'en' ? 1 : 0;
     $pick = fn (array $list): array => array_map(fn (array $labels): string => $labels[$li], $list);
-    $input = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30';
+    // text-base di HP: kolom di bawah 16px membuat iPhone zoom otomatis saat diketuk
+    $input = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-800 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30 aria-[invalid=true]:border-rose-500';
     $origin = old('company_origin', request('origin', $lang === 'en' ? 'luar_negeri' : 'indonesia'));
 @endphp
 
@@ -11,8 +12,8 @@
 
 @section('lang_switch')
   <nav class="inline-flex rounded-full border border-slate-200 bg-slate-100 p-0.5 text-xs font-bold" aria-label="Bahasa / Language">
-    <a href="{{ route('daftar.show', ['type' => $type, 'lang' => 'id']) }}" class="rounded-full px-3 py-1 {{ $lang === 'id' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">ID</a>
-    <a href="{{ route('daftar.show', ['type' => $type, 'lang' => 'en']) }}" class="rounded-full px-3 py-1 {{ $lang === 'en' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">EN</a>
+    <a href="{{ route('daftar.show', ['type' => $type, 'lang' => 'id']) }}" data-lang-switch class="rounded-full px-3 py-1 {{ $lang === 'id' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">ID</a>
+    <a href="{{ route('daftar.show', ['type' => $type, 'lang' => 'en']) }}" data-lang-switch class="rounded-full px-3 py-1 {{ $lang === 'en' ? 'bg-brand-blue text-white' : 'text-slate-500' }}">EN</a>
   </nav>
 @endsection
 
@@ -50,7 +51,7 @@
     @endif
 
     <x-form.field name="full_name" :label="__('form.full_name')" required :hint="__('form.full_name_hint')">
-      <input type="text" name="full_name" id="full_name" value="{{ old('full_name') }}" required maxlength="150" autocomplete="name" class="{{ $input }}">
+      <input type="text" name="full_name" id="full_name" aria-describedby="full_name-hint" value="{{ old('full_name') }}" required maxlength="150" autocomplete="name" class="{{ $input }}">
     </x-form.field>
 
     <x-form.field name="job_title" :label="__('form.job_title')" required>
@@ -68,11 +69,11 @@
     @endif
 
     <x-form.field name="email" :label="__('form.email')" required :hint="__('form.email_hint')">
-      <input type="email" name="email" id="email" spellcheck="false" autocapitalize="off" value="{{ old('email') }}" required maxlength="150" autocomplete="email" class="{{ $input }}">
+      <input type="email" name="email" id="email" aria-describedby="email-hint" spellcheck="false" autocapitalize="off" value="{{ old('email') }}" required maxlength="150" autocomplete="email" class="{{ $input }}">
     </x-form.field>
 
     <x-form.field name="phone" :label="__('form.phone')" required :hint="__('form.phone_hint')">
-      <input type="tel" name="phone" id="phone" value="{{ old('phone') }}" required maxlength="30" autocomplete="tel" placeholder="+62 812 3456 7890" class="{{ $input }}">
+      <input type="tel" name="phone" id="phone" aria-describedby="phone-hint" value="{{ old('phone') }}" required maxlength="30" autocomplete="tel" placeholder="+62 812 3456 7890" class="{{ $input }}">
     </x-form.field>
 
     <x-form.radio-group name="email_lang" :label="__('form.email_lang')" required :checked="$lang"
@@ -80,7 +81,7 @@
 
     @if($type === 'investor')
       <x-form.field name="company_website" :label="__('form.company_website')" required>
-        <input type="url" name="company_website" id="company_website" spellcheck="false" autocomplete="url" value="{{ old('company_website') }}" required maxlength="255" placeholder="https://perusahaan.com" class="{{ $input }}">
+        <input type="url" name="company_website" id="company_website" spellcheck="false" autocomplete="url" value="{{ old('company_website') }}" required maxlength="255" placeholder="{{ $lang === 'en' ? 'https://company.com' : 'https://perusahaan.com' }}" class="{{ $input }}">
       </x-form.field>
 
       <x-form.field name="linkedin_url" :label="__('form.linkedin')" optional>
@@ -103,7 +104,7 @@
         :options="['ya' => __('form.yes'), 'belum' => __('form.not_yet')]" />
 
       <fieldset>
-        <legend class="block text-sm font-semibold text-slate-800">{{ __('form.interested_sezs') }} <span class="font-normal text-slate-400">({{ __('form.optional') }})</span></legend>
+        <legend class="block text-sm font-semibold text-slate-800">{{ __('form.interested_sezs') }} <span class="font-normal text-slate-500">({{ __('form.optional') }})</span></legend>
         <p class="mt-0.5 text-xs text-slate-500">{{ __('form.interested_sezs_hint') }}</p>
         <div class="mt-2 grid gap-1.5 sm:grid-cols-2">
           @foreach($options['special_economic_zones'] as $sez)
@@ -122,7 +123,7 @@
       <x-form.radio-group name="media_type" :label="__('form.media_type')" required :options="$pick($options['media_types'])" />
 
       <x-form.field name="media_desk" :label="__('form.media_desk')" required :hint="__('form.media_desk_hint')">
-        <input type="text" name="media_desk" id="media_desk" autocomplete="off" value="{{ old('media_desk') }}" required maxlength="100" class="{{ $input }}">
+        <input type="text" name="media_desk" id="media_desk" aria-describedby="media_desk-hint" autocomplete="off" value="{{ old('media_desk') }}" required maxlength="100" class="{{ $input }}">
       </x-form.field>
     @endif
 
@@ -140,8 +141,10 @@
     @if(in_array($type, ['umum', 'media'], true))
       <x-form.field name="country" :label="__('form.country')" required>
         <select name="country" id="country" autocomplete="country" required class="{{ $input }}">
+          {{-- Formulir EN umumnya diisi dari luar negeri: jangan langsung terpilih Indonesia --}}
+          <option value="">{{ __('form.select') }}</option>
           @foreach($pick($options['countries']) as $code => $text)
-            <option value="{{ $code }}" @selected(old('country', 'ID') === $code)>{{ $text }}</option>
+            <option value="{{ $code }}" @selected(old('country', $lang === 'en' ? '' : 'ID') === $code)>{{ $text }}</option>
           @endforeach
         </select>
       </x-form.field>
@@ -168,7 +171,7 @@
       @if($type !== 'media')
         <label class="flex items-start gap-3 text-sm text-slate-600">
           <input type="checkbox" name="agrees_future_contact" value="1" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue" @checked(old('agrees_future_contact'))>
-          <span>{{ __('form.future_contact') }} <span class="text-slate-400">({{ __('form.optional') }})</span></span>
+          <span>{{ __('form.future_contact') }} <span class="text-slate-500">({{ __('form.optional') }})</span></span>
         </label>
       @endif
       @error('form_token')<p class="text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
@@ -181,24 +184,46 @@
 </div>
 
 <script>
-
-  // Fokus ke kolom pertama yang bermasalah & tandai aria-invalid
+  // Hubungkan pesan error ke kolomnya (ditambahkan, tidak menimpa petunjuk) lalu fokus ke kolom pertama yang bermasalah
   (function () {
     const errors = document.querySelectorAll('[data-field-error]');
     errors.forEach(function (error) {
       document.querySelectorAll('[name="' + error.dataset.fieldError + '"], [name="' + error.dataset.fieldError + '[]"]').forEach(function (field) {
+        const describedBy = (field.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+        if (!describedBy.includes(error.id)) { describedBy.push(error.id); }
         field.setAttribute('aria-invalid', 'true');
-        field.setAttribute('aria-describedby', error.id);
+        field.setAttribute('aria-describedby', describedBy.join(' '));
       });
     });
     const first = errors.length ? document.querySelector('[aria-invalid="true"]') : null;
     if (first) { first.focus(); }
   })();
+
+  const form = document.getElementById('registrationForm');
+  const button = document.getElementById('submitButton');
+  const buttonLabel = button.textContent;
+  let isDirty = false;
+  form.addEventListener('input', function () { isDirty = true; });
+
   // Cegah kirim ganda saat koneksi lambat
-  document.getElementById('registrationForm').addEventListener('submit', function () {
-    const button = document.getElementById('submitButton');
+  form.addEventListener('submit', function () {
+    isDirty = false;
     button.disabled = true;
     button.textContent = {{ \Illuminate\Support\Js::from(__('form.submitting')) }};
+  });
+  // Kembali lewat tombol Back browser: tombol kirim aktif lagi
+  window.addEventListener('pageshow', function () {
+    button.disabled = false;
+    button.textContent = buttonLabel;
+  });
+
+  // Ganti bahasa memuat ulang formulir: ingatkan bila sudah ada isian
+  document.querySelectorAll('[data-lang-switch]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      if (isDirty && !window.confirm({{ \Illuminate\Support\Js::from(__('form.lang_switch_confirm')) }})) {
+        event.preventDefault();
+      }
+    });
   });
 
   @if($type === 'investor' && $lang === 'id')

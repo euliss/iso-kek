@@ -15,7 +15,7 @@ return [
     'event' => [
         'name' => 'Indonesia SEZ Business Forum 2026',
         'date' => ['Selasa, 8 Desember 2026', 'Tuesday, 8 December 2026'],
-        'time' => ['09.30 WIB – selesai', '09:30 WIB – end'],
+        'time' => ['12.00 – 16.20 WIB', '12.00 – 16.20 WIB (UTC+7)'],
         'venue' => 'Hotel Borobudur Jakarta',
         'address' => 'Jl. Lapangan Banteng Selatan No.1, Pasar Baru, Sawah Besar, Jakarta Pusat',
         'organizer' => ['Sekretariat Jenderal Dewan Nasional KEK', 'Secretariat General of the National SEZ Council'],

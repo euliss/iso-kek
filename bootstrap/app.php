@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -31,4 +32,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Formulir publik dibiarkan terbuka terlalu lama (sesi/CSRF kedaluwarsa, HTTP 419):
+        // kembali ke formulir dengan isian utuh, bukan halaman "Page Expired".
+        $exceptions->render(function (HttpExceptionInterface $exception, Request $request) {
+            if ($exception->getStatusCode() !== 419 || $request->expectsJson() || ! $request->is('daftar/*', 'und-*')) {
+                return null;
+            }
+
+            $lang = $request->query('lang', $request->input('lang')) === 'en' ? 'en' : 'id';
+
+            return back()
+                ->withInput($request->except(['_token', 'form_token', 'fax_number']))
+                ->withErrors(['form_token' => __('form.session_expired', [], $lang)]);
+        });
     })->create();

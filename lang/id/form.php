@@ -54,6 +54,8 @@ return [
     'submitting' => 'Mengirim…',
     'errors_title' => 'Mohon periksa kembali isian berikut:',
     'too_fast' => 'Formulir dikirim terlalu cepat. Silakan coba lagi.',
+    'session_expired' => 'Sesi formulir sudah berakhir karena terlalu lama dibiarkan terbuka. Isian Anda masih ada, silakan periksa lalu kirim ulang.',
+    'lang_switch_confirm' => 'Ganti bahasa akan memuat ulang formulir dan isian yang sudah diketik akan hilang. Lanjutkan?',
 
     'thanks_title' => 'Pendaftaran diterima',
     'thanks_body' => [
@@ -61,7 +63,7 @@ return [
         'media' => 'Terima kasih, :name. Pendaftaran Anda sebagai media untuk Indonesia SEZ Business Forum 2026 telah kami terima dan sedang diverifikasi panitia.',
         'umum' => 'Terima kasih, :name. Pendaftaran Anda untuk Indonesia SEZ Business Forum 2026 telah kami terima dan sedang diverifikasi panitia.',
     ],
-    'thanks_email_note' => 'Email konfirmasi akan kami kirim setelah pendaftaran disetujui. Bila tidak ada di kotak masuk, periksa folder Spam.',
+    'thanks_email_note' => 'Tanda terima sudah kami kirim ke email Anda. Email konfirmasi menyusul setelah disetujui panitia. Bila tidak ada di kotak masuk, periksa folder Spam.',
     'thanks_duplicate' => 'Email ini sudah terdaftar sebelumnya. Kami mengirim informasi status pendaftaran ke alamat tersebut.',
     'event_details' => 'Detail acara',
     'event_date' => 'Tanggal',
