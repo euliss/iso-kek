@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\AlreadyRegistered;
 use App\Mail\RegistrationReceived;
+use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -55,6 +56,12 @@ class PublicRegistrationController extends Controller
         $validated = $request->validate($this->rules($type), [], $this->attributeNames());
 
         $email = strtolower(trim($validated['email']));
+
+        // Satu email = satu orang: tamu undangan tidak mendaftar ulang lewat formulir publik
+        if (Invitation::query()->where('email', $email)->orWhere('aide_email', $email)->exists()) {
+            return back()->withInput()->withErrors(['email' => __('form.email_is_invitation')]);
+        }
+
         $existing = Registration::where('email', $email)->first();
 
         if ($existing) {

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\AlreadyRegistered;
 use App\Mail\RegistrationReceived;
+use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -115,6 +116,17 @@ class PublicRegistrationTest extends TestCase
         $this->assertSame('Rina Wulandari', session('_old_input.full_name'));
         $this->assertArrayNotHasKey('_token', session('_old_input'));
         $this->assertStringContainsString('session expired', session('errors')->first('form_token'));
+    }
+
+    public function test_invited_guest_email_cannot_register_publicly(): void
+    {
+        Mail::fake();
+        Invitation::factory()->create(['email' => 'rina@example.com']);
+
+        $this->post('/daftar/umum', $this->umumPayload(['email' => 'Rina@Example.com']))
+            ->assertSessionHasErrors('email');
+
+        $this->assertSame(0, Registration::count());
     }
 
     public function test_umum_registration_is_stored_and_confirmation_is_queued(): void

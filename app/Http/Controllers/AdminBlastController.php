@@ -47,11 +47,15 @@ class AdminBlastController extends Controller
         'tidak_hadir' => 'Tidak hadir',
     ];
 
-    public function index(): View|RedirectResponse
+    public function index(Request $request): View|RedirectResponse
     {
         if (! session('admin_authenticated')) {
             return redirect()->route('admin.login');
         }
+
+        // Peserta yang dicentang di tab Pendaftar Publik (?ids=1,2,3), atau dari isian sebelumnya
+        $selectedIds = collect(old('registration_ids', explode(',', (string) $request->query('ids', ''))))
+            ->map(fn ($id): int => (int) $id)->filter()->unique()->take(BlastCampaign::MAX_RECIPIENTS)->values();
 
         $campaigns = BlastCampaign::latest()->paginate(15);
 
@@ -60,6 +64,9 @@ class AdminBlastController extends Controller
             'categories' => config('forum.invitation_categories'),
             'invitationStatuses' => self::INVITATION_STATUSES,
             'publicTypes' => ['investor' => 'Investor', 'media' => 'Media', 'umum' => 'Umum'],
+            'selectedRegistrations' => $selectedIds->isEmpty()
+                ? collect()
+                : Registration::query()->whereIn('id', $selectedIds)->orderBy('full_name')->get(['id', 'full_name', 'email']),
             'stagedAttachments' => session(self::ATTACHMENT_SESSION_KEY, []),
             'appUrlProblem' => self::appUrlProblem(),
             'contactLists' => BlastContact::query()
@@ -325,6 +332,8 @@ class AdminBlastController extends Controller
             'source' => ['required', Rule::in(['registrations', 'invitations', 'contacts'])],
             'contact_lists' => ['nullable', 'array'],
             'contact_lists.*' => ['string', 'max:100'],
+            'registration_ids' => ['nullable', 'array', 'max:'.BlastCampaign::MAX_RECIPIENTS],
+            'registration_ids.*' => ['integer'],
             'public_types' => ['nullable', 'array'],
             'public_types.*' => [Rule::in(Registration::PUBLIC_TYPES)],
             'categories' => ['nullable', 'array'],
@@ -354,7 +363,8 @@ class AdminBlastController extends Controller
 
         if ($filters['source'] === 'registrations') {
             return Registration::query()
-                ->when(! empty($filters['public_types']), fn (Builder $query) => $query->whereIn('type', $filters['public_types']))
+                ->when(! empty($filters['registration_ids']), fn (Builder $query) => $query->whereIn('id', $filters['registration_ids']))
+                ->when(empty($filters['registration_ids']) && ! empty($filters['public_types']), fn (Builder $query) => $query->whereIn('type', $filters['public_types']))
                 ->orderBy('id')
                 ->get();
         }
@@ -391,6 +401,10 @@ class AdminBlastController extends Controller
         }
 
         if ($filters['source'] === 'registrations') {
+            if (! empty($filters['registration_ids'])) {
+                return 'Pilihan manual: '.count($filters['registration_ids']).' pendaftar publik';
+            }
+
             $types = empty($filters['public_types']) ? 'semua kategori' : implode(', ', array_map('ucfirst', $filters['public_types']));
 
             return "Pendaftar publik: {$types}";

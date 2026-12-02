@@ -2,12 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\BlastMessage;
 use App\Mail\RegistrationApproved;
-use App\Models\BlastCampaign;
-use App\Models\BlastDelivery;
 use App\Models\Registration;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -205,65 +201,6 @@ class AdminController extends Controller
         return response()->json([
             'success' => true,
             'message' => "Data pendaftaran {$code} berhasil dihapus.",
-        ]);
-    }
-
-    /**
-     * Email blasting ke peserta yang dipilih manual.
-     * Mode uji (test=true): kirim 1 email langsung ke alamat panitia memakai data peserta pertama.
-     */
-    public function blast(Request $request): JsonResponse
-    {
-        if (! session('admin_authenticated')) {
-            return response()->json(['error' => 'Unauthorized'], 401);
-        }
-
-        $validated = $request->validate([
-            'ids' => 'required|array|min:1|max:500',
-            'ids.*' => 'integer',
-            'subject' => 'required|string|max:200',
-            'body' => 'required|string|max:10000',
-            'test' => 'nullable|boolean',
-        ]);
-
-        $registrations = Registration::whereIn('id', $validated['ids'])->orderBy('id')->get();
-
-        if ($registrations->isEmpty()) {
-            return response()->json(['error' => 'Peserta yang dipilih tidak ditemukan (mungkin sudah dihapus).'], 422);
-        }
-
-        if ($request->boolean('test')) {
-            $testRecipient = config('mail.from.address');
-
-            try {
-                Mail::to($testRecipient)->send(new BlastMessage(
-                    $validated['subject'],
-                    $validated['body'],
-                    BlastDelivery::placeholderValues($registrations->first()),
-                ));
-            } catch (\Throwable $e) {
-                Log::error('Blast test email failed: '.$e->getMessage());
-
-                return response()->json(['error' => 'Email uji gagal dikirim: '.$e->getMessage()], 500);
-            }
-
-            return response()->json([
-                'success' => true,
-                'message' => "Email uji terkirim ke {$testRecipient} (memakai data {$registrations->first()->full_name}).",
-            ]);
-        }
-
-        $count = $registrations->count();
-        $campaign = BlastCampaign::launch($validated['subject'], $validated['body'], "Pilihan manual: {$count} pendaftar publik", $registrations);
-        $estimatedMinutes = max(1, (int) ceil($count * BlastCampaign::SECONDS_BETWEEN_EMAILS / 60));
-
-        Log::info("Blast campaign {$campaign->id} queued: {$count} recipients, subject: {$validated['subject']}");
-
-        return response()->json([
-            'success' => true,
-            'count' => $count,
-            'campaign_url' => route('admin.blasts.show', $campaign),
-            'message' => "{$count} email masuk antrean. Perkiraan selesai ± {$estimatedMinutes} menit. Pantau di menu Blasting.",
         ]);
     }
 

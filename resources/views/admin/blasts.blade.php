@@ -5,7 +5,7 @@
 @php
     $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none';
     $check = 'rounded border-slate-300 text-blue-700 focus:ring-blue-600';
-    $source = old('source', 'invitations');
+    $source = old('source', $selectedRegistrations->isNotEmpty() ? 'registrations' : 'invitations');
 @endphp
 
 @section('content')
@@ -137,6 +137,21 @@
                 </div>
 
                 <div data-source-panel="registrations" class="space-y-2">
+                    @if($selectedRegistrations->isNotEmpty())
+                        <div class="rounded-xl border border-blue-200 bg-blue-50 p-3 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="font-bold text-slate-900">{{ $selectedRegistrations->count() }} peserta terpilih dari tab Pendaftar Publik</div>
+                                <a href="{{ route('admin.blasts.index') }}" class="font-bold text-blue-800 hover:underline">Batalkan pilihan</a>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                                @foreach($selectedRegistrations as $registration)
+                                    <span class="rounded-lg bg-white border border-blue-100 px-2 py-0.5" title="{{ $registration->email }}">{{ $registration->full_name }}</span>
+                                    <input type="hidden" name="registration_ids[]" value="{{ $registration->id }}" data-audience>
+                                @endforeach
+                            </div>
+                            <p class="text-slate-600">Hanya peserta ini yang dikirimi; filter kategori di bawah diabaikan.</p>
+                        </div>
+                    @endif
                     <div class="font-bold text-slate-700">Kategori <span class="font-normal text-slate-400">(kosong = semua)</span></div>
                     <div class="flex flex-wrap gap-x-4 gap-y-1.5">
                         @foreach($publicTypes as $key => $label)
@@ -146,7 +161,7 @@
                             </label>
                         @endforeach
                     </div>
-                    <p class="text-slate-500">Untuk memilih pendaftar satu per satu, centang mereka di tab Pendaftar Publik.</p>
+                    <p class="text-slate-500">Untuk memilih pendaftar satu per satu, centang mereka di tab Pendaftar Publik lalu klik <strong>Tulis email</strong>.</p>
                 </div>
 
                 <div data-source-panel="contacts" class="space-y-2">

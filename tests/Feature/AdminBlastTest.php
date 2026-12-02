@@ -9,6 +9,7 @@ use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class AdminBlastTest extends TestCase
@@ -33,37 +34,45 @@ class AdminBlastTest extends TestCase
         return $this->withSession(['admin_authenticated' => true]);
     }
 
-    public function test_guest_cannot_blast(): void
+    public function test_old_dashboard_blast_endpoint_is_gone(): void
     {
-        Queue::fake();
-        Mail::fake();
-        $registration = $this->makeRegistration('Budi', 'budi@example.com');
-
-        $this->postJson(route('admin.blast'), [
-            'ids' => [$registration->id],
-            'subject' => 'Halo',
-            'body' => 'Isi',
-        ])->assertUnauthorized();
-
-        Queue::assertNothingPushed();
-        Mail::assertNothingOutgoing();
+        $this->assertFalse(Route::has('admin.blast'));
+        $this->asAdmin()->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('Tulis email')
+            ->assertDontSee('id="blastModal"', false);
     }
 
-    public function test_manual_blast_logs_campaign_and_queues_one_job_per_selected_participant(): void
+    public function test_selection_from_dashboard_opens_blasting_with_those_participants(): void
+    {
+        $budi = $this->makeRegistration('Budi Santoso', 'budi@example.com');
+        $siti = $this->makeRegistration('Siti Aminah', 'siti@example.com');
+        $this->makeRegistration('Tidak Dipilih', 'lain@example.com');
+
+        $this->asAdmin()->get(route('admin.blasts.index', ['ids' => "{$budi->id},{$siti->id}"]))
+            ->assertOk()
+            ->assertSee('2 peserta terpilih dari tab Pendaftar Publik')
+            ->assertSee('name="registration_ids[]" value="'.$budi->id.'"', false)
+            ->assertDontSee('Tidak Dipilih');
+    }
+
+    public function test_manual_selection_logs_campaign_and_queues_one_job_per_selected_participant(): void
     {
         Queue::fake();
         $budi = $this->makeRegistration('Budi Santoso', 'budi@example.com');
         $siti = $this->makeRegistration('Siti Aminah', 'siti@example.com');
         $this->makeRegistration('Tidak Dipilih', 'lain@example.com');
 
-        $this->asAdmin()->postJson(route('admin.blast'), [
-            'ids' => [$budi->id, $siti->id],
+        $this->asAdmin()->post(route('admin.blasts.send'), [
+            'source' => 'registrations',
+            'registration_ids' => [$budi->id, $siti->id],
             'subject' => 'Undangan untuk {nama}',
             'body' => 'Yth. {nama} dari {instansi}, kode Anda {kode}.',
-        ])->assertOk()->assertJson(['success' => true, 'count' => 2]);
+            'confirm_count' => 2,
+        ])->assertSessionHasNoErrors();
 
         $campaign = BlastCampaign::sole();
         $this->assertSame(2, $campaign->total);
+        $this->assertSame('Pilihan manual: 2 pendaftar publik', $campaign->audience);
         $this->assertEqualsCanonicalizing(['budi@example.com', 'siti@example.com'], $campaign->deliveries()->pluck('email')->all());
         Queue::assertPushed(SendBlastDelivery::class, 2);
     }
@@ -103,29 +112,17 @@ class AdminBlastTest extends TestCase
         $budi = $this->makeRegistration('Budi', 'budi@example.com');
         $siti = $this->makeRegistration('Siti', 'siti@example.com');
 
-        $this->asAdmin()->postJson(route('admin.blast'), [
-            'ids' => [$budi->id, $siti->id],
+        $this->asAdmin()->post(route('admin.blasts.send'), [
+            'source' => 'registrations',
+            'registration_ids' => [$budi->id, $siti->id],
             'subject' => 'Uji {nama}',
             'body' => 'Isi uji',
-            'test' => true,
-        ])->assertOk()->assertJson(['success' => true]);
+            'test' => 1,
+        ])->assertSessionHasNoErrors();
 
         Mail::assertSentCount(1);
         Mail::assertSent(BlastMessage::class, fn (BlastMessage $mail) => $mail->hasTo('panitia@example.com'));
         Queue::assertNothingPushed();
         $this->assertSame(0, BlastCampaign::count());
-    }
-
-    public function test_blast_requires_subject_body_and_recipients(): void
-    {
-        Queue::fake();
-
-        $this->asAdmin()->postJson(route('admin.blast'), [
-            'ids' => [],
-            'subject' => '',
-            'body' => '',
-        ])->assertUnprocessable()->assertJsonValidationErrors(['ids', 'subject', 'body']);
-
-        Queue::assertNothingPushed();
     }
 }

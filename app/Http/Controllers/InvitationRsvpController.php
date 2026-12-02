@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\InvitationReceived;
 use App\Models\Invitation;
+use App\Models\Registration;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -56,6 +57,11 @@ class InvitationRsvpController extends Controller
 
         $validated = $request->validate($this->rules($request, $link), [], $this->attributeNames());
         $answer = $validated['rsvp_status'];
+
+        // Satu email = satu orang: email yang sudah dipakai di formulir pendaftaran publik tidak didaftarkan lagi
+        if (! $short && Registration::query()->where('email', strtolower($validated['email']))->exists()) {
+            return back()->withInput()->withErrors(['email' => __('rsvp.email_is_public_registration')]);
+        }
 
         $data = [
             'full_name' => $validated['full_name'],
@@ -156,15 +162,12 @@ class InvitationRsvpController extends Controller
      */
     private function findPreviousSubmission(string $link, array $data): ?Invitation
     {
-        $query = Invitation::query()->where('entry_link', $link);
-
+        // Satu email = satu orang: isian ulang (mengubah jawaban, memperbaiki nama) selalu memperbarui data lama
         if ($link === 'tamu') {
-            return $query->where('email', $data['email'])->first();
+            return Invitation::query()->where('email', $data['email'])->latest('updated_at')->first();
         }
 
-        return $query->where('aide_email', $data['aide_email'])
-            ->whereRaw('LOWER(full_name) = ?', [mb_strtolower(trim($data['full_name']))])
-            ->first();
+        return Invitation::query()->where('entry_link', 'vip')->where('aide_email', $data['aide_email'])->latest('updated_at')->first();
     }
 
     /**

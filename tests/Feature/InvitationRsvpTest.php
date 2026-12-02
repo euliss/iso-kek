@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\InvitationReceived;
 use App\Mail\InvitationResponseReceived;
 use App\Models\Invitation;
+use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
@@ -161,6 +162,62 @@ class InvitationRsvpTest extends TestCase
         $this->assertSame('tidak_hadir', $invitation->rsvp_status);
         $this->assertSame('menunggu', $invitation->approval_status);
         $this->assertSame('pejabat_negara', $invitation->category);
+    }
+
+    public function test_vip_resubmission_with_different_name_spelling_keeps_one_record(): void
+    {
+        Mail::fake();
+        $this->post('/und-vip', $this->vipPayload());
+
+        $this->post('/und-vip', $this->vipPayload([
+            'full_name' => 'Prof. Dr. Budi Santoso, M.Sc.',
+            'rsvp_status' => 'tidak_hadir',
+            'decline_reason' => 'Agenda kenegaraan',
+        ]));
+
+        $invitation = Invitation::sole();
+        $this->assertSame('Prof. Dr. Budi Santoso, M.Sc.', $invitation->full_name);
+        $this->assertSame('tidak_hadir', $invitation->rsvp_status);
+    }
+
+    public function test_guest_changing_answer_keeps_one_record_per_email(): void
+    {
+        Mail::fake();
+        $this->post('/und-tamu?lang=en', $this->guestPayload());
+
+        $this->post('/und-tamu?lang=en', $this->guestPayload([
+            'full_name' => 'Tanaka Hiroshi',
+            'email' => 'hiroshi@embassy.test',
+            'rsvp_status' => 'tidak_hadir',
+            'decline_reason' => 'Out of town',
+        ]));
+
+        $this->assertSame(1, Invitation::count());
+        $this->assertSame('tidak_hadir', Invitation::sole()->rsvp_status);
+    }
+
+    public function test_guest_email_already_registered_publicly_is_refused(): void
+    {
+        Mail::fake();
+        Registration::create([
+            'reg_code' => 'SEZ-GEN-2026-1234', 'type' => 'umum', 'full_name' => 'Hiroshi', 'job_title' => 'Staff',
+            'organization' => 'Embassy', 'email' => 'hiroshi@embassy.test', 'phone' => '+62811111111',
+        ]);
+
+        $this->post('/und-tamu?lang=en', $this->guestPayload())->assertSessionHasErrors('email');
+
+        $this->assertSame(0, Invitation::count());
+    }
+
+    public function test_duplicate_cleanup_migration_keeps_latest_answer_per_email(): void
+    {
+        $old = Invitation::factory()->create(['email' => 'sama@kl.go.id', 'rsvp_status' => 'hadir', 'updated_at' => now()->subDay()]);
+        $new = Invitation::factory()->create(['email' => 'SAMA@kl.go.id', 'rsvp_status' => 'tidak_hadir']);
+        $other = Invitation::factory()->create(['email' => 'lain@kl.go.id']);
+
+        (require database_path('migrations/2026_12_02_900000_remove_duplicate_invitation_emails.php'))->up();
+
+        $this->assertEqualsCanonicalizing([$new->id, $other->id], Invitation::pluck('id')->all());
     }
 
     public function test_guest_submission_stores_category_and_contact(): void

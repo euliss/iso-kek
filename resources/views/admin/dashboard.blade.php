@@ -287,8 +287,8 @@
         <button type="button" onclick="decideSelected('online')" class="px-4 py-2 rounded-xl border border-sky-300 text-sky-100 hover:bg-sky-900/40 font-extrabold">
             Alihkan ke daring
         </button>
-        <button type="button" onclick="openBlastModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold">
-            Kirim Email
+        <button type="button" onclick="writeEmailToSelection()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold">
+            Tulis email
         </button>
     </div>
 
@@ -296,62 +296,6 @@
         @csrf
         <input type="hidden" name="decision" id="bulkDecision">
     </form>
-
-    <!-- Modal Tulis Email Blasting -->
-    <div id="blastModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col">
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                <div>
-                    <h2 class="font-extrabold text-slate-900 text-sm">Kirim Email ke Peserta</h2>
-                    <p class="text-[11px] text-slate-500">Dikirim dari {{ config('mail.from.address') }} · jeda 3 detik per email</p>
-                </div>
-                <button type="button" onclick="closeBlastModal()" aria-label="Tutup" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
-            </div>
-
-            <div class="px-6 py-4 space-y-4 overflow-y-auto text-xs">
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="font-bold text-slate-700 uppercase">Penerima (<span id="blastModalCount">0</span>)</label>
-                        <span class="text-[10px] text-slate-400">Klik × untuk mengeluarkan dari daftar</span>
-                    </div>
-                    <div id="blastRecipients" class="max-h-32 overflow-y-auto border border-slate-200 rounded-xl p-2 flex flex-wrap gap-1.5 bg-slate-50"></div>
-                </div>
-
-                <div>
-                    <label for="blastSubject" class="block font-bold text-slate-700 uppercase mb-1">Subjek *</label>
-                    <input type="text" id="blastSubject" maxlength="200" placeholder="[Indonesia SEZ Business Forum 2026] Informasi untuk {nama}"
-                        class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="blastBody" class="block font-bold text-slate-700 uppercase mb-1">Isi Pesan *</label>
-                    <textarea id="blastBody" rows="9" maxlength="10000"
-                        class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none leading-relaxed"
-                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Tulis pesan Anda di sini...&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Business Forum 2026"></textarea>
-                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
-                        <span>Sisipkan data peserta:</span>
-                        <button type="button" onclick="insertPlaceholder('{nama}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{nama}</button>
-                        <button type="button" onclick="insertPlaceholder('{kode}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{kode}</button>
-                        <button type="button" onclick="insertPlaceholder('{instansi}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{instansi}</button>
-                        <button type="button" onclick="insertPlaceholder('{jabatan}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{jabatan}</button>
-                    </div>
-                </div>
-
-                <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2 text-[11px] leading-relaxed">
-                    ⚠️ Email yang sudah masuk antrean <strong>tidak bisa dibatalkan</strong> dari halaman ini. Biasakan klik <strong>Kirim Uji</strong> dulu untuk melihat hasilnya di inbox panitia.
-                </div>
-            </div>
-
-            <div class="px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row justify-end gap-2">
-                <button type="button" id="blastTestBtn" onclick="sendBlast(true)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs">
-                    Kirim Uji ke Panitia
-                </button>
-                <button type="button" id="blastSendBtn" onclick="sendBlast(false)" class="px-5 py-2.5 rounded-xl bg-[#16256F] hover:bg-[#0E1A52] text-white font-bold text-xs">
-                    Kirim ke <span id="blastSendCount">0</span> Peserta
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- AJAX Scripts -->
     <script>
@@ -481,13 +425,6 @@
             saveSelection();
         }
 
-        function removeFromSelection(id) {
-            delete blastSelection[id];
-            saveSelection();
-            if (Object.keys(blastSelection).length === 0) {
-                closeBlastModal();
-            }
-        }
 
         function renderSelection() {
             const ids = Object.keys(blastSelection);
@@ -501,97 +438,23 @@
             }
 
             document.getElementById('blastBar').classList.toggle('hidden', count === 0);
-            ['blastCount', 'blastModalCount', 'blastSendCount'].forEach(id => {
+            ['blastCount'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) { el.textContent = count; }
             });
-
-            const list = document.getElementById('blastRecipients');
-            list.innerHTML = '';
-            ids.forEach(id => {
-                const person = blastSelection[id];
-                const chip = document.createElement('span');
-                chip.className = 'inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg pl-2 pr-1 py-0.5 text-[11px]';
-                chip.title = person.email;
-                const label = document.createElement('span');
-                label.textContent = person.name;
-                const remove = document.createElement('button');
-                remove.type = 'button';
-                remove.className = 'text-slate-400 hover:text-rose-600 px-1 font-bold';
-                remove.textContent = '×';
-                remove.onclick = () => removeFromSelection(id);
-                chip.append(label, remove);
-                list.appendChild(chip);
-            });
         }
 
-        function openBlastModal() {
-            if (Object.keys(blastSelection).length === 0) return;
-            document.getElementById('blastModal').classList.remove('hidden');
-        }
-
-        function closeBlastModal() {
-            document.getElementById('blastModal').classList.add('hidden');
-        }
-
-        function insertPlaceholder(tag) {
-            const area = document.getElementById('blastBody');
-            const start = area.selectionStart ?? area.value.length;
-            area.value = area.value.slice(0, start) + tag + area.value.slice(area.selectionEnd ?? start);
-            area.focus();
-            area.selectionStart = area.selectionEnd = start + tag.length;
-        }
-
-        async function sendBlast(isTest) {
-            const ids = Object.keys(blastSelection).map(Number);
-            const subject = document.getElementById('blastSubject').value.trim();
-            const body = document.getElementById('blastBody').value.trim();
-
-            if (ids.length === 0) { alert('Belum ada peserta yang dipilih.'); return; }
-            if (!subject || !body) { alert('Subjek dan isi pesan wajib diisi.'); return; }
-            if (ids.length > 500) { alert('Maksimal 500 penerima sekali kirim (batas harian Gmail ±2.000). Kurangi pilihan dulu.'); return; }
-            if (!isTest && !confirm(`Kirim email "${subject}" ke ${ids.length} peserta?\n\nSetelah masuk antrean, pengiriman tidak bisa dibatalkan.`)) return;
-
-            const btn = document.getElementById(isTest ? 'blastTestBtn' : 'blastSendBtn');
-            const originalHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.textContent = 'Mengirim...';
-
-            try {
-                const res = await fetch('{{ route('admin.blast') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({ ids, subject, body, test: isTest })
-                });
-                const data = await res.json().catch(() => ({}));
-
-                if (res.ok && data.success) {
-                    showToast(data.message, isTest ? '🧪' : '📨');
-                    if (!isTest) {
-                        clearSelection();
-                        closeBlastModal();
-                        document.getElementById('blastSubject').value = '';
-                        document.getElementById('blastBody').value = '';
-                        setTimeout(() => { window.location.href = data.campaign_url || window.location.href; }, 1500);
-                    }
-                } else if (res.status === 429) {
-                    alert('Terlalu sering mengirim. Tunggu 1 menit lalu coba lagi.');
-                } else {
-                    const firstError = data.errors ? Object.values(data.errors)[0][0] : null;
-                    alert(data.error || firstError || data.message || 'Gagal mengirim email.');
-                }
-            } catch (e) {
-                alert('Gagal menghubungkan ke server');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-                renderSelection();
+        // Email ke peserta terpilih ditulis di tab Blasting (dua bahasa, lampiran, pratinjau, log)
+        function writeEmailToSelection() {
+            const ids = Object.keys(blastSelection);
+            if (ids.length === 0) return;
+            if (ids.length > {{ \App\Models\BlastCampaign::MAX_RECIPIENTS }}) {
+                alert('Maksimal {{ \App\Models\BlastCampaign::MAX_RECIPIENTS }} penerima sekali kirim. Kurangi pilihan dulu.');
+                return;
             }
+            window.location.href = @json(route('admin.blasts.index')) + '?ids=' + ids.join(',');
         }
+
 
         renderSelection();
     </script>
