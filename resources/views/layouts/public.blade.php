@@ -8,6 +8,7 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#FFFFFF">
+  @include('partials.share-meta', ['shareTitle' => trim($__env->yieldContent('title')).' · '.config('forum.event.name')])
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {

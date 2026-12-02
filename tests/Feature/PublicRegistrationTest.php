@@ -63,7 +63,14 @@ class PublicRegistrationTest extends TestCase
             ->assertSee('Unlocking Economic Value, Accelerating Investment')
             ->assertSee('img/logo-isbf-2026-white.png', false)
             ->assertSee('/favicon.ico?v=isbf2026', false)
-            ->assertDontSee('Outlook 2027');
+            ->assertSee('<meta property="og:title" content="Indonesia SEZ Business Forum 2026">', false)
+            ->assertSee('img/og-isbf-2026.jpg', false)
+            ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
+            ->assertDontSee('Outlook 2027')
+            ->assertDontSee('Ministerial Perspectives on Investment, Economic Growth');
+
+        $this->get('/daftar/investor')->assertOk()
+            ->assertSee('<meta property="og:title" content="Pendaftaran Investor · Indonesia SEZ Business Forum 2026">', false);
     }
 
     public function test_each_public_form_page_renders(): void
