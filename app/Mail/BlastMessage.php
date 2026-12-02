@@ -22,6 +22,7 @@ class BlastMessage extends Mailable
         public string $bodyTemplate,
         public array $values = [],
         public array $files = [],
+        public string $lang = 'id',
     ) {}
 
     /**
@@ -71,7 +72,7 @@ class BlastMessage extends Mailable
             view: 'emails.blast',
             with: [
                 'bodyHtml' => self::bodyHtml(self::personalize($this->bodyTemplate, $this->values)),
-                'lang' => 'id',
+                'lang' => $this->lang === 'en' ? 'en' : 'id',
                 'showEventDetails' => false,
                 'showClosing' => false,
             ],

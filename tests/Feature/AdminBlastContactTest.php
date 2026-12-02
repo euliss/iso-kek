@@ -121,7 +121,7 @@ class AdminBlastContactTest extends TestCase
             ->assertJsonPath('count', 1)
             ->assertJsonPath('recipients.0.email', 'a@kl.go.id')
             ->assertJsonPath('recipients.0.cc', 'ajudan@kl.go.id')
-            ->assertJsonPath('email_html', fn (string $html) => str_contains($html, '/und-vip'));
+            ->assertJsonPath('previews.0.html', fn (string $html) => str_contains($html, '/und-vip'));
 
         $this->asAdmin()->post(route('admin.blasts.send'), [
             'source' => 'contacts', 'subject' => 'Undangan', 'body' => 'Isi {link}', 'confirm_count' => 2,

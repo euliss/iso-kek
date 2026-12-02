@@ -36,6 +36,23 @@ class BlastCampaign extends Model
 
     protected $guarded = ['id'];
 
+    public function hasEnglishVersion(): bool
+    {
+        return filled($this->body_en) && filled($this->subject_en);
+    }
+
+    /**
+     * Versi pesan untuk bahasa penerima: English bila penerima memilih EN dan versi English diisi, selain itu Indonesia.
+     *
+     * @return array{subject: string, body: string, lang: string}
+     */
+    public function messageFor(string $lang): array
+    {
+        return $lang === 'en' && $this->hasEnglishVersion()
+            ? ['subject' => (string) $this->subject_en, 'body' => (string) $this->body_en, 'lang' => 'en']
+            : ['subject' => (string) $this->subject, 'body' => (string) $this->body, 'lang' => 'id'];
+    }
+
     /**
      * @return array<string, string>
      */
@@ -55,12 +72,14 @@ class BlastCampaign extends Model
      * @param  Collection<int, Registration|Invitation|BlastContact>  $recipients
      * @param  array<int, array{path: string, name: string, size: int, mime: string}>  $attachments
      */
-    public static function launch(string $subject, string $body, string $audience, Collection $recipients, array $attachments = []): self
+    public static function launch(string $subject, string $body, string $audience, Collection $recipients, array $attachments = [], ?string $subjectEn = null, ?string $bodyEn = null): self
     {
-        return DB::transaction(function () use ($subject, $body, $audience, $recipients, $attachments): self {
+        return DB::transaction(function () use ($subject, $body, $audience, $recipients, $attachments, $subjectEn, $bodyEn): self {
             $campaign = self::create([
                 'subject' => $subject,
                 'body' => $body,
+                'subject_en' => filled($bodyEn) ? $subjectEn : null,
+                'body_en' => filled($bodyEn) ? $bodyEn : null,
                 'attachments' => $attachments === [] ? null : array_values($attachments),
                 'audience' => $audience,
                 'total' => $recipients->count(),

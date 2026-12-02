@@ -15,6 +15,10 @@
         </div>
     @endif
 
+    @if($appUrlProblem)
+        <div role="alert" class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-xs font-semibold">{{ $appUrlProblem }}</div>
+    @endif
+
     @if(session('import_issues'))
         <div role="status" class="rounded-xl bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 text-xs space-y-0.5">
             <div class="font-bold">Baris Excel yang dilewati:</div>
@@ -164,13 +168,15 @@
                 <legend class="sr-only">Pesan</legend>
                 <h2 class="text-sm font-extrabold text-slate-900">2. Pesan</h2>
                 <div>
-                    <label for="subject" class="block font-bold text-slate-700 mb-1">Subjek *</label>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-600">Penerima yang memilih <strong>Bahasa Inggris</strong> (di formulir pendaftaran, form undangan, atau kolom Bahasa di Excel) menerima <strong>Versi English</strong> bila diisi. Selain itu semua menerima Versi Indonesia.</div>
+                <h3 class="font-bold text-slate-900">Versi Bahasa Indonesia</h3>
+                <label for="subject" class="block font-bold text-slate-700 mb-1">Subjek *</label>
                     <input type="text" id="subject" name="subject" value="{{ old('subject') }}" required maxlength="200" autocomplete="off"
                         placeholder="[Indonesia SEZ Business Forum 2026] Undangan untuk {nama}" class="{{ $input }}" data-audience>
                 </div>
                 <div>
                     <label for="body" class="block font-bold text-slate-700 mb-1">Isi pesan *</label>
-                    <textarea id="body" name="body" rows="11" required maxlength="10000" class="{{ $input }} leading-relaxed" data-audience
+                    <textarea id="body" name="body" rows="11" required maxlength="10000" class="{{ $input }} leading-relaxed" data-audience data-placeholder-target
                         placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Informasi terbaru dapat dilihat melalui tautan berikut:&#10;{link}&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Business Forum 2026">{{ old('body') }}</textarea>
                     <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                         <span>Sisipkan:</span>
@@ -180,6 +186,23 @@
                     </div>
                     <p class="mt-1 text-[11px] text-slate-500"><code>{link}</code> = link konfirmasi bersama sesuai kelompok tamu (/und-vip atau /und-tamu; untuk kontak Excel mengikuti kolom Link &amp; Bahasa). <code>{kode}</code> = kode registrasi pendaftar publik.</p>
                 </div>
+                <details class="rounded-xl border border-slate-200" @if(old('subject_en') || old('body_en')) open @endif>
+                    <summary class="cursor-pointer select-none px-3 py-2 font-bold text-slate-900">Versi English <span class="font-normal text-slate-500">(opsional, untuk penerima berbahasa Inggris)</span></summary>
+                    <div class="space-y-3 px-3 pb-3">
+                        <div>
+                            <label for="subject_en" class="block font-bold text-slate-700 mb-1">Subject</label>
+                            <input type="text" id="subject_en" name="subject_en" value="{{ old('subject_en') }}" maxlength="200" autocomplete="off" lang="en"
+                                placeholder="[Indonesia SEZ Business Forum 2026] Invitation for {nama}" class="{{ $input }}" data-audience>
+                        </div>
+                        <div>
+                            <label for="body_en" class="block font-bold text-slate-700 mb-1">Message</label>
+                            <textarea id="body_en" name="body_en" rows="9" maxlength="10000" lang="en" class="{{ $input }} leading-relaxed" data-audience data-placeholder-target
+                                placeholder="Dear {nama},&#10;&#10;Please find the latest information at the following link:&#10;{link}&#10;&#10;Best regards,&#10;Indonesia SEZ Business Forum 2026 Committee">{{ old('body_en') }}</textarea>
+                            <p class="mt-1 text-[11px] text-slate-500">Tombol "Sisipkan" di atas mengisi kolom pesan yang terakhir diklik. Isi subject dan message dua-duanya, atau kosongkan dua-duanya.</p>
+                        </div>
+                    </div>
+                </details>
+
                 <div>
                     <label for="attachments" class="block font-bold text-slate-700 mb-1">Lampiran <span class="font-normal text-slate-500">(opsional)</span></label>
                     @if(count($stagedAttachments))
@@ -221,7 +244,10 @@
             <p id="previewAttachments" class="hidden text-slate-700"></p>
             <div id="previewRecipients" class="hidden max-h-56 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100"></div>
             <div id="previewEmail" class="hidden">
-                <div class="font-bold text-slate-700 mb-1">Contoh email untuk penerima pertama</div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <div class="font-bold text-slate-700">Contoh email untuk penerima pertama</div>
+                    <div id="previewLangs" class="flex gap-1" role="group" aria-label="Bahasa contoh email"></div>
+                </div>
                 <div class="text-slate-500 mb-2">Subjek: <span id="previewSubject" class="font-semibold text-slate-800"></span></div>
                 <iframe id="previewFrame" title="Pratinjau email" sandbox="" class="w-full h-[480px] rounded-xl border border-slate-200 bg-slate-100"></iframe>
             </div>
@@ -305,9 +331,14 @@
             field.addEventListener('change', function () { showSourcePanel(); invalidatePreview(); });
         });
 
+        let placeholderTarget = document.getElementById('body');
+        form.querySelectorAll('[data-placeholder-target]').forEach(function (area) {
+            area.addEventListener('focus', function () { placeholderTarget = area; });
+        });
+
         form.querySelectorAll('[data-insert]').forEach(function (button) {
             button.addEventListener('click', function () {
-                const area = document.getElementById('body');
+                const area = placeholderTarget;
                 const tag = button.dataset.insert;
                 const start = area.selectionStart ?? area.value.length;
                 area.value = area.value.slice(0, start) + tag + area.value.slice(area.selectionEnd ?? start);
@@ -380,9 +411,32 @@
             }
             list.classList.toggle('hidden', result.count === 0);
 
-            if (result.email_html) {
-                document.getElementById('previewSubject').textContent = result.email_subject || '';
-                document.getElementById('previewFrame').srcdoc = result.email_html;
+            if (result.languages && result.languages.en > 0) {
+                status.textContent += ' · ' + result.languages.id + ' Indonesia, ' + result.languages.en + ' English';
+            }
+
+            const previews = result.previews || [];
+            const langs = document.getElementById('previewLangs');
+            langs.innerHTML = '';
+            const showPreview = function (index) {
+                document.getElementById('previewSubject').textContent = previews[index].subject || '';
+                document.getElementById('previewFrame').srcdoc = previews[index].html;
+                langs.querySelectorAll('button').forEach(function (button, i) {
+                    button.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+                    button.className = 'px-2.5 py-1 rounded-lg border font-bold ' + (i === index ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+                });
+            };
+            if (previews.length > 1) {
+                previews.forEach(function (preview, index) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = preview.label;
+                    button.addEventListener('click', function () { showPreview(index); });
+                    langs.appendChild(button);
+                });
+            }
+            if (previews.length) {
+                showPreview(0);
                 emailBox.classList.remove('hidden');
             } else {
                 emailBox.classList.add('hidden');
@@ -393,6 +447,9 @@
             if (result.count > {{ \App\Models\BlastCampaign::MAX_RECIPIENTS }}) { reasons.push('penerima lebih dari {{ \App\Models\BlastCampaign::MAX_RECIPIENTS }}'); }
             if (document.getElementById('subject').value.trim() === '') { reasons.push('Subjek masih kosong (teks abu-abu hanya contoh)'); }
             if (document.getElementById('body').value.trim() === '') { reasons.push('Isi pesan masih kosong'); }
+            const subjectEn = document.getElementById('subject_en').value.trim();
+            const bodyEn = document.getElementById('body_en').value.trim();
+            if ((subjectEn === '') !== (bodyEn === '')) { reasons.push('Versi English harus diisi subject dan message-nya, atau dikosongkan dua-duanya'); }
             const canSend = reasons.length === 0;
             sendHint.textContent = canSend ? defaultHint : 'Tombol kirim belum aktif: ' + reasons.join('; ') + '. Lengkapi lalu klik "Lihat pratinjau" lagi.';
             sendHint.classList.toggle('text-rose-700', !canSend);

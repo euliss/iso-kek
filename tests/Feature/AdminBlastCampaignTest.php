@@ -42,7 +42,7 @@ class AdminBlastCampaignTest extends TestCase
             ->assertOk()
             ->assertJsonPath('count', 1)
             ->assertJsonPath('recipients.0.email', 'belum@kl.go.id')
-            ->assertJsonPath('email_html', fn (string $html) => str_contains($html, '/und-tamu'));
+            ->assertJsonPath('previews.0.html', fn (string $html) => str_contains($html, '/und-tamu'));
     }
 
     public function test_represented_invitation_is_emailed_through_representative_with_aide_in_cc(): void

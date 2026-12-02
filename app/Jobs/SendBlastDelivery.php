@@ -56,7 +56,8 @@ class SendBlastDelivery implements ShouldQueue
             $mail->cc($delivery->cc);
         }
 
-        $mail->send(new BlastMessage($campaign->subject, $campaign->body, BlastDelivery::placeholderValues($recipient), $campaign->attachments ?? []));
+        $message = $campaign->messageFor(BlastDelivery::languageFor($recipient));
+        $mail->send(new BlastMessage($message['subject'], $message['body'], BlastDelivery::placeholderValues($recipient), $campaign->attachments ?? [], $message['lang']));
 
         $delivery->update(['status' => 'sent', 'error' => null, 'sent_at' => now()]);
     }

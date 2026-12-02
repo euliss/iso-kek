@@ -30,6 +30,16 @@ class BlastDelivery extends Model
         };
     }
 
+    /**
+     * Bahasa yang dipilih penerima (formulir pendaftaran, form undangan, atau kolom Bahasa di Excel).
+     */
+    public static function languageFor(Registration|Invitation|BlastContact $recipient): string
+    {
+        $lang = $recipient instanceof BlastContact ? $recipient->lang : $recipient->emailLang();
+
+        return $lang === 'en' ? 'en' : 'id';
+    }
+
     public static function typeFor(Registration|Invitation|BlastContact $recipient): string
     {
         return match (true) {

@@ -28,6 +28,10 @@
         <details class="pt-2">
             <summary class="cursor-pointer font-bold text-slate-700">Isi pesan</summary>
             <div class="mt-2 whitespace-pre-line rounded-xl bg-slate-50 border border-slate-200 p-3 text-slate-700 break-words">{{ $campaign->body }}</div>
+            @if($campaign->hasEnglishVersion())
+                <div class="mt-3 font-bold text-slate-700">Versi English: {{ $campaign->subject_en }}</div>
+                <div class="mt-1 whitespace-pre-line rounded-xl bg-slate-50 border border-slate-200 p-3 text-slate-700 break-words" lang="en">{{ $campaign->body_en }}</div>
+            @endif
         </details>
         <p class="text-[11px] text-slate-500">"Terkirim" artinya server Gmail menerima email. Email yang memantul (alamat salah/penuh) baru ketahuan dari pemberitahuan di kotak masuk {{ config('mail.from.address') }}.</p>
     </div>
