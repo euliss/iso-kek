@@ -19,7 +19,7 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-  <a href="{{ route('landing') }}#register" class="text-xs font-semibold text-brand-blue hover:underline">&larr; {{ __('form.back') }}</a>
+  <a href="{{ route('landing') }}#register" class="text-xs font-semibold text-brand-blue hover:underline">{{ __('form.back') }}</a>
 
   <h1 class="mt-4 font-display text-2xl sm:text-3xl font-extrabold text-brand-navy">{{ __('form.page_title.' . $type) }}</h1>
   <p class="mt-2 text-sm text-slate-600">{{ __('form.page_intro.' . $type) }}</p>

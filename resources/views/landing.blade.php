@@ -97,7 +97,7 @@
         </div>
 
         <a class="hidden sm:inline-flex items-center gap-2 rounded-xl bg-brand-kv px-4 py-2.5 font-bold text-white hover:bg-brand-kvdeep transition shadow-md shadow-blue-900/15" href="#register">
-          <span data-i18n="btn_register">{{ $t('btn_register') }}</span> <span aria-hidden="true">↗</span>
+          <span data-i18n="btn_register">{{ $t('btn_register') }}</span>
         </a>
       </nav>
     </div>
@@ -125,7 +125,7 @@
 
         <div class="mt-10 lg:mt-14 flex flex-wrap items-center gap-4">
           <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
-            <span data-i18n="btn_register">{{ $t('btn_register') }}</span> <span aria-hidden="true">↗</span>
+            <span data-i18n="btn_register">{{ $t('btn_register') }}</span>
           </a>
           <a class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="#about" data-i18n="btn_explore">{{ $t('btn_explore') }}</a>
         </div>
@@ -347,7 +347,7 @@
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_investor_desc">{{ $t('cat_investor_desc') }}</p>
             </div>
             <a href="{{ route('daftar.show', ['type' => 'investor']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-              <span data-i18n="btn_reg_investor">{{ $t('btn_reg_investor') }}</span> <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg>
+              <span data-i18n="btn_reg_investor">{{ $t('btn_reg_investor') }}</span>
             </a>
           </div>
 
@@ -360,7 +360,7 @@
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_media_desc">{{ $t('cat_media_desc') }}</p>
             </div>
             <a href="{{ route('daftar.show', ['type' => 'media']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-              <span data-i18n="btn_reg_media">{{ $t('btn_reg_media') }}</span> <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg>
+              <span data-i18n="btn_reg_media">{{ $t('btn_reg_media') }}</span>
             </a>
           </div>
 
@@ -373,7 +373,7 @@
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_general_desc">{{ $t('cat_general_desc') }}</p>
             </div>
             <a href="{{ route('daftar.show', ['type' => 'umum']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-              <span data-i18n="btn_reg_general">{{ $t('btn_reg_general') }}</span> <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg>
+              <span data-i18n="btn_reg_general">{{ $t('btn_reg_general') }}</span>
             </a>
           </div>
 
@@ -414,7 +414,7 @@
           <p class="text-xs text-slate-300 mt-1" data-i18n="contact_desc">{{ $t('contact_desc') }}</p>
         </div>
         <a href="mailto:{{ $t('contact_email') }}" class="px-5 py-3 rounded-xl bg-brand-amber hover:bg-amber-400 active:scale-[0.98] text-brand-deep font-bold text-sm transition shrink-0">
-          <span data-i18n="contact_btn">{{ $t('contact_btn') }}</span> <span>↗</span>
+          <span data-i18n="contact_btn">{{ $t('contact_btn') }}</span>
         </a>
       </div>
     </section>

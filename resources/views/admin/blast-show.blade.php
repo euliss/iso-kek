@@ -3,7 +3,7 @@
 @section('title', 'Detail Blasting')
 
 @section('content')
-    <a href="{{ route('admin.blasts.index') }}" class="text-xs font-bold text-blue-700 hover:underline">&larr; Semua blasting</a>
+    <a href="{{ route('admin.blasts.index') }}" class="text-xs font-bold text-blue-700 hover:underline">Semua blasting</a>
 
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-2">
         <h1 class="text-base font-extrabold text-slate-900 break-words">{{ $campaign->subject }}</h1>

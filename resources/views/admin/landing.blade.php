@@ -13,7 +13,7 @@
             <h1 class="text-xl font-extrabold text-slate-900">Tampilan Depan</h1>
             <p class="text-xs text-slate-500 mt-1 max-w-2xl">Ubah isi halaman depan dalam bahasa Indonesia dan English. Perubahan langsung tampil setelah disimpan. Kolom teks yang dikosongkan kembali ke teks awal.</p>
         </div>
-        <a href="{{ route('landing') }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-slate-500">Lihat halaman depan ↗</a>
+        <a href="{{ route('landing') }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-slate-500">Lihat halaman depan</a>
     </div>
 
     <nav class="flex flex-wrap gap-2 text-xs font-bold" aria-label="Bagian tampilan depan">

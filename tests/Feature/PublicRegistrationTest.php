@@ -67,6 +67,11 @@ class PublicRegistrationTest extends TestCase
             ->assertSee('img/og-isbf-2026.jpg', false)
             ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
             ->assertDontSee('Outlook 2027')
+            ->assertSee('Networking Sessions')
+            ->assertDontSee('↗')
+            ->assertDontSee('↓')
+            ->assertDontSee('M7 17L17 7', false)
+            ->assertDontSee('Business Matching')
             ->assertDontSee('Ministerial Perspectives on Investment, Economic Growth');
 
         $this->get('/daftar/investor')->assertOk()

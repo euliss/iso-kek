@@ -54,7 +54,7 @@
 
             <div class="mt-6 pt-5 border-t border-slate-200 text-center">
                 <a href="{{ route('landing') }}" class="text-xs font-semibold text-slate-500 hover:text-[#16256F] transition-colors">
-                    &larr; Kembali ke halaman acara
+                    Kembali ke halaman acara
                 </a>
             </div>
         </div>
