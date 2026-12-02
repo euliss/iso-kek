@@ -52,6 +52,17 @@ class PublicRegistrationTest extends TestCase
             ->assertDontSee('1-on-1');
     }
 
+    public function test_landing_uses_business_forum_name_logo_and_favicon(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('<title>Indonesia SEZ Business Forum 2026</title>', false)
+            ->assertSee('INDONESIA SEZ BUSINESS FORUM')
+            ->assertSee('Unlocking Economic Value, Accelerating Investment')
+            ->assertSee('img/logo-isbf-2026-white.png', false)
+            ->assertSee('/favicon.ico?v=isbf2026', false)
+            ->assertDontSee('Outlook 2027');
+    }
+
     public function test_each_public_form_page_renders(): void
     {
         $this->get('/daftar/investor')->assertOk()->assertSee('Pendaftaran Investor')->assertSee('KEK Industropolis Batang');
@@ -202,7 +213,7 @@ class PublicRegistrationTest extends TestCase
 
         $mail = new RegistrationReceived($registration);
 
-        $this->assertSame('[Indonesia SEZ Outlook 2027] Registration Received, Pending Verification', $mail->envelope()->subject);
+        $this->assertSame('[Indonesia SEZ Business Forum 2026] Registration Received, Pending Verification', $mail->envelope()->subject);
         $html = $mail->render();
         $this->assertStringContainsString('Dear Kenji Sato,', $html);
         $this->assertStringContainsString('being verified by the committee', $html);

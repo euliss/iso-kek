@@ -1,4 +1,4 @@
-# Indonesia SEZ Outlook 2026 - image production
+# Indonesia SEZ Business Forum 2026 - image production
 # FrankenPHP = web server + PHP dalam 1 container (tidak perlu nginx/php-fpm terpisah)
 FROM dunglas/frankenphp:1-php8.4-bookworm
 

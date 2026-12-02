@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>@yield('title') · Indonesia SEZ Outlook 2027</title>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <title>@yield('title') · Indonesia SEZ Business Forum 2026</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#FFFFFF">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -37,7 +38,7 @@
       <a href="{{ route('landing') }}" class="flex items-center gap-3">
         <img src="{{ asset('img/logo-denas-01-sm.png') }}" width="334" height="96" alt="Dewan Nasional KEK" class="h-8 w-auto">
         <span class="h-6 w-px bg-slate-300" aria-hidden="true"></span>
-        <img src="{{ asset('img/logo-iso-2027.png') }}" width="123" height="144" alt="Indonesia SEZ Outlook 2027" class="h-8 w-auto">
+        <img src="{{ asset('img/logo-isbf-2026.png') }}" width="239" height="288" alt="Indonesia SEZ Business Forum 2026" class="h-8 w-auto">
       </a>
       @hasSection('lang_switch')
         @yield('lang_switch')
@@ -48,10 +49,10 @@
   {{-- Strip key visual resmi, sama dengan hero halaman depan --}}
   <div class="bg-brand-blue bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center text-white">
     <div class="max-w-3xl mx-auto flex items-center gap-4 px-4 sm:px-6 py-5">
-      <img src="{{ asset('img/logo-iso-2027-white.png') }}" width="409" height="480" alt="" class="h-14 sm:h-16 w-auto shrink-0">
+      <img src="{{ asset('img/logo-isbf-2026-white.png') }}" width="398" height="480" alt="" class="h-14 sm:h-16 w-auto shrink-0">
       <span class="w-px self-stretch bg-white/70" aria-hidden="true"></span>
       <div class="min-w-0">
-        <p class="font-display text-xl sm:text-2xl font-extrabold leading-none">SEZ OUTLOOK</p>
+        <p class="font-display text-lg sm:text-2xl font-extrabold leading-tight">INDONESIA SEZ BUSINESS FORUM</p>
         <p class="mt-1.5 text-xs sm:text-sm text-blue-100">Jakarta · {{ config('forum.event.date')[($lang ?? 'id') === 'en' ? 1 : 0] }}</p>
       </div>
     </div>

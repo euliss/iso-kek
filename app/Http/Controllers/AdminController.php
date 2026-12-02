@@ -47,7 +47,7 @@ class AdminController extends Controller
             $request->session()->regenerate();
             session(['admin_authenticated' => true]);
 
-            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang di CMS Indonesia SEZ Outlook 2027');
+            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang di CMS Indonesia SEZ Business Forum 2026');
         }
 
         return back()->with('error', 'Kata sandi salah. Silakan coba lagi.');
@@ -294,7 +294,7 @@ class AdminController extends Controller
 
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Data Peserta SEZ 2027');
+        $sheet->setTitle('Data Peserta ISBF 2026');
 
         // Header Styling
         $headers = [
@@ -404,7 +404,7 @@ class AdminController extends Controller
         }
 
         // Output file using Laravel StreamedResponse
-        $fileName = 'Pendaftar_Indonesia_SEZ_Outlook_2027_'.date('Ymd_His').'.xlsx';
+        $fileName = 'Pendaftar_Indonesia_SEZ_Business_Forum_2026_'.date('Ymd_His').'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);

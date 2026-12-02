@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Attendance Confirmation',
-    'intro' => 'Thank you for accepting the invitation to Indonesia SEZ Outlook 2027. Kindly confirm your attendance using this form.',
+    'intro' => 'Thank you for accepting the invitation to Indonesia SEZ Business Forum 2026. Kindly confirm your attendance using this form.',
     'intro_short' => 'This form is completed by the aide or protocol officer to confirm the attendance of VVIP and VIP guests.',
     'already_answered' => 'Previous answer: :status. You may update it using this form.',
     'invitee_data' => 'Invitee details',
@@ -51,22 +51,22 @@ return [
     'thanks_materials' => 'We will send the event materials and recording after the event.',
 
     'email_subject' => [
-        'hadir' => '[Indonesia SEZ Outlook 2027] Attendance Confirmed',
-        'diwakilkan' => '[Indonesia SEZ Outlook 2027] Representative Details Received',
-        'tidak_hadir' => '[Indonesia SEZ Outlook 2027] Thank You for Your Response',
+        'hadir' => '[Indonesia SEZ Business Forum 2026] Attendance Confirmed',
+        'diwakilkan' => '[Indonesia SEZ Business Forum 2026] Representative Details Received',
+        'tidak_hadir' => '[Indonesia SEZ Business Forum 2026] Thank You for Your Response',
     ],
     'email_body' => [
-        'hadir' => 'The committee has verified the attendance confirmation for :name at Indonesia SEZ Outlook 2027. We look forward to welcoming you.',
+        'hadir' => 'The committee has verified the attendance confirmation for :name at Indonesia SEZ Business Forum 2026. We look forward to welcoming you.',
         'diwakilkan' => 'The committee has verified the representative for :name: :rep (:rep_title). The representative will receive a separate confirmation email.',
         'tidak_hadir' => 'Thank you for the response from :name. We appreciate you letting us know and hope to meet on a future occasion.',
     ],
     'email_materials' => 'We will send the event materials and recording after the event.',
-    'curated_subject' => '[Indonesia SEZ Outlook 2027] Representative Attendance Confirmed',
-    'curated_body' => 'The committee has confirmed your attendance as the representative of :name at Indonesia SEZ Outlook 2027.',
+    'curated_subject' => '[Indonesia SEZ Business Forum 2026] Representative Attendance Confirmed',
+    'curated_body' => 'The committee has confirmed your attendance as the representative of :name at Indonesia SEZ Business Forum 2026.',
     'curated_tier' => 'Attendance category',
 
     'change_answer' => 'Change your answer',
-    'received_subject' => '[Indonesia SEZ Outlook 2027] Confirmation Received, Pending Verification',
+    'received_subject' => '[Indonesia SEZ Business Forum 2026] Confirmation Received, Pending Verification',
     'received_body' => 'Thank you. The attendance confirmation for :name has been received and is being verified by the committee. We will send a confirmation email once verification is complete.',
     'online_note' => 'Due to limited venue capacity, attendance has been moved online. We will email the live stream link ahead of the event.',
 ];

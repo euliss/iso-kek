@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Indonesia Special Economic Zone Outlook 2027</title>
-  <meta name="description" content="Ministerial Perspectives on Investment, Economic Growth & Strategic Partnership Signing. Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus.">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <title>Indonesia SEZ Business Forum 2026</title>
+  <meta name="description" content="Indonesia SEZ Business Forum 2026: Unlocking Economic Value, Accelerating Investment &amp; Strengthening Strategic Partnership. Jakarta, 8 Desember 2026. Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus.">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#16256F">
   <link rel="preconnect" href="https://upload.wikimedia.org">
 
@@ -74,7 +75,7 @@
       <a class="flex items-center gap-2 sm:gap-3 font-display shrink-0" href="#top">
         <img src="{{ asset('img/logo-denas-01-sm.png') }}" width="334" height="96" alt="Logo Dewan Nasional KEK" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
         <span class="h-7 w-px bg-slate-300" aria-hidden="true"></span>
-        <img src="{{ asset('img/logo-iso-2027.png') }}" width="123" height="144" alt="Logo Indonesia SEZ Outlook 2027" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
+        <img src="{{ asset('img/logo-isbf-2026.png') }}" width="239" height="288" alt="Logo Indonesia SEZ Business Forum 2026" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
       </a>
 
       <nav class="flex items-center gap-4 sm:gap-6 text-xs font-semibold text-slate-600">
@@ -109,35 +110,19 @@
 
       <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
         <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-12">
-          <img src="{{ asset('img/logo-iso-2027-white.png') }}" width="409" height="480" alt="Logo Indonesia SEZ Outlook 2027" class="h-32 w-auto sm:h-40 lg:h-52 shrink-0 self-start lg:self-center" fetchpriority="high">
+          <img src="{{ asset('img/logo-isbf-2026-white.png') }}" width="398" height="480" alt="Logo Indonesia SEZ Business Forum 2026" class="h-32 w-auto sm:h-40 lg:h-52 shrink-0 self-start lg:self-center" fetchpriority="high">
           <span class="hidden lg:block w-px self-stretch bg-white/80" aria-hidden="true"></span>
 
           <div class="min-w-0">
             <h1 class="font-display font-extrabold tracking-tight leading-none">
-              <span class="sr-only">Indonesia Special Economic Zone Outlook 2027 – </span>
-              <span class="block text-5xl sm:text-6xl lg:text-7xl">SEZ OUTLOOK</span>
+              <span class="block text-4xl sm:text-5xl lg:text-6xl">INDONESIA SEZ BUSINESS FORUM</span>
             </h1>
-            <p class="mt-4 max-w-2xl font-display text-lg sm:text-2xl font-bold leading-snug" data-i18n="hero_subhead">{{ $t('hero_subhead') }}</p>
+            <p class="mt-4 max-w-3xl font-display text-lg sm:text-2xl font-bold italic leading-snug" data-i18n="hero_subhead">{{ $t('hero_subhead') }}</p>
             <p class="mt-3 text-base sm:text-xl text-blue-100" data-i18n="hero_city_date">{{ $t('hero_city_date') }}</p>
           </div>
         </div>
 
-        <div class="mt-10 lg:mt-14 flex flex-wrap gap-3 text-xs text-white">
-          <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/20 font-semibold">
-            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18"/></svg>
-            <span data-i18n="hero_date">{{ $t('hero_date') }}</span>
-          </div>
-          <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/20 font-semibold">
-            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.1-7-11.5a7 7 0 1114 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-            <span data-i18n="hero_venue">{{ $t('hero_venue') }}</span>
-          </div>
-          <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-white/20 font-semibold">
-            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V10m14 11V10M12 3l9 5H3l9-5zM9 21v-7m6 7v-7"/></svg>
-            <span data-i18n="hero_format">{{ $t('hero_format') }}</span>
-          </div>
-        </div>
-
-        <div class="mt-8 flex flex-wrap items-center gap-4">
+        <div class="mt-10 lg:mt-14 flex flex-wrap items-center gap-4">
           <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
             <span data-i18n="btn_register">{{ $t('btn_register') }}</span> <span aria-hidden="true">↗</span>
           </a>
@@ -441,7 +426,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <img src="/img/logo-denas-sm.png" width="136" height="96" alt="Dewan Nasional KEK" class="h-8 w-auto object-contain brightness-0 invert" loading="lazy">
-        <span class="font-bold text-white tracking-wide">INDONESIA SEZ OUTLOOK 2027</span>
+        <span class="font-bold text-white tracking-wide">INDONESIA SEZ BUSINESS FORUM 2026</span>
       </div>
       <p class="text-slate-400 text-center" data-i18n="footer_org">{{ $t('footer_org') }}</p>
       <span>&copy; 2026</span>

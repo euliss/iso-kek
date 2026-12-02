@@ -75,7 +75,7 @@ class AdminBlastContactController extends Controller
 
         return response()->streamDownload(function () use ($spreadsheet): void {
             (new Xlsx($spreadsheet))->save('php://output');
-        }, 'Template_Kontak_Blasting_ISO_2027.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+        }, 'Template_Kontak_Blasting_ISBF_2026.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 
     public function import(Request $request): RedirectResponse

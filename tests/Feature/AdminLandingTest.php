@@ -61,7 +61,7 @@ class AdminLandingTest extends TestCase
             ->assertSee('Keynote dan Enam Sesi Menteri')
             ->assertSee('Airlangga Hartarto')
             ->assertSee('Executive Luncheon &amp; Bilateral Networking', false)
-            ->assertSee('Apa itu Indonesia SEZ Outlook 2027?')
+            ->assertSee('Apa itu Indonesia SEZ Business Forum 2026?')
             ->assertSee('youtube-nocookie.com/embed/yYtU1Z_wDhs', false);
     }
 
@@ -104,7 +104,7 @@ class AdminLandingTest extends TestCase
 
     public function test_reset_returns_a_group_to_initial_texts(): void
     {
-        LandingText::store('hero_date', 'Rabu, 9 Desember 2026', null);
+        LandingText::store('hero_subhead', 'Sub-judul lain', null);
         LandingText::store('sec1_title', 'Judul lain', null);
 
         $this->asAdmin()->post(route('admin.landing.texts.reset', 'hero'))->assertRedirect();

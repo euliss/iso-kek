@@ -166,12 +166,12 @@
                 <div>
                     <label for="subject" class="block font-bold text-slate-700 mb-1">Subjek *</label>
                     <input type="text" id="subject" name="subject" value="{{ old('subject') }}" required maxlength="200" autocomplete="off"
-                        placeholder="[Indonesia SEZ Outlook 2027] Undangan untuk {nama}" class="{{ $input }}" data-audience>
+                        placeholder="[Indonesia SEZ Business Forum 2026] Undangan untuk {nama}" class="{{ $input }}" data-audience>
                 </div>
                 <div>
                     <label for="body" class="block font-bold text-slate-700 mb-1">Isi pesan *</label>
                     <textarea id="body" name="body" rows="11" required maxlength="10000" class="{{ $input }} leading-relaxed" data-audience
-                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Informasi terbaru dapat dilihat melalui tautan berikut:&#10;{link}&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Outlook 2027">{{ old('body') }}</textarea>
+                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Informasi terbaru dapat dilihat melalui tautan berikut:&#10;{link}&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Business Forum 2026">{{ old('body') }}</textarea>
                     <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                         <span>Sisipkan:</span>
                         @foreach(['{nama}', '{jabatan}', '{instansi}', '{link}', '{kode}'] as $tag)

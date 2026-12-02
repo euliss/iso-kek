@@ -155,6 +155,6 @@ class AdminInvitationTest extends TestCase
         $response = $this->asAdmin()->get(route('admin.invitations.export'));
 
         $response->assertOk();
-        $this->assertStringContainsString('Tamu_Undangan_Indonesia_SEZ_Outlook_2027_', $response->headers->get('content-disposition'));
+        $this->assertStringContainsString('Tamu_Undangan_Indonesia_SEZ_Business_Forum_2026_', $response->headers->get('content-disposition'));
     }
 }

@@ -175,7 +175,7 @@ class AdminInvitationController extends Controller
             $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($column))->setAutoSize(true);
         }
 
-        $fileName = 'Tamu_Undangan_Indonesia_SEZ_Outlook_2027_'.now()->format('Ymd_His').'.xlsx';
+        $fileName = 'Tamu_Undangan_Indonesia_SEZ_Business_Forum_2026_'.now()->format('Ymd_His').'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet): void {
             (new Xlsx($spreadsheet))->save('php://output');

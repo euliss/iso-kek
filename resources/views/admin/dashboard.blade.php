@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CMS Dashboard – Indonesia SEZ Outlook 2027</title>
+    <title>CMS Dashboard – Indonesia SEZ Business Forum 2026</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
@@ -16,8 +17,8 @@
             <div class="flex items-center gap-3">
                 <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-01-sm.png" width="334" height="96" alt="Dewan Nasional KEK">
                 <span class="h-7 w-px bg-white/60" aria-hidden="true"></span>
-                <img class="h-9 w-auto object-contain" src="/img/logo-iso-2027-white.png" width="409" height="480" alt="Indonesia SEZ Outlook 2027">
-                <span class="font-extrabold text-xs sm:text-sm tracking-tight text-white uppercase">Indonesia SEZ Outlook 2027 – CMS Panitia</span>
+                <img class="h-9 w-auto object-contain" src="/img/logo-isbf-2026-white.png" width="398" height="480" alt="Indonesia SEZ Business Forum 2026">
+                <span class="font-extrabold text-xs sm:text-sm tracking-tight text-white uppercase">Indonesia SEZ Business Forum 2026 – CMS Panitia</span>
             </div>
 
             <div class="flex items-center gap-4 text-xs font-semibold">
@@ -318,7 +319,7 @@
 
                 <div>
                     <label for="blastSubject" class="block font-bold text-slate-700 uppercase mb-1">Subjek *</label>
-                    <input type="text" id="blastSubject" maxlength="200" placeholder="[Indonesia SEZ Outlook 2027] Informasi untuk {nama}"
+                    <input type="text" id="blastSubject" maxlength="200" placeholder="[Indonesia SEZ Business Forum 2026] Informasi untuk {nama}"
                         class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none">
                 </div>
 
@@ -326,7 +327,7 @@
                     <label for="blastBody" class="block font-bold text-slate-700 uppercase mb-1">Isi Pesan *</label>
                     <textarea id="blastBody" rows="9" maxlength="10000"
                         class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:outline-none leading-relaxed"
-                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Tulis pesan Anda di sini...&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Outlook 2027"></textarea>
+                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Tulis pesan Anda di sini...&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Business Forum 2026"></textarea>
                     <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
                         <span>Sisipkan data peserta:</span>
                         <button type="button" onclick="insertPlaceholder('{nama}')" class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono font-bold border border-blue-100">{nama}</button>

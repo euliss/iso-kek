@@ -1,4 +1,4 @@
-# INDONESIA SEZ OUTLOOK 2026 – MICROSITE & REGISTRATION SYSTEM
+# INDONESIA SEZ BUSINESS FORUM 2026 – MICROSITE & REGISTRATION SYSTEM
 **Sekretariat Jenderal Dewan Nasional Kawasan Ekonomi Khusus (Indonesia SEZ)**
 
 Aplikasi resmi microsite satu halaman (One-Page Landing Page) untuk penyelenggaraan forum investasi tingkat tinggi:
