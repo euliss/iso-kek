@@ -34,11 +34,11 @@ class LandingItemFactory extends Factory
         return $this->state(fn () => [
             'list' => 'speakers',
             'content' => [
-                'badge' => ['id' => 'Sesi 7', 'en' => 'Session 7'],
+                'section' => 'sesi1',
+                'badge' => ['id' => 'Pembicara', 'en' => 'Speaker'],
                 'name' => fake()->name(),
                 'role' => ['id' => 'Menteri Contoh', 'en' => 'Minister of Example'],
                 'topic' => ['id' => 'Topik contoh', 'en' => ''],
-                'featured' => false,
             ],
         ]);
     }

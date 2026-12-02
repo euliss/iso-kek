@@ -16,7 +16,7 @@
     @foreach($fields as $field => $definition)
         @php
             $type = $definition['type'] ?? 'text';
-            $bilingual = ($definition['bilingual'] ?? true) && ! in_array($type, ['checkbox', 'url'], true);
+            $bilingual = ($definition['bilingual'] ?? true) && ! in_array($type, ['checkbox', 'url', 'select'], true);
             $required = $definition['required'] ?? false;
             $maxLength = $definition['max'] ?? 2000;
         @endphp
@@ -25,6 +25,15 @@
                 <input type="checkbox" name="content[{{ $field }}]" value="1" class="rounded border-slate-300"
                     @checked($useOld ? old("content.{$field}") : ($item?->flag($field) ?? false))>
                 {{ $definition['label'] }}
+            </label>
+        @elseif($type === 'select')
+            <label class="block sm:col-span-2">
+                <span class="block font-semibold text-slate-600 mb-1">{{ $definition['label'] }}@if($required) <span class="text-rose-600">*</span>@endif</span>
+                <select name="content[{{ $field }}]" @if($required) required @endif class="{{ $input }} bg-white">
+                    @foreach($definition['options'] as $optionValue => $optionLabel)
+                        <option value="{{ $optionValue }}" @selected($valueFor($field) === (string) $optionValue)>{{ $optionLabel }}</option>
+                    @endforeach
+                </select>
             </label>
         @elseif($bilingual)
             @foreach(['id' => 'Indonesia', 'en' => 'English'] as $lang => $langLabel)

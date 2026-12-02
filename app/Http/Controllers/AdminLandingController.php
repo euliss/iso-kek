@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * CMS tampilan depan: teks per section, serta daftar narasumber, agenda, dan tanya jawab.
@@ -200,6 +201,8 @@ class AdminLandingController extends Controller
 
             if ($type === 'checkbox') {
                 $rules["content.{$field}"] = ['nullable', 'boolean'];
+            } elseif ($type === 'select') {
+                $rules["content.{$field}"] = [($definition['required'] ?? false) ? 'required' : 'nullable', Rule::in(array_keys($definition['options']))];
             } elseif ($type === 'url') {
                 $rules["content.{$field}"] = ['nullable', 'url:http,https', $max];
             } elseif ($definition['bilingual'] ?? true) {

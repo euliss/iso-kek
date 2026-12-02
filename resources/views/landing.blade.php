@@ -127,7 +127,7 @@
           <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
             <span data-i18n="btn_register">{{ $t('btn_register') }}</span>
           </a>
-          <a class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="#about" data-i18n="btn_explore">{{ $t('btn_explore') }}</a>
+          <a class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="#agenda" data-i18n="btn_explore">{{ $t('btn_explore') }}</a>
         </div>
       </div>
     </section>
@@ -200,54 +200,80 @@
         </div>
 
         @php
-          $featuredSpeakers = $speakers->filter(fn ($speaker) => $speaker->flag('featured'));
-          $sessionSpeakers = $speakers->reject(fn ($speaker) => $speaker->flag('featured'));
+          // Kelompok tampilan: opening (foto besar) → panel Sesi 1 → panel Sesi 2 → lainnya → closing (foto besar)
+          $sectionOf = fn ($speaker) => $speaker->text('section') ?: ($speaker->flag('featured') ? 'opening' : 'lainnya');
+          $grouped = $speakers->groupBy($sectionOf);
+          $speakerBlocks = [
+            ['type' => 'featured', 'items' => $grouped->get('opening', collect())],
+            ['type' => 'panel', 'title' => 'session1_title', 'subtitle' => 'session1_subtitle', 'items' => $grouped->get('sesi1', collect())],
+            ['type' => 'panel', 'title' => 'session2_title', 'subtitle' => 'session2_subtitle', 'items' => $grouped->get('sesi2', collect())],
+            ['type' => 'panel', 'title' => null, 'subtitle' => null, 'items' => $grouped->get('lainnya', collect())],
+            ['type' => 'featured', 'items' => $grouped->get('closing', collect())],
+          ];
           $personIcon = '<svg class="w-1/2 h-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M5 20c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>';
         @endphp
 
-        {{-- Keynote: satu baris penuh, foto besar --}}
-        @foreach($featuredSpeakers as $speaker)
-          <article class="mb-4 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm hover:border-brand-kv hover:shadow-md transition flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8">
-            @if($photo = $speaker->photoUrl())
-              <img src="{{ $photo }}" alt="{{ $speaker->text('name') }}" width="176" height="220" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-36 h-44 sm:w-44 sm:h-56 rounded-2xl object-cover object-top border border-slate-200 bg-slate-100 shrink-0">
-            @else
-              <div class="w-36 h-44 sm:w-44 sm:h-56 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0" title="Foto menyusul">{!! $personIcon !!}</div>
-            @endif
-            <div class="min-w-0">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800" data-i18n="item_{{ $speaker->id }}_badge">{{ $speaker->text('badge') }}</span>
-              <h3 class="mt-3 font-display font-extrabold text-xl sm:text-2xl text-brand-navy">{{ $speaker->text('name') }}</h3>
-              <p class="mt-1 text-sm font-semibold text-brand-kv" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</p>
-              @if(filled($speaker->text('topic')))
-                <p class="mt-4 text-sm font-bold text-amber-700 italic" data-i18n="item_{{ $speaker->id }}_topic">{{ $speaker->text('topic') }}</p>
-              @endif
-              @if(filled($speaker->text('description')))
-                <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl" data-i18n="item_{{ $speaker->id }}_description">{{ $speaker->text('description') }}</p>
-              @endif
-            </div>
-          </article>
-        @endforeach
+        <div class="space-y-12">
+          @foreach($speakerBlocks as $block)
+            @continue($block['items']->isEmpty())
 
-        {{-- Pembicara sesi: 4 per baris (satu sesi = satu baris di layar lebar) --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          @foreach($sessionSpeakers as $speaker)
-            <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-brand-kv hover:shadow-md transition">
-              <div @class(['flex items-center gap-4', 'mb-4' => filled($speaker->text('topic')) || filled($speaker->text('description'))])>
-                @if($photo = $speaker->photoUrl())
-                  <img src="{{ $photo }}" alt="{{ $speaker->text('name') }}" width="96" height="128" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-24 h-32 rounded-xl object-cover object-top border border-slate-200 bg-slate-100 shrink-0">
+            @if($block['type'] === 'featured')
+              {{-- Opening & Closing Remarks: satu baris penuh, foto besar --}}
+              <div class="space-y-4">
+                @foreach($block['items'] as $speaker)
+                  <article class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8">
+                    @if($photo = $speaker->photoUrl())
+                      <img src="{{ $photo }}" alt="{{ $speaker->text('name') }}" width="176" height="220" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-36 h-44 sm:w-44 sm:h-56 rounded-2xl object-cover object-top border border-slate-200 bg-slate-100 shrink-0">
+                    @else
+                      <div class="w-36 h-44 sm:w-44 sm:h-56 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0" title="Foto menyusul">{!! $personIcon !!}</div>
+                    @endif
+                    <div class="min-w-0">
+                      <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800" data-i18n="item_{{ $speaker->id }}_badge">{{ $speaker->text('badge') }}</span>
+                      <h3 class="mt-3 font-display font-extrabold text-xl sm:text-2xl text-brand-navy">{{ $speaker->text('name') }}</h3>
+                      <p class="mt-1 text-sm font-semibold text-brand-kv" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</p>
+                      @if(filled($speaker->text('topic')))
+                        <p class="mt-4 text-sm font-bold text-amber-700 italic" data-i18n="item_{{ $speaker->id }}_topic">{{ $speaker->text('topic') }}</p>
+                      @endif
+                      @if(filled($speaker->text('description')))
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl" data-i18n="item_{{ $speaker->id }}_description">{{ $speaker->text('description') }}</p>
+                      @endif
+                    </div>
+                  </article>
+                @endforeach
+              </div>
+            @else
+              {{-- Panel Investment Forum: judul sesi + tema, lalu pembicara dan moderator dalam satu baris --}}
+              <div>
+                @if($block['title'])
+                  <div class="mb-6 text-center">
+                    <h3 class="font-display text-xl sm:text-2xl font-extrabold text-brand-navy" data-i18n="{{ $block['title'] }}">{{ $t($block['title']) }}</h3>
+                    <p class="mt-1 text-sm sm:text-base italic text-slate-600" data-i18n="{{ $block['subtitle'] }}">{{ $t($block['subtitle']) }}</p>
+                  </div>
                 @endif
-                <div class="min-w-0">
-                  <small class="text-xs font-semibold text-slate-500" data-i18n="item_{{ $speaker->id }}_badge">{{ $speaker->text('badge') }}</small>
-                  <h3 class="font-display font-bold text-base text-brand-navy leading-snug">{{ $speaker->text('name') }}</h3>
-                  <span class="mt-0.5 text-xs font-semibold text-brand-kv block" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  @foreach($block['items'] as $speaker)
+                    <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                      <div @class(['flex items-center gap-4', 'mb-4' => filled($speaker->text('topic')) || filled($speaker->text('description'))])>
+                        @if($photo = $speaker->photoUrl())
+                          <img src="{{ $photo }}" alt="{{ $speaker->text('name') }}" width="96" height="128" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-20 h-28 rounded-xl object-cover object-top border border-slate-200 bg-slate-100 shrink-0">
+                        @endif
+                        <div class="min-w-0">
+                          <small @class(['text-xs font-semibold', 'text-amber-700' => $speaker->text('badge') === 'Moderator', 'text-slate-500' => $speaker->text('badge') !== 'Moderator']) data-i18n="item_{{ $speaker->id }}_badge">{{ $speaker->text('badge') }}</small>
+                          <h4 class="font-display font-bold text-base text-brand-navy leading-snug">{{ $speaker->text('name') }}</h4>
+                          <span class="mt-0.5 text-xs font-semibold text-brand-kv block" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</span>
+                        </div>
+                      </div>
+                      @if(filled($speaker->text('topic')))
+                        <p class="text-xs font-bold text-slate-700 italic leading-relaxed" data-i18n="item_{{ $speaker->id }}_topic">{{ $speaker->text('topic') }}</p>
+                      @endif
+                      @if(filled($speaker->text('description')))
+                        <p class="mt-2 text-xs text-slate-600 leading-relaxed" data-i18n="item_{{ $speaker->id }}_description">{{ $speaker->text('description') }}</p>
+                      @endif
+                    </article>
+                  @endforeach
                 </div>
               </div>
-              @if(filled($speaker->text('topic')))
-                <p class="text-xs font-bold text-slate-700 italic leading-relaxed" data-i18n="item_{{ $speaker->id }}_topic">{{ $speaker->text('topic') }}</p>
-              @endif
-              @if(filled($speaker->text('description')))
-                <p class="mt-2 text-xs text-slate-600 leading-relaxed" data-i18n="item_{{ $speaker->id }}_description">{{ $speaker->text('description') }}</p>
-              @endif
-            </article>
+            @endif
           @endforeach
         </div>
       </div>

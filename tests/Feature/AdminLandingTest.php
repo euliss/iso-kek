@@ -37,7 +37,8 @@ class AdminLandingTest extends TestCase
     {
         return array_replace_recursive([
             'content' => [
-                'badge' => ['id' => 'Sesi 7', 'en' => 'Session 7'],
+                'section' => 'sesi2',
+                'badge' => ['id' => 'Pembicara', 'en' => 'Speaker'],
                 'name' => 'Menteri Kelautan',
                 'role' => ['id' => 'Kementerian Kelautan dan Perikanan RI', 'en' => ''],
                 'topic' => ['id' => 'Blue Economy in SEZs', 'en' => ''],
@@ -64,6 +65,9 @@ class AdminLandingTest extends TestCase
             ->assertSee('Investment Forum Sesi 1 – Industrial Path')
             ->assertSee('Seluruh agenda masih bersifat tentatif dan dapat berubah.')
             ->assertSee('Susunan narasumber masih bersifat tentatif dan dapat berubah.')
+            ->assertSee('Sesi 1: Industrial Path')
+            ->assertSee('Building an Integrated Supply Chain Ecosystem in SEZs')
+            ->assertSee('Sesi 2: Emerging Growth Sectors')
             ->assertDontSee('Enam Sesi Menteri')
             ->assertSee('Apa itu Indonesia SEZ Business Forum 2026?')
             ->assertSee('youtube-nocookie.com/embed/yYtU1Z_wDhs', false);
@@ -153,19 +157,28 @@ class AdminLandingTest extends TestCase
         $this->get('/')->assertSee('Apakah ada parkir?')->assertSee('Is parking available?');
     }
 
+    public function test_speaker_section_must_be_a_known_option(): void
+    {
+        $speaker = LandingItem::factory()->speaker()->create();
+
+        $this->asAdmin()->put(route('admin.landing.items.update', $speaker), $this->speakerPayload([
+            'content' => ['section' => 'sesi9'],
+        ]))->assertSessionHasErrorsIn('item'.$speaker->id, 'content.section');
+    }
+
     public function test_admin_can_update_a_speaker_with_photo_and_remove_it(): void
     {
         Storage::fake('public');
         $speaker = LandingItem::factory()->speaker()->create();
 
         $this->asAdmin()->put(route('admin.landing.items.update', $speaker), $this->speakerPayload([
-            'content' => ['featured' => '1'],
+            'content' => ['section' => 'closing'],
             'photo' => $this->portraitPhoto(),
         ]))->assertRedirect()->assertSessionHasNoErrors();
 
         $speaker->refresh();
         $this->assertSame('Menteri Kelautan', $speaker->text('name'));
-        $this->assertTrue($speaker->flag('featured'));
+        $this->assertSame('closing', $speaker->text('section'));
         $this->assertNotNull($speaker->photo_path);
         Storage::disk('public')->assertExists($speaker->photo_path);
         $this->get('/')->assertSee('storage/'.$speaker->photo_path, false);
@@ -174,7 +187,7 @@ class AdminLandingTest extends TestCase
         $this->asAdmin()->put(route('admin.landing.items.update', $speaker), $this->speakerPayload(['remove_photo' => '1']));
 
         $this->assertNull($speaker->refresh()->photo_path);
-        $this->assertFalse($speaker->flag('featured'));
+        $this->assertSame('sesi2', $speaker->text('section'));
         Storage::disk('public')->assertMissing($oldPhoto);
     }
 
