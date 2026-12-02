@@ -117,6 +117,11 @@
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $approvalStyles[$item->approval_status] ?? '' }}">{{ $item->approvalLabel() }}</span>
                         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">/und-{{ $item->linkKey() }}</span>
+                        @if($item->emailLang() === 'en')
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-violet-100 text-violet-800" title="Email & blasting dalam Bahasa Inggris">EN · English</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700" title="Email & blasting dalam Bahasa Indonesia">ID · Indonesia</span>
+                        @endif
                         @if($item->isApproved())
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $tierStyles[$item->tier] ?? '' }}">{{ \App\Models\Invitation::tierLabel($item->tier) }}</span>
                         @endif

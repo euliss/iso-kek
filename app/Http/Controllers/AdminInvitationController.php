@@ -135,7 +135,7 @@ class AdminInvitationController extends Controller
 
         $items = $this->filteredQuery($request)->orderBy('tier')->orderByRaw('protocol_order IS NULL, protocol_order')->get();
 
-        $headers = ['No', 'Verifikasi', 'Link', 'Kategori', 'Tingkat', 'Urutan Protokol', 'Nama', 'Jabatan', 'Instansi', 'Jenis Institusi', 'Email', 'No HP',
+        $headers = ['No', 'Verifikasi', 'Link', 'Kategori', 'Tingkat', 'Urutan Protokol', 'Nama', 'Jabatan', 'Instansi', 'Jenis Institusi', 'Email', 'No HP', 'Bahasa Email',
             'Jawaban', 'Hadir Daring/Luring', 'Pendamping', 'Kebutuhan Khusus', 'Nama Wakil', 'Jabatan Wakil',
             'Peran Wakil', 'Email Wakil', 'HP Wakil', 'Kursi Wakil', 'Ajudan/Protokol', 'HP Ajudan', 'Email Ajudan',
             'Alasan Tidak Hadir', 'Minta Materi', 'Dijawab', 'Diputuskan', 'Catatan Panitia'];
@@ -160,7 +160,7 @@ class AdminInvitationController extends Controller
                 $index + 1, $item->approvalLabel(), '/und-'.$item->linkKey(), $item->categoryLabel(), Invitation::tierLabel($item->tier),
                 $item->protocol_order, $item->full_name, $item->job_title, $item->organization,
                 $item->institution_type ? config("forum.institution_types.{$item->institution_type}.0", $item->institution_type) : '',
-                $item->email, $item->phone, $item->statusLabel(),
+                $item->email, $item->phone, $item->emailLang() === 'en' ? 'English' : 'Indonesia', $item->statusLabel(),
                 in_array($item->rsvp_status, ['hadir', 'diwakilkan'], true) ? ucfirst($item->attendance_mode) : '',
                 $item->companions_count, $needs->implode(', '),
                 $item->rep_name, $item->rep_job_title, $item->rep_role, $item->rep_email, $item->rep_phone,

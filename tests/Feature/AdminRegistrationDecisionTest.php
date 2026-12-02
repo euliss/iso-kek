@@ -137,4 +137,17 @@ class AdminRegistrationDecisionTest extends TestCase
             ->assertSee('Alihkan ke daring')
             ->assertDontSee('Tolak terpilih');
     }
+
+    public function test_dashboard_shows_email_language_of_each_registrant(): void
+    {
+        $this->registration('indo@example.com');
+        $this->registration('asing@example.com')->update(['email_lang' => 'en']);
+
+        $this->withSession(['admin_authenticated' => true])
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Bahasa')
+            ->assertSee('ID · Indonesia')
+            ->assertSee('EN · English');
+    }
 }

@@ -164,6 +164,7 @@
                             <th class="py-3 px-4">Instansi & Jabatan</th>
                             <th class="py-3 px-4">Kategori / Sektor</th>
                             <th class="py-3 px-4">Kehadiran</th>
+                            <th class="py-3 px-4">Bahasa</th>
                             <th class="py-3 px-4">Status Verifikasi</th>
                             <th class="py-3 px-4 text-center">Check-in Onsite</th>
                             <th class="py-3 px-4 text-right">Aksi</th>
@@ -215,6 +216,13 @@
                                         {{ $item->attendance_type }}
                                     </span>
                                 </td>
+                                <td class="py-3 px-4 whitespace-nowrap">
+                                    @if($item->emailLang() === 'en')
+                                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-violet-100 text-violet-800" title="Email & blasting dalam Bahasa Inggris">EN · English</span>
+                                    @else
+                                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700" title="Email & blasting dalam Bahasa Indonesia">ID · Indonesia</span>
+                                    @endif
+                                </td>
                                 <td class="py-3 px-4">
                                     @php
                                         $statusStyle = match ($item->status) {
@@ -258,7 +266,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="py-8 text-center text-slate-400">
+                                <td colspan="11" class="py-8 text-center text-slate-400">
                                     Belum ada data pendaftar yang cocok dengan filter.
                                 </td>
                             </tr>

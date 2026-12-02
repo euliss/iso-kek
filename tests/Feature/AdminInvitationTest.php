@@ -43,6 +43,17 @@ class AdminInvitationTest extends TestCase
             ->assertSee('Alihkan ke daring');
     }
 
+    public function test_index_shows_email_language_of_each_guest(): void
+    {
+        Invitation::factory()->create(['full_name' => 'Tamu Asing', 'email_lang' => 'en']);
+        Invitation::factory()->create(['full_name' => 'Tamu Lokal', 'email_lang' => 'id']);
+
+        $this->asAdmin()->get(route('admin.invitations.index'))
+            ->assertOk()
+            ->assertSee('EN · English')
+            ->assertSee('ID · Indonesia');
+    }
+
     public function test_approving_sets_category_and_tier_and_sends_confirmation_once(): void
     {
         Mail::fake();
