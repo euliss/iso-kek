@@ -20,7 +20,29 @@ class BlastCampaign extends Model
 
     public const MAX_RECIPIENTS = 500;
 
+    /**
+     * Batas lampiran: jumlah file, ukuran per file (KB), dan total (KB). Gmail menolak email di atas 25 MB.
+     */
+    public const MAX_ATTACHMENTS = 3;
+
+    public const MAX_ATTACHMENT_KB = 5120;
+
+    public const MAX_ATTACHMENTS_TOTAL_KB = 10240;
+
+    /**
+     * @var array<int, string>
+     */
+    public const ATTACHMENT_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png'];
+
     protected $guarded = ['id'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['attachments' => 'array'];
+    }
 
     public function deliveries(): HasMany
     {
@@ -31,13 +53,15 @@ class BlastCampaign extends Model
      * Buat kampanye, catat penerima, lalu antrekan pengiriman (setelah transaksi tersimpan).
      *
      * @param  Collection<int, Registration|Invitation|BlastContact>  $recipients
+     * @param  array<int, array{path: string, name: string, size: int, mime: string}>  $attachments
      */
-    public static function launch(string $subject, string $body, string $audience, Collection $recipients): self
+    public static function launch(string $subject, string $body, string $audience, Collection $recipients, array $attachments = []): self
     {
-        return DB::transaction(function () use ($subject, $body, $audience, $recipients): self {
+        return DB::transaction(function () use ($subject, $body, $audience, $recipients, $attachments): self {
             $campaign = self::create([
                 'subject' => $subject,
                 'body' => $body,
+                'attachments' => $attachments === [] ? null : array_values($attachments),
                 'audience' => $audience,
                 'total' => $recipients->count(),
             ]);

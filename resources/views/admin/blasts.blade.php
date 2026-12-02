@@ -87,7 +87,7 @@
         @endif
     </section>
 
-    <form method="POST" action="{{ route('admin.blasts.send') }}" id="blastForm" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <form method="POST" action="{{ route('admin.blasts.send') }}" id="blastForm" enctype="multipart/form-data" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         @csrf
         <input type="hidden" name="confirm_count" id="confirmCount" value="">
 
@@ -180,6 +180,25 @@
                     </div>
                     <p class="mt-1 text-[11px] text-slate-500"><code>{link}</code> = link konfirmasi bersama sesuai kelompok tamu (/und-vip atau /und-tamu; untuk kontak Excel mengikuti kolom Link &amp; Bahasa). <code>{kode}</code> = kode registrasi pendaftar publik.</p>
                 </div>
+                <div>
+                    <label for="attachments" class="block font-bold text-slate-700 mb-1">Lampiran <span class="font-normal text-slate-500">(opsional)</span></label>
+                    @if(count($stagedAttachments))
+                        <ul class="mb-2 divide-y divide-slate-100 rounded-xl border border-slate-200" aria-label="Lampiran terpasang">
+                            @foreach($stagedAttachments as $file)
+                                <li class="flex items-center justify-between gap-3 px-3 py-2">
+                                    <span class="min-w-0 break-words"><span class="font-semibold text-slate-800" data-staged-attachment>{{ $file['name'] }}</span> <span class="text-slate-500 tabular-nums">({{ number_format($file['size'] / 1048576, 1, ',', '.') }} MB)</span></span>
+                                    <label class="shrink-0 inline-flex items-center gap-1.5 font-bold text-rose-700">
+                                        <input type="checkbox" name="remove_attachments[]" value="{{ $file['path'] }}" class="{{ $check }}" data-remove-attachment data-audience> Hapus
+                                    </label>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    <input type="file" id="attachments" name="attachments[]" multiple aria-describedby="attachmentsHint" data-audience
+                        accept="{{ collect(\App\Models\BlastCampaign::ATTACHMENT_EXTENSIONS)->map(fn ($ext) => '.'.$ext)->implode(',') }}"
+                        class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:font-bold file:text-blue-800 hover:file:bg-blue-100">
+                    <p id="attachmentsHint" class="mt-1 text-[11px] text-slate-500">Maks. {{ \App\Models\BlastCampaign::MAX_ATTACHMENTS }} file (PDF, Word, Excel, PowerPoint, JPG, PNG), {{ \App\Models\BlastCampaign::MAX_ATTACHMENT_KB / 1024 }} MB per file, total {{ \App\Models\BlastCampaign::MAX_ATTACHMENTS_TOTAL_KB / 1024 }} MB. Lampiran ikut ke setiap penerima; untuk file besar, lebih baik kirim link Google Drive di isi pesan. File yang sudah dipilih tetap tersimpan setelah "Kirim uji".</p>
+                </div>
             </fieldset>
 
             {{-- 3. Kirim --}}
@@ -199,6 +218,7 @@
             <h2 id="previewTitle" class="text-sm font-extrabold text-slate-900">Pratinjau</h2>
             <div id="previewStatus" role="status" aria-live="polite" class="text-slate-500">Atur penerima dan pesan, lalu klik "Lihat pratinjau".</div>
             <ul id="previewWarnings" class="space-y-1 text-amber-800"></ul>
+            <p id="previewAttachments" class="hidden text-slate-700"></p>
             <div id="previewRecipients" class="hidden max-h-56 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100"></div>
             <div id="previewEmail" class="hidden">
                 <div class="font-bold text-slate-700 mb-1">Contoh email untuk penerima pertama</div>
@@ -302,6 +322,15 @@
             warnings.innerHTML = '';
             const data = new FormData(form);
             data.delete('test');
+            data.delete('attachments[]'); // file tidak perlu di-upload hanya untuk pratinjau
+
+            const attachmentNames = Array.from(document.querySelectorAll('[data-staged-attachment]'))
+                .filter(function (item) { return !item.closest('li').querySelector('[data-remove-attachment]').checked; })
+                .map(function (item) { return item.textContent; })
+                .concat(Array.from(document.getElementById('attachments').files).map(function (file) { return file.name; }));
+            const attachmentsInfo = document.getElementById('previewAttachments');
+            attachmentsInfo.textContent = attachmentNames.length ? '📎 Lampiran (' + attachmentNames.length + '): ' + attachmentNames.join(', ') : '';
+            attachmentsInfo.classList.toggle('hidden', attachmentNames.length === 0);
 
             let response;
             try {

@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -14,11 +15,13 @@ class BlastMessage extends Mailable
 {
     /**
      * @param  array<string, string>  $values  Pengganti placeholder, mis. ['{nama}' => 'Budi']
+     * @param  array<int, array{path: string, name: string, size?: int, mime?: string}>  $files  Lampiran di disk local
      */
     public function __construct(
         public string $subjectTemplate,
         public string $bodyTemplate,
         public array $values = [],
+        public array $files = [],
     ) {}
 
     /**
@@ -48,6 +51,18 @@ class BlastMessage extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(subject: self::personalize($this->subjectTemplate, $this->values));
+    }
+
+    /**
+     * @return array<int, Attachment>
+     */
+    public function attachments(): array
+    {
+        return array_map(function (array $file): Attachment {
+            $attachment = Attachment::fromStorageDisk('local', $file['path'])->as($file['name']);
+
+            return isset($file['mime']) ? $attachment->withMime($file['mime']) : $attachment;
+        }, $this->files);
     }
 
     public function content(): Content

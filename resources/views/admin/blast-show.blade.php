@@ -8,6 +8,9 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-2">
         <h1 class="text-base font-extrabold text-slate-900 break-words">{{ $campaign->subject }}</h1>
         <div class="text-slate-500">{{ $campaign->created_at->format('d M Y H:i') }} · {{ $campaign->audience }}</div>
+        @if($campaign->attachments)
+            <div class="text-slate-700 break-words">📎 Lampiran: {{ collect($campaign->attachments)->pluck('name')->implode(', ') }}</div>
+        @endif
         <div class="flex flex-wrap items-center gap-4 pt-2 tabular-nums">
             <span class="font-bold text-emerald-700">{{ $counts['sent'] }} terkirim</span>
             <span class="text-slate-600">{{ $counts['queued'] }} menunggu</span>

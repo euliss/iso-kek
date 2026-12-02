@@ -17,15 +17,23 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Blasting email per kategori & status, atau ke kontak hasil impor Excel:
- * pratinjau, kirim uji, konfirmasi, log per penerima, kirim ulang yang gagal.
+ * pratinjau, kirim uji, konfirmasi, log per penerima, kirim ulang yang gagal, lampiran file.
  */
 class AdminBlastController extends Controller
 {
+    /**
+     * Lampiran yang sudah di-upload tapi belum dikirim disimpan di sesi, supaya tidak perlu dipilih ulang
+     * setelah "Kirim uji" atau saat ada isian yang salah.
+     */
+    private const ATTACHMENT_SESSION_KEY = 'blast_attachments';
+
     /**
      * Status undangan yang bisa difilter.
      *
@@ -52,6 +60,7 @@ class AdminBlastController extends Controller
             'categories' => config('forum.invitation_categories'),
             'invitationStatuses' => self::INVITATION_STATUSES,
             'publicTypes' => ['investor' => 'Investor', 'media' => 'Media', 'umum' => 'Umum'],
+            'stagedAttachments' => session(self::ATTACHMENT_SESSION_KEY, []),
             'contactLists' => BlastContact::query()
                 ->selectRaw("list_name, COUNT(*) as total, SUM(CASE WHEN link = 'vip' THEN 1 ELSE 0 END) as vip, SUM(CASE WHEN link = 'tamu' THEN 1 ELSE 0 END) as tamu, SUM(CASE WHEN lang = 'en' THEN 1 ELSE 0 END) as english, MAX(updated_at) as last_import")
                 ->groupBy('list_name')
@@ -114,6 +123,8 @@ class AdminBlastController extends Controller
             return redirect()->route('admin.login');
         }
 
+        $attachments = $this->stageAttachments($request);
+
         $validated = $request->validate($this->audienceRules() + [
             'subject' => ['required', 'string', 'max:200'],
             'body' => ['required', 'string', 'max:10000'],
@@ -131,7 +142,7 @@ class AdminBlastController extends Controller
             $committee = config('mail.from.address');
 
             try {
-                Mail::to($committee)->send(new BlastMessage($validated['subject'], $validated['body'], BlastDelivery::placeholderValues($recipients->first())));
+                Mail::to($committee)->send(new BlastMessage($validated['subject'], $validated['body'], BlastDelivery::placeholderValues($recipients->first()), $attachments));
             } catch (\Throwable $e) {
                 Log::error('Blast test email failed: '.$e->getMessage());
 
@@ -150,8 +161,9 @@ class AdminBlastController extends Controller
             return back()->withInput()->withErrors(['source' => "Jumlah penerima berubah menjadi {$recipients->count()}. Lihat pratinjau lagi, lalu kirim."]);
         }
 
-        $campaign = BlastCampaign::launch($validated['subject'], $validated['body'], $this->audienceLabel($validated), $recipients);
-        Log::info("Blast campaign {$campaign->id} queued: {$campaign->total} recipients.");
+        $campaign = BlastCampaign::launch($validated['subject'], $validated['body'], $this->audienceLabel($validated), $recipients, $attachments);
+        $request->session()->forget(self::ATTACHMENT_SESSION_KEY);
+        Log::info("Blast campaign {$campaign->id} queued: {$campaign->total} recipients, ".count($attachments).' attachment(s).');
 
         return redirect()->route('admin.blasts.show', $campaign)
             ->with('success', "{$campaign->total} email masuk antrean. Halaman ini menampilkan status setiap penerima.");
@@ -184,6 +196,58 @@ class AdminBlastController extends Controller
         }
 
         return back()->with('success', "{$failed->count()} email yang gagal dikirim ulang.");
+    }
+
+    /**
+     * Simpan lampiran baru ke disk local, buang yang dicentang "hapus", lalu catat daftarnya di sesi.
+     *
+     * @return array<int, array{path: string, name: string, size: int, mime: string}>
+     */
+    private function stageAttachments(Request $request): array
+    {
+        $request->validate([
+            'attachments' => ['nullable', 'array', 'max:'.BlastCampaign::MAX_ATTACHMENTS],
+            'attachments.*' => ['file', 'max:'.BlastCampaign::MAX_ATTACHMENT_KB, 'extensions:'.implode(',', BlastCampaign::ATTACHMENT_EXTENSIONS)],
+            'remove_attachments' => ['nullable', 'array'],
+            'remove_attachments.*' => ['string'],
+        ], [], ['attachments' => 'Lampiran', 'attachments.*' => 'Lampiran']);
+
+        $removed = $request->input('remove_attachments', []);
+        [$dropped, $staged] = collect($request->session()->get(self::ATTACHMENT_SESSION_KEY, []))
+            ->partition(fn (array $file): bool => in_array($file['path'], $removed, true));
+        $staged = $staged->values();
+
+        $uploads = $request->file('attachments', []);
+        $totalKb = ($staged->sum('size') + collect($uploads)->sum(fn ($file) => $file->getSize())) / 1024;
+
+        if ($staged->count() + count($uploads) > BlastCampaign::MAX_ATTACHMENTS || $totalKb > BlastCampaign::MAX_ATTACHMENTS_TOTAL_KB) {
+            $request->session()->put(self::ATTACHMENT_SESSION_KEY, $staged->all());
+
+            throw ValidationException::withMessages([
+                'attachments' => 'Maksimal '.BlastCampaign::MAX_ATTACHMENTS.' lampiran dengan total '.(BlastCampaign::MAX_ATTACHMENTS_TOTAL_KB / 1024).' MB. Untuk file besar, kirim link Google Drive di isi pesan.',
+            ]);
+        }
+
+        foreach ($uploads as $file) {
+            $name = Str::limit(preg_replace('/[^\pL\pN ._()-]+/u', '_', $file->getClientOriginalName()) ?: 'lampiran', 150, '');
+            $path = $file->storeAs('blast-attachments/'.Str::uuid(), $name, 'local');
+
+            $staged->push([
+                'path' => $path,
+                'name' => $name,
+                'size' => (int) $file->getSize(),
+                'mime' => (string) ($file->getMimeType() ?: 'application/octet-stream'),
+            ]);
+        }
+
+        // Hanya file milik sesi ini yang boleh dihapus, bukan path sembarang dari form
+        foreach ($dropped as $file) {
+            Storage::disk('local')->delete($file['path']);
+        }
+
+        $request->session()->put(self::ATTACHMENT_SESSION_KEY, $staged->all());
+
+        return $staged->all();
     }
 
     /**

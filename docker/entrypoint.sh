@@ -16,6 +16,7 @@ fi
 mkdir -p database/data \
     storage/logs \
     storage/app/public \
+    storage/app/private/blast-attachments \
     storage/framework/cache/data \
     storage/framework/sessions \
     storage/framework/views \
