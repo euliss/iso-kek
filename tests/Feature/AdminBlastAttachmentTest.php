@@ -8,6 +8,7 @@ use App\Models\BlastCampaign;
 use App\Models\Invitation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -60,7 +61,7 @@ class AdminBlastAttachmentTest extends TestCase
         (new SendBlastDelivery($campaign->deliveries()->sole()))->handle();
 
         Mail::assertSent(BlastMessage::class, fn (BlastMessage $mail) => $mail->hasTo('pejabat@kl.go.id')
-            && $mail->hasAttachmentFromStorageDisk('local', $file['path'], 'Rundown ISBF 2026.pdf'));
+            && $mail->hasAttachment(Attachment::fromStorageDisk('local', $file['path'])->as('Rundown ISBF 2026.pdf')->withMime('application/pdf')));
 
         $this->asAdmin()->get(route('admin.blasts.show', $campaign))->assertSee('Rundown ISBF 2026.pdf');
     }
