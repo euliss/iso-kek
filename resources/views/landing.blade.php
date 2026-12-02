@@ -250,24 +250,26 @@
                     <p class="mt-1 text-sm sm:text-base italic text-slate-600" data-i18n="{{ $block['subtitle'] }}">{{ $t($block['subtitle']) }}</p>
                   </div>
                 @endif
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="flex flex-wrap justify-center gap-y-10">
                   @foreach($block['items'] as $speaker)
-                    <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-                      <div @class(['flex items-center gap-4', 'mb-4' => filled($speaker->text('topic')) || filled($speaker->text('description'))])>
-                        @if($photo = $speaker->photoUrl())
-                          <img src="{{ $photo }}" alt="{{ $speaker->text('name') }}" width="96" height="128" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-20 h-28 rounded-xl object-cover object-top border border-slate-200 bg-slate-100 shrink-0">
-                        @endif
-                        <div class="min-w-0">
-                          <small @class(['text-xs font-semibold', 'text-amber-700' => $speaker->text('badge') === 'Moderator', 'text-slate-500' => $speaker->text('badge') !== 'Moderator']) data-i18n="item_{{ $speaker->id }}_badge">{{ $speaker->text('badge') }}</small>
-                          <h4 class="font-display font-bold text-base text-brand-navy leading-snug">{{ $speaker->text('name') }}</h4>
-                          <span class="mt-0.5 text-xs font-semibold text-brand-kv block" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</span>
-                        </div>
-                      </div>
+                    @php
+                      $isModerator = $speaker->text('badge') === 'Moderator';
+                    @endphp
+                    <article class="w-1/2 sm:w-1/3 lg:w-1/5 px-2 flex flex-col items-center text-center">
+                      {{-- Foto bulat di atas, lalu nama dan jabatan --}}
+                      @if($photo = $speaker->photoUrl())
+                        <img src="{{ $photo }}" alt="{{ $speaker->text('name') }}" width="144" height="144" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover object-top bg-slate-100 ring-4 ring-white outline outline-2 outline-offset-2 outline-brand-kv/70 shadow-md">
+                      @else
+                        <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white text-slate-400 flex items-center justify-center ring-4 ring-white outline outline-2 outline-offset-2 outline-brand-kv/40" title="Foto menyusul">{!! $personIcon !!}</div>
+                      @endif
+                      <h4 class="mt-4 font-display font-bold text-sm sm:text-base text-brand-navy leading-snug break-words">{{ $speaker->text('name') }}</h4>
+                      <p class="mt-1 text-xs italic text-slate-600 leading-relaxed" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</p>
+                      <span @class(['mt-2 text-[11px] font-semibold uppercase tracking-wide', 'text-amber-700' => $isModerator, 'text-slate-500' => ! $isModerator]) data-i18n="item_{{ $speaker->id }}_badge">{{ $speaker->text('badge') }}</span>
                       @if(filled($speaker->text('topic')))
-                        <p class="text-xs font-bold text-slate-700 italic leading-relaxed" data-i18n="item_{{ $speaker->id }}_topic">{{ $speaker->text('topic') }}</p>
+                        <p class="mt-2 text-xs font-bold text-slate-700 italic leading-relaxed" data-i18n="item_{{ $speaker->id }}_topic">{{ $speaker->text('topic') }}</p>
                       @endif
                       @if(filled($speaker->text('description')))
-                        <p class="mt-2 text-xs text-slate-600 leading-relaxed" data-i18n="item_{{ $speaker->id }}_description">{{ $speaker->text('description') }}</p>
+                        <p class="mt-1 text-xs text-slate-600 leading-relaxed" data-i18n="item_{{ $speaker->id }}_description">{{ $speaker->text('description') }}</p>
                       @endif
                     </article>
                   @endforeach
