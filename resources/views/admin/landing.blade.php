@@ -115,7 +115,7 @@
             <article id="item-{{ $item->id }}" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs scroll-mt-32">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 class="text-sm font-extrabold text-slate-900 min-w-0 break-words">
-                        <span class="text-slate-400 tabular-nums">{{ $loop->iteration }}.</span> {{ $item->text($titleField) }}
+                        <span class="text-slate-400 tabular-nums">{{ $loop->iteration }}.</span> {{ $item->text($titleField) }}@if($listKey === 'speakers' && filled($item->text('role')))<span class="font-normal text-slate-500"> · {{ $item->text('role') }}</span>@endif
                     </h2>
                     <div class="flex items-center gap-2">
                         @foreach(['up' => ['↑', 'Naikkan', $loop->first], 'down' => ['↓', 'Turunkan', $loop->last]] as $direction => [$arrow, $moveLabel, $disabled])

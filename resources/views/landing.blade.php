@@ -230,7 +230,9 @@
                     <div class="min-w-0">
                       <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800" data-i18n="item_{{ $speaker->id }}_badge">{{ $speaker->text('badge') }}</span>
                       <h3 class="mt-3 font-display font-extrabold text-xl sm:text-2xl text-brand-navy">{{ $speaker->text('name') }}</h3>
-                      <p class="mt-1 text-sm font-semibold text-brand-kv" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</p>
+                      @if(filled($speaker->text('role')))
+                        <p class="mt-1 text-sm font-semibold text-brand-kv" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</p>
+                      @endif
                       @if(filled($speaker->text('topic')))
                         <p class="mt-4 text-sm font-bold text-amber-700 italic" data-i18n="item_{{ $speaker->id }}_topic">{{ $speaker->text('topic') }}</p>
                       @endif
@@ -263,7 +265,9 @@
                         <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white text-slate-400 flex items-center justify-center ring-4 ring-white outline outline-2 outline-offset-2 outline-brand-kv/40" title="Foto menyusul">{!! $personIcon !!}</div>
                       @endif
                       <h4 class="mt-4 font-display font-bold text-sm sm:text-base text-brand-navy leading-snug break-words">{{ $speaker->text('name') }}</h4>
-                      <p class="mt-1 text-xs italic text-slate-600 leading-relaxed" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</p>
+                      @if(filled($speaker->text('role')))
+                        <p class="mt-1 text-xs italic text-slate-600 leading-relaxed" data-i18n="item_{{ $speaker->id }}_role">{{ $speaker->text('role') }}</p>
+                      @endif
                       <span @class(['mt-2 text-[11px] font-semibold uppercase tracking-wide', 'text-amber-700' => $isModerator, 'text-slate-500' => ! $isModerator]) data-i18n="item_{{ $speaker->id }}_badge">{{ $speaker->text('badge') }}</span>
                       @if(filled($speaker->text('topic')))
                         <p class="mt-2 text-xs font-bold text-slate-700 italic leading-relaxed" data-i18n="item_{{ $speaker->id }}_topic">{{ $speaker->text('topic') }}</p>
@@ -324,11 +328,11 @@
           </div>
           <div class="bg-white/10 backdrop-blur-md rounded-2xl p-7 border border-white/20 flex flex-col justify-between">
             <div>
-              <div class="text-4xl font-black text-amber-300 font-display">{{ $t('sec4_box_count') }} <span class="text-base font-bold text-white tracking-normal" data-i18n="sec4_box_count_label">{{ $t('sec4_box_count_label') }}</span></div>
+              <div class="text-4xl font-black text-white font-display">{{ $t('sec4_box_count') }} <span class="text-base font-bold text-white tracking-normal" data-i18n="sec4_box_count_label">{{ $t('sec4_box_count_label') }}</span></div>
               <h3 class="mt-3 font-display text-lg font-bold text-white" data-i18n="sec4_box_title">{{ $t('sec4_box_title') }}</h3>
               <p class="mt-3 text-xs leading-relaxed text-slate-200" data-i18n="sec4_box_desc">{{ $t('sec4_box_desc') }}</p>
             </div>
-            <a href="{{ $t('sec4_box_url') }}" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-2 text-xs font-extrabold text-amber-300 hover:text-amber-200 hover:underline">
+            <a href="{{ $t('sec4_box_url') }}" target="_blank" rel="noopener" class="mt-6 self-start inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
               <span data-i18n="sec4_box_link">{{ $t('sec4_box_link') }}</span>
             </a>
           </div>
@@ -437,11 +441,11 @@
     <section class="bg-brand-kvdeep py-12 text-white">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <span class="text-sm font-semibold text-brand-amber" data-i18n="contact_tag">{{ $t('contact_tag') }}</span>
+          <span class="text-sm font-semibold text-blue-200" data-i18n="contact_tag">{{ $t('contact_tag') }}</span>
           <h2 class="font-display font-bold text-xl sm:text-2xl mt-1" data-i18n="contact_title">{{ $t('contact_title') }}</h2>
           <p class="text-xs text-slate-300 mt-1" data-i18n="contact_desc">{{ $t('contact_desc') }}</p>
         </div>
-        <a href="mailto:{{ $t('contact_email') }}" class="px-5 py-3 rounded-xl bg-brand-amber hover:bg-amber-400 active:scale-[0.98] text-brand-deep font-bold text-sm transition shrink-0">
+        <a href="mailto:{{ $t('contact_email') }}" class="shrink-0 inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
           <span data-i18n="contact_btn">{{ $t('contact_btn') }}</span>
         </a>
       </div>

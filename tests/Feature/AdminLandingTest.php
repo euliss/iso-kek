@@ -62,10 +62,10 @@ class AdminLandingTest extends TestCase
             ->assertSee('Opening Remarks dan Dua Sesi Investment Forum')
             ->assertSee('Airlangga Hartarto')
             ->assertSee('KEK Industropolis Batang')
-            ->assertSee('Investment Forum Sesi 1 – Industrial Path')
+            ->assertSee('Investment Forum Sesi 1 – Industrial Sector')
             ->assertSee('Seluruh agenda masih bersifat tentatif dan dapat berubah.')
             ->assertSee('Susunan narasumber masih bersifat tentatif dan dapat berubah.')
-            ->assertSee('Sesi 1: Industrial Path')
+            ->assertSee('Sesi 1: Industrial Sector')
             ->assertSee('Building an Integrated Supply Chain Ecosystem in SEZs')
             ->assertSee('Sesi 2: Emerging Growth Sectors')
             ->assertDontSee('Enam Sesi Menteri')
@@ -155,6 +155,29 @@ class AdminLandingTest extends TestCase
         $this->assertSame('Ya, di basement hotel.', $faq->text('answer', 'en'));
 
         $this->get('/')->assertSee('Apakah ada parkir?')->assertSee('Is parking available?');
+    }
+
+    public function test_placeholder_migration_keeps_cms_edits(): void
+    {
+        LandingItem::query()->where('list', 'speakers')->delete();
+        $default = LandingItem::factory()->speaker()->create(['content' => [
+            'section' => 'sesi1', 'badge' => ['id' => 'Pembicara', 'en' => 'Speaker'], 'name' => 'KEK Kendal',
+            'role' => ['id' => 'Perwakilan BUPP · Jawa Tengah', 'en' => 'Developer representative · Central Java'],
+        ]]);
+        $moderator = LandingItem::factory()->speaker()->create(['content' => [
+            'section' => 'sesi1', 'badge' => ['id' => 'Moderator', 'en' => 'Moderator'], 'name' => 'Perwakilan Setjen Dewan Nasional KEK / Kemenko Perekonomian',
+            'role' => ['id' => 'Nama menyusul', 'en' => 'Name to be confirmed'],
+        ]]);
+        $edited = LandingItem::factory()->speaker()->create(['content' => [
+            'section' => 'sesi2', 'badge' => ['id' => 'Pembicara', 'en' => 'Speaker'], 'name' => 'Budi Santoso',
+            'role' => ['id' => 'Direktur Utama KEK Nongsa', 'en' => ''],
+        ]]);
+
+        (require database_path('migrations/2026_12_02_700000_update_panel_speaker_placeholders.php'))->up();
+
+        $this->assertSame(['Nama', 'KEK Kendal'], [$default->refresh()->text('name'), $default->text('role')]);
+        $this->assertSame(['Nama', ''], [$moderator->refresh()->text('name'), $moderator->text('role')]);
+        $this->assertSame(['Budi Santoso', 'Direktur Utama KEK Nongsa'], [$edited->refresh()->text('name'), $edited->text('role')]);
     }
 
     public function test_speaker_section_must_be_a_known_option(): void
