@@ -77,8 +77,10 @@ class PublicRegistrationController extends Controller
         $email = strtolower(trim($validated['email']));
 
         // Satu email = satu orang: tamu undangan (atau wakilnya) tidak mendaftar ulang lewat formulir publik.
-        // Email ajudan boleh: ajudan/pendamping VIP memang mendaftar sendiri lewat Pendaftaran Umum.
-        if (Invitation::query()->where('email', $email)->orWhere('rep_email', $email)->exists()) {
+        // Pengecualian: pendamping/ajudan yang mendaftar lewat link khusus tamu VIP boleh memakai email tamu atau wakilnya.
+        $linkHost = $type === 'umum' ? $this->companionHost($request->input('companion_token')) : null;
+        $sharesHostEmail = $linkHost !== null && in_array($email, array_map('strtolower', array_filter([$linkHost->email, $linkHost->rep_email])), true);
+        if (! $sharesHostEmail && Invitation::query()->where('email', $email)->orWhere('rep_email', $email)->exists()) {
             return back()->withInput()->withErrors(['email' => __('form.email_is_invitation')]);
         }
 

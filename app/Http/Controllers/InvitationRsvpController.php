@@ -73,11 +73,14 @@ class InvitationRsvpController extends Controller
         // /und-vip: email tamu yang bersangkutan, kecuali diwakilkan (kontak memakai email wakil)
         $ownContact = ! $short || $answer !== 'diwakilkan';
 
-        // Satu email = satu orang: email yang sudah dipakai di formulir pendaftaran publik tidak didaftarkan lagi
-        if ($ownContact && Registration::query()->where('email', strtolower($validated['email']))->exists()) {
+        // Satu email = satu orang: email yang sudah dipakai di formulir pendaftaran publik tidak didaftarkan lagi.
+        // Pengecualian: pendamping/ajudan tamu VIP ini sendiri boleh memakai email yang sama dengan tamu atau wakilnya.
+        $companionToken = $short && Invitation::isCompanionTokenFormat($request->input('companion_token'))
+            ? $request->input('companion_token') : null;
+        if ($ownContact && $this->emailUsedByOtherRegistration(strtolower($validated['email']), $companionToken)) {
             return back()->withInput()->withErrors(['email' => __('rsvp.email_is_public_registration')]);
         }
-        if ($answer === 'diwakilkan' && Registration::query()->where('email', strtolower($validated['rep_email']))->exists()) {
+        if ($answer === 'diwakilkan' && $this->emailUsedByOtherRegistration(strtolower($validated['rep_email']), $companionToken)) {
             return back()->withInput()->withErrors(['rep_email' => __('rsvp.email_is_public_registration')]);
         }
 
@@ -144,8 +147,6 @@ class InvitationRsvpController extends Controller
 
         // Isian ulang dari orang yang sama memperbarui data lama dan masuk antrean verifikasi lagi
         $invitation = $this->findPreviousSubmission($link, $data);
-        $companionToken = $short && Invitation::isCompanionTokenFormat($request->input('companion_token'))
-            ? $request->input('companion_token') : null;
 
         if ($invitation) {
             $invitation->update($data);
@@ -202,6 +203,20 @@ class InvitationRsvpController extends Controller
     /**
      * @param  array<string, mixed>  $data
      */
+    /**
+     * Email dipakai pendaftar publik yang BUKAN pendamping tamu ini (pendamping lewat tombol form ini,
+     * atau pendamping yang sudah terhubung ke tamu dengan email yang sama).
+     */
+    private function emailUsedByOtherRegistration(string $email, ?string $companionToken): bool
+    {
+        return Registration::query()->with('companionOf')->where('email', $email)->get()
+            ->reject(fn (Registration $registration): bool => ($companionToken !== null && $registration->companion_token === $companionToken)
+                || ($registration->companionOf !== null && in_array($email, array_map('strtolower', array_filter([
+                    $registration->companionOf->email, $registration->companionOf->rep_email,
+                ])), true)))
+            ->isNotEmpty();
+    }
+
     private function findPreviousSubmission(string $link, array $data): ?Invitation
     {
         // Satu email = satu orang: isian ulang (mengubah jawaban, memperbaiki nama) selalu memperbarui data lama

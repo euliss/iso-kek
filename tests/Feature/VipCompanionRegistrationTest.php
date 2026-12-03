@@ -179,6 +179,47 @@ class VipCompanionRegistrationTest extends TestCase
         $this->assertSame('approved', $companion->refresh()->status);
     }
 
+    public function test_companion_may_share_the_email_of_the_vip_or_representative(): void
+    {
+        Mail::fake();
+        $vip = Invitation::factory()->viaVipLink()->create(['email' => 'menteri@kementerian.go.id', 'aide_email' => null]);
+        $represented = Invitation::factory()->viaVipLink()->representedPendingCuration()->create(['aide_email' => null]);
+
+        $this->post('/daftar/umum', $this->umumPayload(['email' => 'Menteri@Kementerian.go.id', 'companion_token' => $vip->token]))
+            ->assertSessionHasNoErrors();
+        $this->post('/daftar/umum', $this->umumPayload(['email' => $represented->rep_email, 'phone' => '+62 811 9999 0000', 'companion_token' => $represented->token]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(Registration::query()->where('email', 'menteri@kementerian.go.id')->sole()->companionOf->is($vip));
+        $this->assertTrue(Registration::query()->where('email', $represented->rep_email)->sole()->companionOf->is($represented));
+
+        // Tanpa link pendamping, email tamu undangan tetap ditolak
+        $this->post('/daftar/umum', $this->umumPayload(['email' => 'menteri@kementerian.go.id']))->assertSessionHasErrors('email');
+    }
+
+    public function test_companion_registered_first_may_share_the_email_the_vip_form_uses_later(): void
+    {
+        Mail::fake();
+        $token = str_repeat('Xy9', 13).'Q';
+        $this->post('/daftar/umum', $this->umumPayload(['email' => 'kantor@kementerian.go.id', 'companion_token' => $token]))->assertSessionHasNoErrors();
+
+        $this->post('/und-vip', [
+            'form_token' => $this->humanToken(),
+            'full_name' => 'Pak Menteri', 'job_title' => 'Menteri', 'organization' => 'Kementerian Contoh',
+            'rsvp_status' => 'hadir', 'email' => 'kantor@kementerian.go.id', 'consent' => '1', 'companion_token' => $token,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertTrue(Registration::sole()->companionOf->is(Invitation::sole()));
+
+        // Email pendaftar publik lain (bukan pendamping tamu ini) tetap ditolak di form VIP
+        $this->post('/daftar/umum', $this->umumPayload(['full_name' => 'Orang Lain', 'email' => 'lain@example.com', 'phone' => '+62 811 7777 0000']));
+        $this->post('/und-vip', [
+            'form_token' => $this->humanToken(),
+            'full_name' => 'Ibu Gubernur', 'job_title' => 'Gubernur', 'organization' => 'Pemprov',
+            'rsvp_status' => 'hadir', 'email' => 'lain@example.com', 'consent' => '1', 'companion_token' => str_repeat('Zz1', 13).'P',
+        ])->assertSessionHasErrors('email');
+    }
+
     public function test_only_one_companion_per_vip(): void
     {
         Mail::fake();
