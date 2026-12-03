@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppSetting;
 use App\Models\LandingItem;
 use App\Models\LandingText;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 
 class RegistrationController extends Controller
 {
@@ -24,6 +26,7 @@ class RegistrationController extends Controller
             'faqs' => $lists['faqs'],
             'translations' => $this->translations($texts, $lists),
             'youtubeId' => LandingText::youtubeId($texts['sec4_video']['id']),
+            'registrationOpen' => AppSetting::registrationIsOpen(),
         ]);
     }
 
@@ -31,7 +34,7 @@ class RegistrationController extends Controller
      * Kamus ID/EN untuk tombol ganti bahasa (elemen ber-atribut data-i18n).
      *
      * @param  array<string, array{id: string, en: string}>  $texts
-     * @param  array<string, \Illuminate\Database\Eloquent\Collection<int, LandingItem>>  $lists
+     * @param  array<string, Collection<int, LandingItem>>  $lists
      * @return array{id: array<string, string>, en: array<string, string>}
      */
     private function translations(array $texts, array $lists): array

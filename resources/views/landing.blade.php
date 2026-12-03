@@ -378,9 +378,13 @@
               <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2" data-i18n="cat_investor_title">{{ $t('cat_investor_title') }}</h3>
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_investor_desc">{{ $t('cat_investor_desc') }}</p>
             </div>
-            <a href="{{ route('daftar.show', ['type' => 'investor']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-              <span data-i18n="btn_reg_investor">{{ $t('btn_reg_investor') }}</span>
-            </a>
+            @if($registrationOpen)
+              <a href="{{ route('daftar.show', ['type' => 'investor']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <span data-i18n="btn_reg_investor">{{ $t('btn_reg_investor') }}</span>
+              </a>
+            @else
+              <p class="w-full py-3.5 px-5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm text-center">Pendaftaran online ditutup · Online registration closed</p>
+            @endif
           </div>
 
           <div class="bg-white rounded-3xl p-7 border border-slate-200 shadow-sm hover:border-brand-kv hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col justify-between">
@@ -391,9 +395,13 @@
               <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2" data-i18n="cat_media_title">{{ $t('cat_media_title') }}</h3>
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_media_desc">{{ $t('cat_media_desc') }}</p>
             </div>
-            <a href="{{ route('daftar.show', ['type' => 'media']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-              <span data-i18n="btn_reg_media">{{ $t('btn_reg_media') }}</span>
-            </a>
+            @if($registrationOpen)
+              <a href="{{ route('daftar.show', ['type' => 'media']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <span data-i18n="btn_reg_media">{{ $t('btn_reg_media') }}</span>
+              </a>
+            @else
+              <p class="w-full py-3.5 px-5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm text-center">Pendaftaran online ditutup · Online registration closed</p>
+            @endif
           </div>
 
           <div class="bg-white rounded-3xl p-7 border border-slate-200 shadow-sm hover:border-brand-kv hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col justify-between">
@@ -404,9 +412,13 @@
               <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2" data-i18n="cat_general_title">{{ $t('cat_general_title') }}</h3>
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_general_desc">{{ $t('cat_general_desc') }}</p>
             </div>
-            <a href="{{ route('daftar.show', ['type' => 'umum']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
-              <span data-i18n="btn_reg_general">{{ $t('btn_reg_general') }}</span>
-            </a>
+            @if($registrationOpen)
+              <a href="{{ route('daftar.show', ['type' => 'umum']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                <span data-i18n="btn_reg_general">{{ $t('btn_reg_general') }}</span>
+              </a>
+            @else
+              <p class="w-full py-3.5 px-5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm text-center">Pendaftaran online ditutup · Online registration closed</p>
+            @endif
           </div>
 
         </div>

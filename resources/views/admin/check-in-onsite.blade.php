@@ -94,7 +94,40 @@
             </button>
         </form>
 
-        <aside aria-labelledby="onsiteRecentHeading" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs lg:sticky lg:top-24">
+        <div class="space-y-4 lg:sticky lg:top-24">
+        <section aria-labelledby="windowHeading" class="bg-white p-5 rounded-2xl border {{ $registrationIsOpen ? 'border-emerald-300' : 'border-rose-300' }} shadow-sm text-xs">
+            <h2 id="windowHeading" class="text-sm font-extrabold text-slate-900">Pendaftaran online</h2>
+            <p class="mt-1 font-bold {{ $registrationIsOpen ? 'text-emerald-700' : 'text-rose-700' }}">
+                {{ $registrationIsOpen ? 'Sedang DIBUKA' : 'Sedang DITUTUP' }}
+                @if($registrationIsOpen && $registrationClosesAt)
+                    · tutup otomatis {{ $registrationClosesAt->translatedFormat('j M Y, H.i') }} WIB
+                @endif
+            </p>
+            <p class="mt-1 text-slate-500">Berlaku untuk form Investor/Media/Umum, /und-vip, /und-tamu, dan link pendamping. Daftar di tempat, check-in, dan admin tetap berjalan.</p>
+            <form method="POST" action="{{ route('admin.onsite.window') }}" class="mt-3 space-y-3">
+                @csrf
+                <fieldset>
+                    <legend class="sr-only">Status pendaftaran online</legend>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 py-2 font-bold cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50 has-[:checked]:text-emerald-800">
+                            <input type="radio" name="registration_status" value="open" @checked($registrationSwitchOpen)> Buka
+                        </label>
+                        <label class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 py-2 font-bold cursor-pointer has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 has-[:checked]:text-rose-800">
+                            <input type="radio" name="registration_status" value="closed" @checked(! $registrationSwitchOpen)> Tutup
+                        </label>
+                    </div>
+                </fieldset>
+                <div>
+                    <label for="closes_at" class="block font-bold text-slate-800">Tutup otomatis pada <span class="font-normal text-slate-500">(opsional, WIB)</span></label>
+                    <input id="closes_at" name="closes_at" type="datetime-local" value="{{ $registrationClosesAt?->format('Y-m-d\TH:i') }}" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <p class="mt-1 text-slate-500">Kosongkan bila tidak perlu. Setelah jam ini lewat, form online tertutup sendiri walau status "Buka".</p>
+                    @error('closes_at')<p class="mt-1 text-rose-700 font-semibold">{{ $message }}</p>@enderror
+                </div>
+                <button type="submit" class="w-full px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold">Simpan pengaturan</button>
+            </form>
+        </section>
+
+        <aside aria-labelledby="onsiteRecentHeading" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
             <h2 id="onsiteRecentHeading" class="text-sm font-extrabold text-slate-900">Sudah didaftarkan di tempat <span class="tabular-nums text-slate-500">({{ $onsiteCount }})</span></h2>
             @if($recentOnsite->isEmpty())
                 <p class="mt-2 text-slate-500">Belum ada tamu yang didaftarkan di tempat.</p>
@@ -119,5 +152,6 @@
                 @endif
             @endif
         </aside>
+        </div>
     </div>
 @endsection

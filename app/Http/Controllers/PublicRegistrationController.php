@@ -9,6 +9,7 @@ use App\Models\Registration;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -25,8 +26,12 @@ class PublicRegistrationController extends Controller
      */
     private const MIN_SECONDS_TO_FILL = 3;
 
-    public function show(Request $request, string $type): View
+    public function show(Request $request, string $type): View|Response
     {
+        if ($closed = $this->registrationClosedResponse($request)) {
+            return $closed;
+        }
+
         $this->applyLocale($request);
 
         // Link khusus pendamping VIP: /daftar/umum?pendamping=<token tamu>. Bila form VIP-nya belum dikirim,
@@ -47,8 +52,12 @@ class PublicRegistrationController extends Controller
         ]);
     }
 
-    public function store(Request $request, string $type): RedirectResponse
+    public function store(Request $request, string $type): RedirectResponse|Response
     {
+        if ($closed = $this->registrationClosedResponse($request)) {
+            return $closed;
+        }
+
         $this->applyLocale($request);
         $lang = app()->getLocale();
 

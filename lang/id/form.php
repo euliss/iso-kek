@@ -58,6 +58,8 @@ return [
     'companion_taken' => 'Pendamping untuk :guest sudah terdaftar atas nama :name (maksimal 1 orang). Hubungi panitia bila ingin mengganti.',
     'companion_pending_banner' => 'Anda mendaftar sebagai pendamping/ajudan tamu VIP. Pendaftaran Anda otomatis terhubung dengan tamu tersebut begitu formulir konfirmasi VIP dikirim, dan ikut disetujui bersamanya.',
     'companion_pending_taken' => 'Sudah ada pendamping yang terdaftar lewat tombol ini atas nama :name (maksimal 1 orang). Hubungi panitia bila ingin mengganti.',
+    'closed_title' => 'Pendaftaran online sudah ditutup',
+    'closed_body' => 'Terima kasih atas minat Anda. Pendaftaran dan konfirmasi kehadiran secara online sudah ditutup. Bila Anda tetap ingin hadir, silakan mendaftar di meja registrasi di lokasi acara.',
     'email_is_invitation' => 'Email ini sudah terdaftar sebagai tamu undangan. Untuk mengubah jawaban, gunakan link pada surat undangan atau hubungi panitia.',
     'session_expired' => 'Sesi formulir sudah berakhir karena terlalu lama dibiarkan terbuka. Isian Anda masih ada, silakan periksa lalu kirim ulang.',
     'lang_switch_confirm' => 'Ganti bahasa akan memuat ulang formulir dan isian yang sudah diketik akan hilang. Lanjutkan?',

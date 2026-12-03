@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\OnsiteRegistered;
+use App\Models\AppSetting;
 use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Contracts\View\View;
@@ -31,6 +32,9 @@ class AdminOnsiteRegistrationController extends Controller
         return view('admin.check-in-onsite', [
             'institutionTypes' => config('forum.institution_types'),
             'categories' => Registration::TYPE_LABELS,
+            'registrationSwitchOpen' => AppSetting::registrationSwitchOpen(),
+            'registrationClosesAt' => AppSetting::registrationClosesAt(),
+            'registrationIsOpen' => AppSetting::registrationIsOpen(),
             'onsiteCount' => (clone $onsite)->count(),
             'recentOnsite' => (clone $onsite)->latest('id')->limit(15)->get(['id', 'reg_code', 'full_name', 'job_title', 'organization', 'checked_in_at']),
         ]);
@@ -96,6 +100,36 @@ class AdminOnsiteRegistrationController extends Controller
 
         return redirect()->route('admin.onsite.create')
             ->with('success', "{$registration->full_name} terdaftar sebagai peserta {$registration->typeLabel()} ({$registration->reg_code}) dan tercatat hadir pukul {$registration->checked_in_at->format('H.i')}.");
+    }
+
+    /**
+     * Buka/tutup pendaftaran online (form publik, /und-vip, /und-tamu, link pendamping) dan jam tutup otomatisnya.
+     * Daftar di tempat, check-in, dan semua halaman admin tetap berjalan.
+     */
+    public function updateRegistrationWindow(Request $request): RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        $validated = $request->validate([
+            'registration_status' => ['required', Rule::in(['open', 'closed'])],
+            'closes_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
+        ], [], ['registration_status' => 'Status pendaftaran online', 'closes_at' => 'Tutup otomatis pada']);
+
+        AppSetting::put(AppSetting::REGISTRATION_OPEN, $validated['registration_status'] === 'open' ? '1' : '0');
+        AppSetting::put(AppSetting::REGISTRATION_CLOSES_AT, $validated['closes_at'] ?? null);
+
+        $closesAt = AppSetting::registrationClosesAt();
+        $message = match (true) {
+            ! AppSetting::registrationSwitchOpen() => 'Pendaftaran online DITUTUP sekarang.',
+            $closesAt !== null && now()->gte($closesAt) => 'Pendaftaran online DITUTUP karena jam tutup otomatis sudah lewat.',
+            $closesAt !== null => 'Pendaftaran online DIBUKA dan akan tertutup otomatis '.$closesAt->translatedFormat('l, j F Y \p\u\k\u\l H.i').' WIB.',
+            default => 'Pendaftaran online DIBUKA tanpa jam tutup otomatis.',
+        };
+        Log::info('Registration window updated: '.$message);
+
+        return redirect()->route('admin.onsite.create')->with('success', $message);
     }
 
     private function emailOwner(string $email): ?string

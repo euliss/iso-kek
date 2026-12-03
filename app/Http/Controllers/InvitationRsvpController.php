@@ -8,6 +8,7 @@ use App\Models\Registration;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -27,8 +28,12 @@ class InvitationRsvpController extends Controller
 {
     private const MIN_SECONDS_TO_FILL = 3;
 
-    public function show(Request $request, string $link): View
+    public function show(Request $request, string $link): View|Response
     {
+        if ($closed = $this->registrationClosedResponse($request)) {
+            return $closed;
+        }
+
         $lang = $this->applyLocale($request, $link);
 
         return view('undangan.rsvp', [
@@ -44,8 +49,12 @@ class InvitationRsvpController extends Controller
         ]);
     }
 
-    public function store(Request $request, string $link): RedirectResponse
+    public function store(Request $request, string $link): RedirectResponse|Response
     {
+        if ($closed = $this->registrationClosedResponse($request)) {
+            return $closed;
+        }
+
         $lang = $this->applyLocale($request, $link);
         $short = $link === 'vip';
 

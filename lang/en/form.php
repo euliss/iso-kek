@@ -58,6 +58,8 @@ return [
     'companion_taken' => 'An accompanying person for :guest is already registered (:name; maximum 1 person). Please contact the committee to change it.',
     'companion_pending_banner' => 'You are registering as the accompanying person/aide of a VIP guest. Your registration is linked to that guest automatically once the VIP confirmation form is submitted, and approved together with them.',
     'companion_pending_taken' => 'An accompanying person is already registered through this button (:name; maximum 1 person). Please contact the committee to change it.',
+    'closed_title' => 'Online registration is closed',
+    'closed_body' => 'Thank you for your interest. Online registration and attendance confirmation are now closed. If you would still like to attend, please register at the registration desk at the venue.',
     'email_is_invitation' => 'This email is already registered as an invited guest. To change your answer, use the link in your invitation letter or contact the committee.',
     'session_expired' => 'The form session expired because the page was left open for too long. Your answers are still here; please check them and submit again.',
     'lang_switch_confirm' => 'Switching language reloads the form and clears what you have typed. Continue?',
