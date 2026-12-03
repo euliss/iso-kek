@@ -45,7 +45,7 @@ class AdminOnsiteRegistrationTest extends TestCase
     {
         Mail::fake();
 
-        $this->asAdmin()->get(route('admin.checkin.onsite'))->assertOk()->assertSee('Daftarkan & catat hadir', false);
+        $this->asAdmin()->get(route('admin.checkin.onsite'))->assertOk()->assertSee('Daftarkan & catat hadir');
 
         $this->asAdmin()->post(route('admin.checkin.onsite.store'), $this->payload())
             ->assertRedirect(route('admin.checkin.index', ['q' => 'Rudi Datang Langsung']))
@@ -94,7 +94,7 @@ class AdminOnsiteRegistrationTest extends TestCase
 
     public function test_required_fields_and_consent(): void
     {
-        $this->asAdmin()->post(route('admin.checkin.onsite.store'), $this->payload(['full_name' => '', 'institution_type' => 'lainnya', 'consent' => '']))
+        $this->asAdmin()->post(route('admin.checkin.onsite.store'), $this->payload(['full_name' => '', 'institution_type' => 'tidak_dikenal', 'consent' => '']))
             ->assertSessionHasErrors(['full_name', 'institution_type', 'consent']);
     }
 }
