@@ -96,7 +96,7 @@
 
             const normalize = text => String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
             PEOPLE.forEach(person => {
-                person.haystack = normalize([person.name, person.representing, person.detail, person.code, person.email, person.group].join(' '));
+                person.haystack = normalize([person.name, person.relation, person.extra, person.detail, person.code, person.email, person.group].join(' '));
             });
 
             function load() {
@@ -164,9 +164,9 @@
                     const info = element('div');
                     info.style.minWidth = '0';
                     info.appendChild(element('div', 'name', person.name));
-                    if (person.representing) { info.appendChild(element('div', 'rep', 'Mewakili ' + person.representing)); }
+                    if (person.relation) { info.appendChild(element('div', 'rep', person.relation)); }
                     if (person.detail) { info.appendChild(element('div', 'meta', person.detail)); }
-                    info.appendChild(element('div', 'meta', [person.group, person.seat, person.companions ? `+${person.companions} pendamping` : '', person.code].filter(Boolean).join(' · ')));
+                    info.appendChild(element('div', 'meta', [person.group, person.seat, person.extra || (person.companions ? `+${person.companions} pendamping` : ''), person.code].filter(Boolean).join(' · ')));
                     if (person.warning && !isDone) { info.appendChild(element('div', 'alert', 'Perhatian: ' + person.warning)); }
                     item.appendChild(info);
 

@@ -5,11 +5,13 @@ namespace App\Models;
 use Database\Factories\InvitationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 /**
  * Tamu undangan yang mengisi lewat link bersama /und-vip (VVIP & VIP, diisi ajudan) atau /und-tamu.
  * Setiap isian menunggu verifikasi panitia (approval_status) sebelum dianggap terdaftar.
+ * Tamu yang didaftarkan petugas di meja registrasi (entry_link 'onsite') langsung disetujui dan hadir.
  */
 class Invitation extends Model
 {
@@ -17,6 +19,8 @@ class Invitation extends Model
     use HasFactory;
 
     public const RSVP_STATUSES = ['belum_menjawab', 'hadir', 'diwakilkan', 'tidak_hadir'];
+
+    public const ONSITE_LINK = 'onsite';
 
     protected $guarded = ['id'];
 
@@ -68,6 +72,44 @@ class Invitation extends Model
         return $this->entry_link ?? ($this->usesShortForm() ? 'vip' : 'tamu');
     }
 
+    public function isOnsite(): bool
+    {
+        return $this->entry_link === self::ONSITE_LINK;
+    }
+
+    /**
+     * Pendamping/ajudan VIP yang mendaftar lewat Pendaftaran Umum (maksimal satu).
+     */
+    public function companion(): HasOne
+    {
+        return $this->hasOne(Registration::class, 'companion_of_invitation_id');
+    }
+
+    /**
+     * Hanya tamu /und-vip yang hadir atau diwakilkan yang boleh membawa pendamping.
+     */
+    public function acceptsCompanion(): bool
+    {
+        return $this->linkKey() === 'vip' && in_array($this->rsvp_status, ['hadir', 'diwakilkan'], true);
+    }
+
+    /**
+     * Link Pendaftaran Umum khusus pendamping tamu ini (memakai token acak tamu, tidak bisa ditebak).
+     */
+    public function companionRegistrationUrl(string $lang = 'id'): string
+    {
+        return route('daftar.show', array_filter(['type' => 'umum', 'lang' => $lang === 'en' ? 'en' : null, 'pendamping' => $this->token]));
+    }
+
+    public static function findForCompanionToken(mixed $token): ?self
+    {
+        if (! is_string($token) || strlen($token) < 20) {
+            return null;
+        }
+
+        return self::query()->where('token', $token)->first();
+    }
+
     public function approvalLabel(): string
     {
         $label = config("forum.invitation_approval_statuses.{$this->approval_status}", (string) $this->approval_status);
@@ -95,6 +137,10 @@ class Invitation extends Model
      */
     public function rsvpLink(): string
     {
+        if (! array_key_exists($this->linkKey(), config('forum.invitation_links'))) {
+            return '';
+        }
+
         return route('undangan.show', ['link' => $this->linkKey()]);
     }
 

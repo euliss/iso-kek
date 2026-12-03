@@ -6,7 +6,10 @@
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
         <section aria-labelledby="checkinHeading" class="space-y-4 min-w-0">
             <form id="checkinSearch" method="GET" action="{{ route('admin.checkin.index') }}" role="search" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <h1 id="checkinHeading" class="text-lg font-extrabold text-slate-900">Check-in meja registrasi</h1>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h1 id="checkinHeading" class="text-lg font-extrabold text-slate-900">Check-in meja registrasi</h1>
+                    <a href="{{ route('admin.checkin.onsite') }}" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold">+ Daftar di tempat</a>
+                </div>
                 <label for="checkinQuery" class="sr-only">Cari peserta</label>
                 <div class="mt-3 flex gap-2">
                     <input id="checkinQuery" name="q" type="search" value="{{ $search }}" autocomplete="off" spellcheck="false" autofocus
@@ -16,7 +19,7 @@
                 </div>
                 <p class="mt-2 text-xs text-slate-500">
                     Ketik minimal {{ \App\Http\Controllers\AdminCheckInController::MIN_QUERY_LENGTH }} huruf, atau ketik kode registrasi lalu tekan Enter. Tekan Enter sekali lagi untuk check-in bila hanya ada satu hasil.
-                    Peserta belum terdaftar? <a href="{{ route('daftar.show', ['type' => 'umum']) }}" target="_blank" rel="noopener" class="font-bold text-[#16256F] underline">Buka form pendaftaran</a>, lalu cari namanya di sini.
+                    Tamu belum terdaftar? Pakai tombol <strong>Daftar di tempat</strong>: tamu langsung tercatat hadir tanpa email.
                 </p>
             </form>
 
@@ -40,8 +43,8 @@
                                 data-checkin-row data-ready="{{ $isCheckedIn ? '0' : '1' }}">
                                 <div class="min-w-0 flex-1">
                                     <div class="text-base font-bold text-slate-900 break-words">{{ $row['name'] }}</div>
-                                    @if($row['representing'])
-                                        <div class="text-sm font-semibold text-blue-800">Mewakili {{ $row['representing'] }}</div>
+                                    @if($row['relation'])
+                                        <div class="text-sm font-semibold text-blue-800">{{ $row['relation'] }}</div>
                                     @endif
                                     @if($row['detail'] !== '')
                                         <div class="text-sm text-slate-600 break-words">{{ $row['detail'] }}</div>
@@ -49,7 +52,7 @@
                                     <div class="mt-1 text-xs text-slate-500 flex flex-wrap gap-x-3 gap-y-0.5">
                                         <span class="font-semibold text-slate-700">{{ $row['group'] }}</span>
                                         <span>{{ $row['seat'] }}</span>
-                                        @if($row['companions'] > 0)<span>+{{ $row['companions'] }} pendamping</span>@endif
+                                        @if($row['extra'])<span class="font-semibold text-blue-800">{{ $row['extra'] }}</span>@elseif($row['companions'] > 0)<span>+{{ $row['companions'] }} pendamping</span>@endif
                                         @if($row['code'])<span class="font-mono" translate="no">{{ $row['code'] }}</span>@endif
                                     </div>
                                     @if($row['warning'] && ! $isCheckedIn)

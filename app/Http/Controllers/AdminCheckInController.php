@@ -38,9 +38,11 @@ class AdminCheckInController extends Controller
      */
     private const GROUPS = [
         'undangan' => ['Tamu undangan', 'baris depan sesuai tingkat kursi'],
+        'pendamping' => ['Pendamping VIP', 'area pendamping'],
         'investor' => ['Investor', 'blok tengah'],
         'umum' => ['Umum', 'blok belakang'],
         'media' => ['Media', 'area media'],
+        'onsite' => ['Daftar di tempat', 'sesuai arahan petugas'],
     ];
 
     public function index(Request $request): View|RedirectResponse
@@ -104,7 +106,7 @@ class AdminCheckInController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $headers = ['No', 'Nama (yang datang)', 'Mewakili', 'Jabatan · Instansi', 'Kelompok', 'Kursi', 'Pendamping', 'Kode', 'Email', 'Keterangan', 'Jam Check-in', 'Paraf'];
+        $headers = ['No', 'Nama (yang datang)', 'Mewakili / Pendamping', 'Jabatan · Instansi', 'Kelompok', 'Kursi', 'Pendamping', 'Kode', 'Email', 'Keterangan', 'Jam Check-in', 'Paraf'];
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Check-in');
@@ -116,8 +118,8 @@ class AdminCheckInController extends Controller
 
         foreach ($this->allRows()->values() as $index => $row) {
             $sheet->fromArray([[
-                $index + 1, $row['name'], $row['representing'], $row['detail'], $row['group'], $row['seat'],
-                $row['companions'] ?: '', $row['code'], $row['email'], $row['warning'],
+                $index + 1, $row['name'], $row['relation'], $row['detail'], $row['group'], $row['seat'],
+                $row['extra'] ?? ($row['companions'] ?: ''), $row['code'], $row['email'], $row['warning'],
                 $row['checkedInAt']?->format('Y-m-d H:i'), '',
             ]], null, 'A'.($index + 2), true);
         }
@@ -149,11 +151,12 @@ class AdminCheckInController extends Controller
         $people = $this->allRows()->map(fn (array $row): array => [
             'key' => "{$row['kind']}-{$row['id']}",
             'name' => $row['name'],
-            'representing' => $row['representing'],
+            'relation' => $row['relation'],
             'detail' => $row['detail'],
             'group' => $row['group'],
             'seat' => $row['seat'],
             'companions' => $row['companions'],
+            'extra' => $row['extra'],
             'code' => $row['code'],
             'email' => $row['email'],
             'warning' => $row['warning'],
@@ -241,9 +244,9 @@ class AdminCheckInController extends Controller
      */
     private function allRows(): Collection
     {
-        $registrations = Registration::query()->get()
+        $registrations = Registration::query()->with('companionOf')->get()
             ->map(fn (Registration $registration): array => $this->registrationRow($registration, ''));
-        $invitations = Invitation::query()->get()
+        $invitations = Invitation::query()->with('companion')->get()
             ->map(fn (Invitation $invitation): array => $this->invitationRow($invitation));
 
         return $registrations->concat($invitations)->sortBy(fn (array $row): string => mb_strtolower($row['name']))->values();
@@ -262,8 +265,10 @@ class AdminCheckInController extends Controller
                     ->orWhere('email', 'like', $like)
                     ->orWhere('organization', 'like', $like)
                     ->orWhere('reg_code', 'like', $like)
-                    ->orWhere('phone', 'like', $like);
+                    ->orWhere('phone', 'like', $like)
+                    ->orWhereHas('companionOf', fn (Builder $host): Builder => $host->where('full_name', 'like', $like));
             })
+            ->with('companionOf')
             ->limit(self::RESULT_LIMIT)
             ->get()
             ->map(fn (Registration $registration): array => $this->registrationRow($registration, $search));
@@ -278,6 +283,7 @@ class AdminCheckInController extends Controller
                     ->orWhere('aide_name', 'like', $like)
                     ->orWhere('phone', 'like', $like);
             })
+            ->with('companion')
             ->limit(self::RESULT_LIMIT)
             ->get()
             ->map(fn (Invitation $invitation): array => $this->invitationRow($invitation));
@@ -293,19 +299,21 @@ class AdminCheckInController extends Controller
     private function registrationRow(Registration $registration, string $search): array
     {
         $isOnline = $registration->attendance_type === 'daring';
-        $group = self::GROUPS[$registration->type] ?? self::GROUPS['umum'];
+        $host = $registration->companionOf;
+        $group = self::GROUPS[$host ? 'pendamping' : $registration->type] ?? self::GROUPS['umum'];
 
         return [
             'kind' => 'pendaftar',
             'id' => $registration->id,
             'name' => $registration->full_name,
-            'representing' => null,
+            'relation' => $host ? "Pendamping {$host->full_name}" : null,
             'detail' => trim("{$registration->job_title} · {$registration->organization}", ' ·'),
             'code' => $registration->reg_code,
             'email' => $registration->email,
             'group' => $group[0],
             'seat' => 'Kursi: '.$group[1],
             'companions' => 0,
+            'extra' => null,
             'checkedInAt' => $registration->checked_in_at,
             'warning' => match (true) {
                 $registration->status !== 'approved' => 'Belum diverifikasi panitia',
@@ -323,7 +331,7 @@ class AdminCheckInController extends Controller
     {
         $isRepresented = $invitation->rsvp_status === 'diwakilkan';
         $tier = $isRepresented && $invitation->rep_tier ? $invitation->rep_tier : $invitation->tier;
-        $seat = 'Kursi: '.Invitation::tierLabel($tier);
+        $seat = $invitation->isOnsite() ? 'Kursi: '.self::GROUPS['onsite'][1] : 'Kursi: '.Invitation::tierLabel($tier);
         if ($invitation->protocol_order) {
             $seat .= " · urutan protokol {$invitation->protocol_order}";
         }
@@ -332,15 +340,16 @@ class AdminCheckInController extends Controller
             'kind' => 'undangan',
             'id' => $invitation->id,
             'name' => $isRepresented && $invitation->rep_name ? $invitation->rep_name : $invitation->full_name,
-            'representing' => $isRepresented ? "{$invitation->full_name} · {$invitation->job_title}" : null,
+            'relation' => $isRepresented ? "Mewakili {$invitation->full_name} · {$invitation->job_title}" : null,
             'detail' => $isRepresented
                 ? trim("{$invitation->rep_job_title} · {$invitation->organization}", ' ·')
                 : trim("{$invitation->job_title} · {$invitation->organization}", ' ·'),
             'code' => null,
             'email' => $isRepresented && $invitation->rep_email ? $invitation->rep_email : ($invitation->email ?: $invitation->aide_email),
-            'group' => 'Undangan · '.$invitation->categoryLabel(),
+            'group' => ($invitation->isOnsite() ? 'Daftar di tempat · ' : 'Undangan · ').$invitation->categoryLabel(),
             'seat' => $seat,
             'companions' => (int) $invitation->companions_count,
+            'extra' => $invitation->companion ? "Pendamping: {$invitation->companion->full_name}" : null,
             'checkedInAt' => $invitation->checked_in_at,
             'warning' => match (true) {
                 ! $invitation->isApproved() => 'Belum diverifikasi panitia',
@@ -364,18 +373,27 @@ class AdminCheckInController extends Controller
             $groups[$key] = ['label' => $label, 'expected' => 0, 'checked' => 0];
         }
 
-        $expectedRegistrations = Registration::query()->where('status', 'approved')->where('attendance_type', '!=', 'daring')
+        $expectedRegistrations = Registration::query()->whereNull('companion_of_invitation_id')->where('status', 'approved')->where('attendance_type', '!=', 'daring')
             ->selectRaw('type, COUNT(*) AS total')->groupBy('type')->pluck('total', 'type');
-        $checkedRegistrations = Registration::query()->whereNotNull('checked_in_at')
+        $checkedRegistrations = Registration::query()->whereNull('companion_of_invitation_id')->whereNotNull('checked_in_at')
             ->selectRaw('type, COUNT(*) AS total')->groupBy('type')->pluck('total', 'type');
         foreach (['investor', 'umum', 'media'] as $type) {
             $groups[$type]['expected'] = (int) ($expectedRegistrations[$type] ?? 0);
             $groups[$type]['checked'] = (int) ($checkedRegistrations[$type] ?? 0);
         }
 
-        $groups['undangan']['expected'] = Invitation::query()->where('approval_status', 'disetujui')
+        $companions = Registration::query()->whereNotNull('companion_of_invitation_id');
+        $groups['pendamping']['expected'] = (clone $companions)->where('status', 'approved')->where('attendance_type', '!=', 'daring')->count();
+        $groups['pendamping']['checked'] = (clone $companions)->whereNotNull('checked_in_at')->count();
+
+        $invited = Invitation::query()->where(fn (Builder $query): Builder => $query->whereNull('entry_link')->orWhere('entry_link', '!=', Invitation::ONSITE_LINK));
+        $groups['undangan']['expected'] = (clone $invited)->where('approval_status', 'disetujui')
             ->whereIn('rsvp_status', ['hadir', 'diwakilkan'])->where('attendance_mode', 'luring')->count();
-        $groups['undangan']['checked'] = Invitation::query()->whereNotNull('checked_in_at')->count();
+        $groups['undangan']['checked'] = (clone $invited)->whereNotNull('checked_in_at')->count();
+
+        $onsite = Invitation::query()->where('entry_link', Invitation::ONSITE_LINK);
+        $groups['onsite']['expected'] = (clone $onsite)->count();
+        $groups['onsite']['checked'] = (clone $onsite)->whereNotNull('checked_in_at')->count();
 
         return [
             'expected' => array_sum(array_column($groups, 'expected')),
@@ -389,9 +407,9 @@ class AdminCheckInController extends Controller
      */
     private function recent(): Collection
     {
-        $registrations = Registration::query()->whereNotNull('checked_in_at')->latest('checked_in_at')->limit(10)->get()
+        $registrations = Registration::query()->with('companionOf')->whereNotNull('checked_in_at')->latest('checked_in_at')->limit(10)->get()
             ->map(fn (Registration $registration): array => $this->registrationRow($registration, ''));
-        $invitations = Invitation::query()->whereNotNull('checked_in_at')->latest('checked_in_at')->limit(10)->get()
+        $invitations = Invitation::query()->with('companion')->whereNotNull('checked_in_at')->latest('checked_in_at')->limit(10)->get()
             ->map(fn (Invitation $invitation): array => $this->invitationRow($invitation));
 
         return $registrations->concat($invitations)->sortByDesc('checkedInAt')->take(10)->values();

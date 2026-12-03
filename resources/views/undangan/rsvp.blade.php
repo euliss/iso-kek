@@ -93,6 +93,16 @@
     </section>
 
     {{-- Hadir atau Diwakilkan --}}
+    @if($short)
+      {{-- /und-vip: tamu hadir sebagai 1 orang; pendamping/ajudan (maks. 1) mendaftar sendiri lewat Pendaftaran Umum --}}
+      <section class="border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan">
+        <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <p>{{ __('rsvp.companion_note') }}</p>
+          <a href="{{ route('daftar.show', ['type' => 'umum', 'lang' => $lang]) }}" target="_blank" rel="noopener"
+             class="mt-3 inline-flex rounded-lg bg-brand-blue px-4 py-2 text-xs font-bold text-white hover:bg-brand-kvdeep">{{ __('rsvp.companion_register_button') }}</a>
+        </div>
+      </section>
+    @else
     <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan">
       <x-form.field name="companions_count" :label="__('rsvp.companions_count')">
         <input type="number" name="companions_count" id="companions_count" min="0" max="10" value="{{ old('companions_count', $invitation->companions_count) }}" class="{{ $input }} max-w-[8rem]">
@@ -114,6 +124,8 @@
         <input type="text" name="special_needs_note" id="special_needs_note" value="{{ old('special_needs_note', $invitation->special_needs_note) }}" maxlength="255" class="{{ $input }}">
       </x-form.field>
     </section>
+
+    @endif
 
     {{-- Diwakilkan --}}
     <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="diwakilkan">

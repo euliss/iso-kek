@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminInvitationController;
 use App\Http\Controllers\AdminLandingController;
 use App\Http\Controllers\AdminLiveUpdateController;
+use App\Http\Controllers\AdminOnsiteRegistrationController;
 use App\Http\Controllers\InvitationRsvpController;
 use App\Http\Controllers\PublicRegistrationController;
 use App\Http\Controllers\RegistrationController;
@@ -47,6 +48,8 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
 
     Route::get('/check-in', [AdminCheckInController::class, 'index'])->name('checkin.index');
     Route::get('/check-in/export', [AdminCheckInController::class, 'export'])->name('checkin.export');
+    Route::get('/check-in/daftar-di-tempat', [AdminOnsiteRegistrationController::class, 'create'])->name('checkin.onsite');
+    Route::post('/check-in/daftar-di-tempat', [AdminOnsiteRegistrationController::class, 'store'])->name('checkin.onsite.store');
     Route::get('/check-in/offline', [AdminCheckInController::class, 'offline'])->name('checkin.offline');
     Route::post('/check-in/impor', [AdminCheckInController::class, 'import'])->middleware('throttle:10,1')->name('checkin.import');
     Route::post('/check-in/{kind}/{id}', [AdminCheckInController::class, 'checkIn'])->whereIn('kind', AdminCheckInController::KINDS)->whereNumber('id')->name('checkin.store');

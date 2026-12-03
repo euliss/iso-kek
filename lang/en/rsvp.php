@@ -16,7 +16,7 @@ return [
     'mode_daring' => 'Online',
     'aide' => 'Aide / protocol officer',
     'email_is_public_registration' => 'This email is already registered through the public registration form. Please contact the committee at businessforum@kek.go.id so your record can be moved to the invited guest list.',
-    'aide_hint_required' => 'Contact of the person handling the guest\'s attendance, not an accompanying person (the number of accompanying persons is asked separately). The confirmation email is sent to the aide/protocol officer. Submitting again with the same email updates the previous answer.',
+    'aide_hint_required' => 'Contact of the person handling the guest\'s attendance, who may differ from the person accompanying the guest on the day. The confirmation email is sent to the aide/protocol officer. Submitting again with the same email updates the previous answer.',
     'self_filled' => 'There is no aide/protocol officer; I am completing this form myself',
     'self_contact_hint' => 'The confirmation email is sent to this address. Submitting again with the same email updates the previous answer.',
     'aide_hint_optional' => 'Optional, if attendance is coordinated by an aide or protocol officer.',
@@ -51,6 +51,10 @@ return [
         'diwakilkan' => 'Thank you. The representative details for :name have been received and are being verified by the committee. The representative will receive a confirmation email once verified.',
         'tidak_hadir' => 'Thank you for the response from :name. We appreciate you letting us know.',
     ],
+    'companion_note' => 'If an accompanying person/aide is coming (maximum 1 person), they register separately through General Registration. To link them to this guest automatically, use the aide email entered in this form, or the "Register accompanying person" button shown after this form is submitted.',
+    'companion_register_button' => 'Open General Registration',
+    'companion_link_note' => 'Bringing an accompanying person/aide (maximum 1 person)? Register them with this button so they are linked to :name and approved together with the guest.',
+    'companion_link_button' => 'Register accompanying person',
     'thanks_materials' => 'We will send the event materials and recording after the event.',
 
     'email_subject' => [

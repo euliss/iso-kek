@@ -18,6 +18,12 @@
       <p class="mt-2 text-sm text-slate-700">{{ __('rsvp.thanks_materials') }}</p>
     @endif
     <p class="mt-2 text-sm text-slate-500">{{ __('form.thanks_email_note') }}</p>
+    @if($companionUrl)
+      <div class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <p>{{ __('rsvp.companion_link_note', ['name' => $name]) }}</p>
+        <a href="{{ $companionUrl }}" class="mt-3 inline-flex rounded-lg bg-brand-blue px-4 py-2 text-xs font-bold text-white hover:bg-brand-kvdeep">{{ __('rsvp.companion_link_button') }}</a>
+      </div>
+    @endif
 
     @if($answer !== 'tidak_hadir')
       <dl class="mt-6 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm sm:grid-cols-[110px_1fr]">

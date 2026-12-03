@@ -99,9 +99,13 @@ class InvitationRsvpController extends Controller
         $isComing = in_array($answer, ['hadir', 'diwakilkan'], true);
         $data += [
             'attendance_mode' => 'luring',
-            'companions_count' => $isComing ? (int) ($validated['companions_count'] ?? 0) : 0,
-            'special_needs' => $isComing ? ($validated['special_needs'] ?? []) : [],
-            'special_needs_note' => $isComing ? ($validated['special_needs_note'] ?? null) : null,
+            // /und-vip: tamu dihitung 1 orang; pendamping mendaftar sendiri lewat Pendaftaran Umum
+            'companions_count' => ! $short && $isComing ? (int) ($validated['companions_count'] ?? 0) : 0,
+            // /und-vip tidak lagi menanyakan kebutuhan khusus: isian lama dibiarkan apa adanya
+            ...($short ? [] : [
+                'special_needs' => $isComing ? ($validated['special_needs'] ?? []) : [],
+                'special_needs_note' => $isComing ? ($validated['special_needs_note'] ?? null) : null,
+            ]),
             'decline_reason' => $answer === 'tidak_hadir' ? ($validated['decline_reason'] ?? null) : null,
             'wants_materials' => $answer === 'tidak_hadir' && $request->boolean('wants_materials'),
         ];
@@ -136,6 +140,12 @@ class InvitationRsvpController extends Controller
             ]);
         }
 
+        // Ajudan yang lebih dulu mendaftar umum dengan email yang sama otomatis menjadi pendamping tamu ini
+        if ($invitation->acceptsCompanion() && $invitation->aide_email && ! $invitation->companion()->exists()) {
+            Registration::query()->where('email', $invitation->aide_email)->whereNull('companion_of_invitation_id')
+                ->first()?->linkAsCompanionOf($invitation);
+        }
+
         foreach ($invitation->inviteeAndAideEmails() as $recipient) {
             Mail::to($recipient)->queue(new InvitationReceived($invitation));
         }
@@ -145,7 +155,9 @@ class InvitationRsvpController extends Controller
         return redirect()->route('undangan.thanks', ['link' => $link, 'lang' => $lang])
             ->with('rsvp_answer', $answer)
             ->with('rsvp_name', $invitation->full_name)
-            ->with('rsvp_wants_materials', (bool) $invitation->wants_materials);
+            ->with('rsvp_wants_materials', (bool) $invitation->wants_materials)
+            ->with('rsvp_companion_url', $invitation->acceptsCompanion() && ! $invitation->companion()->exists()
+                ? $invitation->companionRegistrationUrl($lang) : null);
     }
 
     public function thanks(Request $request, string $link): View|RedirectResponse
@@ -161,6 +173,7 @@ class InvitationRsvpController extends Controller
             'answer' => session('rsvp_answer'),
             'name' => session('rsvp_name'),
             'wantsMaterials' => (bool) session('rsvp_wants_materials'),
+            'companionUrl' => session('rsvp_companion_url'),
             'lang' => $lang,
         ]);
     }
@@ -223,7 +236,7 @@ class InvitationRsvpController extends Controller
             ];
         }
 
-        if ($isComing) {
+        if ($isComing && ! $short) {
             $rules += [
                 'companions_count' => ['nullable', 'integer', 'min:0', 'max:10'],
                 'special_needs' => ['nullable', 'array'],

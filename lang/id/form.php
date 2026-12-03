@@ -54,6 +54,8 @@ return [
     'submitting' => 'Mengirim…',
     'errors_title' => 'Mohon periksa kembali isian berikut:',
     'too_fast' => 'Formulir dikirim terlalu cepat. Silakan coba lagi.',
+    'companion_banner' => 'Anda mendaftar sebagai pendamping/ajudan :guest (:organization). Setelah tamu tersebut diverifikasi, pendaftaran Anda ikut disetujui dan kode registrasi dikirim ke email Anda.',
+    'companion_taken' => 'Pendamping untuk :guest sudah terdaftar atas nama :name (maksimal 1 orang). Hubungi panitia bila ingin mengganti.',
     'email_is_invitation' => 'Email ini sudah terdaftar sebagai tamu undangan. Untuk mengubah jawaban, gunakan link pada surat undangan atau hubungi panitia.',
     'session_expired' => 'Sesi formulir sudah berakhir karena terlalu lama dibiarkan terbuka. Isian Anda masih ada, silakan periksa lalu kirim ulang.',
     'lang_switch_confirm' => 'Ganti bahasa akan memuat ulang formulir dan isian yang sudah diketik akan hilang. Lanjutkan?',

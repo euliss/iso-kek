@@ -94,6 +94,7 @@
             @foreach($links as $key => $definition)
                 <option value="{{ $key }}" @selected(request('link') === $key)>/und-{{ $key }} · {{ $definition['label'] }}</option>
             @endforeach
+            <option value="{{ \App\Models\Invitation::ONSITE_LINK }}" @selected(request('link') === \App\Models\Invitation::ONSITE_LINK)>On-site · daftar di tempat</option>
         </select>
         <select name="status" aria-label="Filter jawaban" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">
             @foreach(['' => 'Semua jawaban', 'hadir' => 'Hadir', 'diwakilkan' => 'Diwakilkan', 'tidak_hadir' => 'Tidak hadir'] as $key => $label)
@@ -117,7 +118,11 @@
                 <div class="min-w-0 space-y-1">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $approvalStyles[$item->approval_status] ?? '' }}">{{ $item->approvalLabel() }}</span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">/und-{{ $item->linkKey() }}</span>
+                        @if($item->isOnsite())
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">On-site</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">/und-{{ $item->linkKey() }}</span>
+                        @endif
                         @if($item->emailLang() === 'en')
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-violet-100 text-violet-800" title="Email & blasting dalam Bahasa Inggris">EN · English</span>
                         @else
@@ -141,7 +146,16 @@
                     <div class="font-bold {{ $answerStyles[$item->rsvp_status] ?? '' }}">{{ $item->statusLabel() }}</div>
                     @if($item->institution_type)<div>Jenis institusi: {{ config("forum.institution_types.{$item->institution_type}.0", $item->institution_type) }}</div>@endif
                     @if(in_array($item->rsvp_status, ['hadir', 'diwakilkan'], true))
-                        <div>{{ $item->attendance_mode === 'daring' ? 'Daring' : 'Luring' }} · {{ $item->companions_count }} pendamping</div>
+                        @if($item->linkKey() === 'vip')
+                            <div>{{ $item->attendance_mode === 'daring' ? 'Daring' : 'Luring' }}</div>
+                            @if($item->companion)
+                                <div class="font-semibold text-slate-800">Pendamping: {{ $item->companion->full_name }} <span class="font-normal text-slate-500">({{ $item->companion->statusLabel() }} · {{ $item->companion->reg_code }})</span></div>
+                            @else
+                                <div class="text-slate-400">Pendamping: belum mendaftar</div>
+                            @endif
+                        @else
+                            <div>{{ $item->attendance_mode === 'daring' ? 'Daring' : 'Luring' }} · {{ $item->companions_count }} pendamping</div>
+                        @endif
                         @if($item->special_needs)<div>{{ collect($item->special_needs)->map(fn ($key) => config("forum.special_needs.{$key}.0", $key))->implode(', ') }}</div>@endif
                         @if($item->special_needs_note)<div>{{ $item->special_needs_note }}</div>@endif
                     @endif

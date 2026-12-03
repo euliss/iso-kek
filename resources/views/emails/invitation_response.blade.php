@@ -16,4 +16,5 @@
     @if($invitation->rsvp_status === 'tidak_hadir' && $invitation->wants_materials)
         <p style="margin:14px 0 0;">{{ __('rsvp.email_materials', [], $lang) }}</p>
     @endif
+    @include('emails.partials.companion-link')
 @endsection

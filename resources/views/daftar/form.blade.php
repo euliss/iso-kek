@@ -25,6 +25,16 @@
   <p class="mt-2 text-sm text-slate-600">{{ __('form.page_intro.' . $type) }}</p>
   <p class="mt-1 text-xs text-slate-500">{{ __('form.required_note') }}</p>
 
+  @if($companionHost && ! $companionTakenBy)
+    <div class="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900" role="note">
+      {{ __('form.companion_banner', ['guest' => $companionHost->full_name, 'organization' => $companionHost->organization]) }}
+    </div>
+  @elseif($companionHost)
+    <div class="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="note">
+      {{ __('form.companion_taken', ['guest' => $companionHost->full_name, 'name' => $companionTakenBy]) }}
+    </div>
+  @endif
+
   @if($errors->any())
     <div class="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800" role="alert">
       <p class="font-semibold">{{ __('form.errors_title') }}</p>
@@ -38,6 +48,9 @@
     class="mt-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
     @csrf
     <input type="hidden" name="form_token" value="{{ $formToken }}">
+    @if($companionHost)
+      <input type="hidden" name="companion_token" value="{{ $companionHost->token }}">
+    @endif
     {{-- Honeypot: disembunyikan dari manusia, sering diisi bot --}}
     <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
       <label for="fax_number">Fax</label>
@@ -64,7 +77,7 @@
       </x-form.field>
     @else
       <x-form.field name="organization" :label="$type === 'investor' ? __('form.company') : __('form.organization')" required>
-        <input type="text" name="organization" id="organization" value="{{ old('organization') }}" required maxlength="200" autocomplete="organization" class="{{ $input }}">
+        <input type="text" name="organization" id="organization" value="{{ old('organization', $companionHost?->organization) }}" required maxlength="200" autocomplete="organization" class="{{ $input }}">
       </x-form.field>
     @endif
 

@@ -29,8 +29,13 @@ class PublicRegistrationController extends Controller
     {
         $this->applyLocale($request);
 
+        // Link khusus pendamping VIP: /daftar/umum?pendamping=<token tamu>
+        $companionHost = $type === 'umum' ? $this->companionHost($request->query('pendamping', $request->old('companion_token'))) : null;
+
         return view('daftar.form', [
             'type' => $type,
+            'companionHost' => $companionHost,
+            'companionTakenBy' => $companionHost?->companion()->value('full_name'),
             'lang' => app()->getLocale(),
             'formToken' => Crypt::encryptString((string) now()->timestamp),
             'options' => config('forum'),
@@ -57,14 +62,26 @@ class PublicRegistrationController extends Controller
 
         $email = strtolower(trim($validated['email']));
 
-        // Satu email = satu orang: tamu undangan tidak mendaftar ulang lewat formulir publik
-        if (Invitation::query()->where('email', $email)->orWhere('aide_email', $email)->exists()) {
+        // Satu email = satu orang: tamu undangan (atau wakilnya) tidak mendaftar ulang lewat formulir publik.
+        // Email ajudan boleh: ajudan/pendamping VIP memang mendaftar sendiri lewat Pendaftaran Umum.
+        if (Invitation::query()->where('email', $email)->orWhere('rep_email', $email)->exists()) {
             return back()->withInput()->withErrors(['email' => __('form.email_is_invitation')]);
         }
 
+        $host = $type === 'umum' ? $this->companionHost($request->input('companion_token')) : null;
         $existing = Registration::where('email', $email)->first();
 
+        if ($host !== null && ! $this->hostAcceptsCompanion($host, $existing)) {
+            return back()->withInput()->withErrors(['companion_token' => __('form.companion_taken', [
+                'guest' => $host->full_name, 'name' => $host->companion()->value('full_name'),
+            ])]);
+        }
+
         if ($existing) {
+            if ($host !== null && $existing->linkAsCompanionOf($host)) {
+                $existing->followCompanionHostApproval();
+            }
+
             // Tidak membocorkan data pendaftar: cukup kirim ulang konfirmasi ke pemilik email.
             Mail::to($email)->queue(new AlreadyRegistered($existing));
 
@@ -103,8 +120,14 @@ class PublicRegistrationController extends Controller
             'status' => 'under_review',
         ]);
 
-        Mail::to($email)->queue(new RegistrationReceived($registration));
-        Log::info("Registration {$registration->reg_code} ({$type}) stored (under review); receipt email queued.");
+        // Pendamping VIP: lewat link khusus, atau otomatis bila emailnya sama dengan email ajudan tamu VIP
+        $host ??= $type === 'umum' ? $this->companionHostByAideEmail($email) : null;
+        $approvedWithHost = $host !== null && $registration->linkAsCompanionOf($host) && $registration->followCompanionHostApproval();
+
+        if (! $approvedWithHost) {
+            Mail::to($email)->queue(new RegistrationReceived($registration));
+        }
+        Log::info("Registration {$registration->reg_code} ({$type}) stored".($host ? " as companion of invitation {$host->id}" : '').($approvedWithHost ? ' and approved with host' : ' (under review)').'.');
 
         return redirect()->route('daftar.thanks', ['lang' => $lang])
             ->with('registration_type', $type)
@@ -125,6 +148,32 @@ class PublicRegistrationController extends Controller
             'isDuplicate' => (bool) session('is_duplicate'),
             'lang' => app()->getLocale(),
         ]);
+    }
+
+    /**
+     * Tamu VIP pemilik link pendamping, hanya bila tamu itu hadir/diwakilkan.
+     */
+    private function companionHost(mixed $token): ?Invitation
+    {
+        $host = Invitation::findForCompanionToken($token);
+
+        return $host !== null && $host->acceptsCompanion() ? $host : null;
+    }
+
+    /**
+     * Ajudan yang mendaftar umum dengan email yang sama seperti di form VIP otomatis menjadi pendampingnya.
+     */
+    private function companionHostByAideEmail(string $email): ?Invitation
+    {
+        return Invitation::query()->where('entry_link', 'vip')->where('aide_email', $email)
+            ->whereIn('rsvp_status', ['hadir', 'diwakilkan'])->whereDoesntHave('companion')->latest('updated_at')->first();
+    }
+
+    private function hostAcceptsCompanion(Invitation $host, ?Registration $existing): bool
+    {
+        $current = $host->companion()->first();
+
+        return $current === null || ($existing !== null && $current->is($existing));
     }
 
     /**

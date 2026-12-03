@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Mail\RegistrationApproved;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Mail;
 
 class Registration extends Model
 {
@@ -43,6 +46,47 @@ class Registration extends Model
         'agrees_future_contact' => 'boolean',
         'decided_at' => 'datetime',
     ];
+
+    /**
+     * Tamu VIP yang didampingi (bila pendaftar ini pendamping/ajudan).
+     */
+    public function companionOf(): BelongsTo
+    {
+        return $this->belongsTo(Invitation::class, 'companion_of_invitation_id');
+    }
+
+    /**
+     * Jadikan pendamping tamu VIP. Gagal bila tamu itu sudah punya pendamping lain (maksimal satu).
+     */
+    public function linkAsCompanionOf(Invitation $invitation): bool
+    {
+        $current = $invitation->companion()->first();
+        if ($current !== null && ! $current->is($this)) {
+            return false;
+        }
+
+        $this->forceFill(['companion_of_invitation_id' => $invitation->id])->save();
+        $this->setRelation('companionOf', $invitation);
+
+        return true;
+    }
+
+    /**
+     * Pendamping ikut disetujui begitu tamu VIP-nya disetujui hadir luring. Email persetujuan (dengan kode) dikirim sekali.
+     */
+    public function followCompanionHostApproval(): bool
+    {
+        $host = $this->companionOf;
+        if ($host === null || $this->status === 'approved' || ! $host->isApproved()
+            || $host->attendance_mode !== 'luring' || ! $host->acceptsCompanion()) {
+            return false;
+        }
+
+        $this->update(['status' => 'approved', 'attendance_type' => 'luring', 'decided_at' => now()]);
+        Mail::to($this->email)->queue(new RegistrationApproved($this));
+
+        return true;
+    }
 
     public function statusLabel(): string
     {

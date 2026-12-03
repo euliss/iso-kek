@@ -32,6 +32,7 @@ class AdminInvitationController extends Controller
         }
 
         $invitations = $this->filteredQuery($request)
+            ->with('companion')
             ->orderByRaw("CASE approval_status WHEN 'menunggu' THEN 0 WHEN 'disetujui' THEN 1 ELSE 2 END")
             ->orderByRaw("CASE tier WHEN 'vvip' THEN 0 WHEN 'vip' THEN 1 ELSE 2 END")
             ->orderByDesc('responded_at')
@@ -105,6 +106,10 @@ class AdminInvitationController extends Controller
             }
         }
 
+        // Pendamping/ajudan VIP yang sudah mendaftar umum ikut disetujui (hanya bila tamu hadir luring)
+        $companion = $invitation->companion()->first();
+        $companionApproved = $companion?->followCompanionHostApproval() ?? false;
+
         Log::info("Invitation {$invitation->id} approved as {$invitation->category}/{$invitation->tier}".($toOnline ? ' (online)' : '').'.');
 
         $message = match (true) {
@@ -112,6 +117,9 @@ class AdminInvitationController extends Controller
             ! $wasApproved => "Isian {$invitation->full_name} disetujui. Email konfirmasi masuk antrean.",
             default => "Data {$invitation->full_name} diperbarui (tanpa email baru).",
         };
+        if ($companionApproved) {
+            $message .= " Pendamping {$companion->full_name} ikut disetujui dan menerima kode registrasi.";
+        }
 
         return back()->with('success', $message);
     }
@@ -134,7 +142,7 @@ class AdminInvitationController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $items = $this->filteredQuery($request)->orderBy('tier')->orderByRaw('protocol_order IS NULL, protocol_order')->get();
+        $items = $this->filteredQuery($request)->with('companion')->orderBy('tier')->orderByRaw('protocol_order IS NULL, protocol_order')->get();
 
         $headers = ['No', 'Verifikasi', 'Link', 'Kategori', 'Tingkat', 'Urutan Protokol', 'Nama', 'Jabatan', 'Instansi', 'Jenis Institusi', 'Email', 'No HP', 'Bahasa Email',
             'Jawaban', 'Hadir Daring/Luring', 'Pendamping', 'Kebutuhan Khusus', 'Nama Wakil', 'Jabatan Wakil',
@@ -158,12 +166,13 @@ class AdminInvitationController extends Controller
             }
 
             $sheet->fromArray([[
-                $index + 1, $item->approvalLabel(), '/und-'.$item->linkKey(), $item->categoryLabel(), Invitation::tierLabel($item->tier),
+                $index + 1, $item->approvalLabel(), $item->isOnsite() ? 'On-site' : '/und-'.$item->linkKey(), $item->categoryLabel(), Invitation::tierLabel($item->tier),
                 $item->protocol_order, $item->full_name, $item->job_title, $item->organization,
                 $item->institution_type ? config("forum.institution_types.{$item->institution_type}.0", $item->institution_type) : '',
                 $item->email, $item->phone, $item->emailLang() === 'en' ? 'English' : 'Indonesia', $item->statusLabel(),
                 in_array($item->rsvp_status, ['hadir', 'diwakilkan'], true) ? ucfirst($item->attendance_mode) : '',
-                $item->companions_count, $needs->implode(', '),
+                $item->linkKey() === 'vip' ? ($item->companion ? "{$item->companion->full_name} ({$item->companion->reg_code})" : '') : $item->companions_count,
+                $needs->implode(', '),
                 $item->rep_name, $item->rep_job_title, $item->rep_role, $item->rep_email, $item->rep_phone,
                 $item->rep_tier ? Invitation::tierLabel($item->rep_tier) : '',
                 $item->aide_name, $item->aide_phone, $item->aide_email, $item->decline_reason,
@@ -202,7 +211,7 @@ class AdminInvitationController extends Controller
             $query->where('approval_status', $request->input('approval'));
         }
 
-        if (array_key_exists((string) $request->input('link'), config('forum.invitation_links'))) {
+        if (array_key_exists((string) $request->input('link'), config('forum.invitation_links')) || $request->input('link') === Invitation::ONSITE_LINK) {
             $query->where('entry_link', $request->input('link'));
         }
 

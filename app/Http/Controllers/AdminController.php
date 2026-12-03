@@ -94,7 +94,7 @@ class AdminController extends Controller
             }
         }
 
-        $registrations = $query->latest()->paginate(20)->withQueryString();
+        $registrations = $query->with('companionOf')->latest()->paginate(20)->withQueryString();
 
         // Metrics
         $metrics = [
@@ -229,7 +229,7 @@ class AdminController extends Controller
             }
         }
 
-        $items = $query->latest()->get();
+        $items = $query->with('companionOf')->latest()->get();
 
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
@@ -261,6 +261,7 @@ class AdminController extends Controller
             'V1' => 'KEK Diminati',
             'W1' => 'Sumber Info',
             'X1' => 'Bersedia Dihubungi',
+            'Y1' => 'Pendamping dari (VIP)',
         ];
 
         foreach ($headers as $cell => $text) {
@@ -290,7 +291,7 @@ class AdminController extends Controller
             ],
         ];
 
-        $sheet->getStyle('A1:X1')->applyFromArray($headerStyle);
+        $sheet->getStyle('A1:Y1')->applyFromArray($headerStyle);
         $sheet->getRowDimension(1)->setRowHeight(28);
 
         // Fill data
@@ -326,10 +327,11 @@ class AdminController extends Controller
             $sheet->setCellValue("V{$row}", implode(', ', $item->interested_sezs ?? []));
             $sheet->setCellValue("W{$row}", config("forum.info_sources.{$item->info_source}.0", $item->info_source));
             $sheet->setCellValue("X{$row}", $item->agrees_future_contact ? 'YA' : 'TIDAK');
+            $sheet->setCellValue("Y{$row}", $item->companionOf?->full_name);
 
             // Alternating zebra color
             if ($row % 2 == 0) {
-                $sheet->getStyle("A{$row}:X{$row}")->getFill()
+                $sheet->getStyle("A{$row}:Y{$row}")->getFill()
                     ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('FFF8FAFC');
             }
@@ -338,7 +340,7 @@ class AdminController extends Controller
         }
 
         // Auto-fit column widths
-        foreach (range('A', 'X') as $col) {
+        foreach (range('A', 'Y') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 

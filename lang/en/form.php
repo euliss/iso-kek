@@ -54,6 +54,8 @@ return [
     'submitting' => 'Submitting…',
     'errors_title' => 'Please check the following:',
     'too_fast' => 'The form was submitted too quickly. Please try again.',
+    'companion_banner' => 'You are registering as the accompanying person/aide of :guest (:organization). Once the guest is verified, your registration is approved as well and your registration code is emailed to you.',
+    'companion_taken' => 'An accompanying person for :guest is already registered (:name; maximum 1 person). Please contact the committee to change it.',
     'email_is_invitation' => 'This email is already registered as an invited guest. To change your answer, use the link in your invitation letter or contact the committee.',
     'session_expired' => 'The form session expired because the page was left open for too long. Your answers are still here; please check them and submit again.',
     'lang_switch_confirm' => 'Switching language reloads the form and clears what you have typed. Continue?',

@@ -16,7 +16,7 @@ return [
     'mode_daring' => 'Daring',
     'aide' => 'Ajudan / protokol',
     'email_is_public_registration' => 'Email ini sudah terdaftar melalui formulir pendaftaran publik. Hubungi panitia di businessforum@kek.go.id agar data Anda dipindahkan sebagai tamu undangan.',
-    'aide_hint_required' => 'Kontak orang yang mengurus kehadiran tamu, bukan pendamping (jumlah pendamping diisi terpisah). Email konfirmasi dikirim ke ajudan/protokol. Mengisi ulang dengan email yang sama akan memperbarui jawaban sebelumnya.',
+    'aide_hint_required' => 'Kontak orang yang mengurus kehadiran tamu, bisa berbeda dengan pendamping yang ikut hadir. Email konfirmasi dikirim ke ajudan/protokol. Mengisi ulang dengan email yang sama akan memperbarui jawaban sebelumnya.',
     'self_filled' => 'Tidak ada ajudan/protokol, formulir ini saya isi sendiri',
     'self_contact_hint' => 'Email konfirmasi dikirim ke alamat ini. Mengisi ulang dengan email yang sama akan memperbarui jawaban sebelumnya.',
     'aide_hint_optional' => 'Opsional, isi bila kehadiran dikoordinasikan oleh ajudan/protokol.',
@@ -51,6 +51,10 @@ return [
         'diwakilkan' => 'Terima kasih. Data perwakilan :name telah kami terima dan sedang diverifikasi panitia. Perwakilan menerima email konfirmasi setelah diverifikasi.',
         'tidak_hadir' => 'Terima kasih atas tanggapan :name. Kami menghargai kesediaan Anda memberi kabar.',
     ],
+    'companion_note' => 'Bila membawa pendamping/ajudan (maksimal 1 orang), pendamping mendaftar sendiri lewat Pendaftaran Umum. Agar otomatis terhubung dengan tamu ini, gunakan email ajudan yang diisi di formulir ini, atau tombol "Daftarkan pendamping" yang muncul setelah formulir dikirim.',
+    'companion_register_button' => 'Buka Pendaftaran Umum',
+    'companion_link_note' => 'Membawa pendamping/ajudan (maksimal 1 orang)? Daftarkan lewat tombol ini agar langsung terhubung dengan :name dan ikut disetujui bersama tamu.',
+    'companion_link_button' => 'Daftarkan pendamping',
     'thanks_materials' => 'Materi dan rekaman acara akan kami kirimkan setelah acara.',
 
     'email_subject' => [
