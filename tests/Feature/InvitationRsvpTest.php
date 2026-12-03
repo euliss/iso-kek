@@ -76,7 +76,8 @@ class InvitationRsvpTest extends TestCase
             ->assertSee('Konfirmasi Kehadiran')
             ->assertSee('diisi oleh ajudan atau protokol')
             ->assertSee('name="aide_email"', false)
-            ->assertDontSee('name="email"', false)
+            ->assertSee('name="self_filled"', false)
+            ->assertDontSee('name="institution_type"', false)
             ->assertDontSee('name="category"', false);
     }
 
@@ -142,6 +143,40 @@ class InvitationRsvpTest extends TestCase
     {
         $this->post('/und-vip', $this->vipPayload(['aide_email' => '', 'aide_phone' => '']))
             ->assertSessionHasErrors(['aide_email', 'aide_phone']);
+
+        $this->assertSame(0, Invitation::count());
+    }
+
+    public function test_vip_without_aide_uses_guest_own_contact(): void
+    {
+        Mail::fake();
+        $payload = $this->vipPayload([
+            'self_filled' => '1',
+            'aide_name' => '',
+            'aide_phone' => '',
+            'aide_email' => '',
+            'email' => 'Budi@Kementerian.go.id',
+            'phone' => '+62 812 0000 0000',
+            'companions_count' => '0',
+        ]);
+
+        $this->post('/und-vip', $payload)->assertRedirect(route('undangan.thanks', ['link' => 'vip', 'lang' => 'id']));
+
+        $invitation = Invitation::sole();
+        $this->assertNull($invitation->aide_email);
+        $this->assertSame('budi@kementerian.go.id', $invitation->email);
+        $this->assertSame(['budi@kementerian.go.id'], $invitation->inviteeAndAideEmails());
+        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail): bool => $mail->hasTo('budi@kementerian.go.id'));
+
+        $this->post('/und-vip', array_merge($payload, ['rsvp_status' => 'tidak_hadir']));
+        $this->assertSame('tidak_hadir', Invitation::sole()->rsvp_status);
+    }
+
+    public function test_vip_without_aide_requires_own_email_and_phone(): void
+    {
+        $this->post('/und-vip', $this->vipPayload(['self_filled' => '1', 'aide_name' => '', 'aide_phone' => '', 'aide_email' => '']))
+            ->assertSessionHasErrors(['email', 'phone'])
+            ->assertSessionDoesntHaveErrors(['aide_name', 'aide_email']);
 
         $this->assertSame(0, Invitation::count());
     }

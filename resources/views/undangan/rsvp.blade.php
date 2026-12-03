@@ -149,21 +149,40 @@
       </label>
     </section>
 
-    {{-- Ajudan / protokol --}}
+    {{-- Ajudan / protokol (di /und-vip boleh diganti kontak tamu sendiri bila tanpa ajudan) --}}
+    @php($selfFilled = $short && (bool) old('self_filled'))
     <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan{{ $short ? ' tidak_hadir' : '' }}">
       <div>
         <h2 class="font-display text-lg font-bold text-brand-navy">{{ __('rsvp.aide') }}</h2>
         <p class="text-xs text-slate-500">{{ $short ? __('rsvp.aide_hint_required') : __('rsvp.aide_hint_optional') }}</p>
       </div>
-      <x-form.field name="aide_name" :label="__('rsvp.aide_name')" :required="$short">
-        <input type="text" name="aide_name" id="aide_name" autocomplete="off" value="{{ old('aide_name', $invitation->aide_name) }}" maxlength="150" @if($short) required @endif class="{{ $input }}">
-      </x-form.field>
-      <x-form.field name="aide_phone" :label="__('rsvp.aide_phone')" :required="$short">
-        <input type="tel" name="aide_phone" id="aide_phone" autocomplete="off" value="{{ old('aide_phone', $invitation->aide_phone) }}" maxlength="30" @if($short) required @endif class="{{ $input }}">
-      </x-form.field>
-      <x-form.field name="aide_email" :label="__('rsvp.aide_email')" :required="$short">
-        <input type="email" name="aide_email" id="aide_email" spellcheck="false" autocomplete="off" value="{{ old('aide_email', $invitation->aide_email) }}" maxlength="150" @if($short) required @endif class="{{ $input }}">
-      </x-form.field>
+      @if($short)
+        <label class="flex items-start gap-3 text-sm font-semibold text-slate-800">
+          <input type="checkbox" name="self_filled" id="self_filled" value="1" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue" @checked($selfFilled)>
+          <span>{{ __('rsvp.self_filled') }}</span>
+        </label>
+      @endif
+      <div class="space-y-5" data-aide-fields>
+        <x-form.field name="aide_name" :label="__('rsvp.aide_name')" :required="$short">
+          <input type="text" name="aide_name" id="aide_name" autocomplete="off" value="{{ old('aide_name', $invitation->aide_name) }}" maxlength="150" @if($short && ! $selfFilled) required @endif @if($short) data-contact-required @endif class="{{ $input }}">
+        </x-form.field>
+        <x-form.field name="aide_phone" :label="__('rsvp.aide_phone')" :required="$short">
+          <input type="tel" name="aide_phone" id="aide_phone" autocomplete="off" value="{{ old('aide_phone', $invitation->aide_phone) }}" maxlength="30" @if($short && ! $selfFilled) required @endif @if($short) data-contact-required @endif class="{{ $input }}">
+        </x-form.field>
+        <x-form.field name="aide_email" :label="__('rsvp.aide_email')" :required="$short">
+          <input type="email" name="aide_email" id="aide_email" spellcheck="false" autocomplete="off" value="{{ old('aide_email', $invitation->aide_email) }}" maxlength="150" @if($short && ! $selfFilled) required @endif @if($short) data-contact-required @endif class="{{ $input }}">
+        </x-form.field>
+      </div>
+      @if($short)
+        <div class="space-y-5" data-self-fields @unless($selfFilled) hidden @endunless>
+          <x-form.field name="email" :label="__('form.email')" required :hint="__('rsvp.self_contact_hint')">
+            <input type="email" name="email" id="email" spellcheck="false" autocapitalize="off" autocomplete="email" value="{{ old('email') }}" maxlength="150" @if($selfFilled) required @endif data-contact-required class="{{ $input }}">
+          </x-form.field>
+          <x-form.field name="phone" :label="__('form.phone')" required :hint="__('form.phone_hint')">
+            <input type="tel" name="phone" id="phone" autocomplete="tel" value="{{ old('phone') }}" maxlength="30" @if($selfFilled) required @endif data-contact-required class="{{ $input }}">
+          </x-form.field>
+        </div>
+      @endif
     </section>
 
     <div class="space-y-3 border-t border-slate-200 pt-6">
@@ -219,6 +238,21 @@
       radio.addEventListener('change', apply);
     });
     apply();
+
+    // /und-vip tanpa ajudan: ganti kolom ajudan dengan email & HP tamu sendiri
+    const selfFilled = document.getElementById('self_filled');
+    if (selfFilled) {
+      const aideFields = form.querySelector('[data-aide-fields]');
+      const selfFields = form.querySelector('[data-self-fields]');
+      function applyContact() {
+        aideFields.hidden = selfFilled.checked;
+        selfFields.hidden = !selfFilled.checked;
+        aideFields.querySelectorAll('[data-contact-required]').forEach(function (field) { field.required = !selfFilled.checked; });
+        selfFields.querySelectorAll('[data-contact-required]').forEach(function (field) { field.required = selfFilled.checked; });
+      }
+      selfFilled.addEventListener('change', applyContact);
+      applyContact();
+    }
 
     form.addEventListener('submit', function () {
       const button = document.getElementById('submitButton');
