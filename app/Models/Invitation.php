@@ -11,7 +11,6 @@ use Illuminate\Support\Str;
 /**
  * Tamu undangan yang mengisi lewat link bersama /und-vip (VVIP & VIP, diisi ajudan) atau /und-tamu.
  * Setiap isian menunggu verifikasi panitia (approval_status) sebelum dianggap terdaftar.
- * Tamu yang didaftarkan petugas di meja registrasi (entry_link 'onsite') langsung disetujui dan hadir.
  */
 class Invitation extends Model
 {
@@ -19,8 +18,6 @@ class Invitation extends Model
     use HasFactory;
 
     public const RSVP_STATUSES = ['belum_menjawab', 'hadir', 'diwakilkan', 'tidak_hadir'];
-
-    public const ONSITE_LINK = 'onsite';
 
     protected $guarded = ['id'];
 
@@ -70,11 +67,6 @@ class Invitation extends Model
     public function linkKey(): string
     {
         return $this->entry_link ?? ($this->usesShortForm() ? 'vip' : 'tamu');
-    }
-
-    public function isOnsite(): bool
-    {
-        return $this->entry_link === self::ONSITE_LINK;
     }
 
     /**

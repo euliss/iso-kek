@@ -94,6 +94,7 @@
             <div class="bg-white p-4 rounded-2xl border border-indigo-200 bg-indigo-50/30 shadow-sm">
                 <div class="text-[11px] font-bold uppercase text-indigo-700">Hadir Onsite</div>
                 <div class="text-2xl font-black text-indigo-900 mt-1">{{ $metrics['checked_in'] }}</div>
+                <div class="text-[10px] text-slate-500 mt-1">Di antaranya daftar di tempat: {{ $metrics['onsite'] }}</div>
                 <div class="text-[10px] text-indigo-700 mt-1">Sudah check-in meja</div>
             </div>
         </div>
@@ -186,6 +187,9 @@
                                 </td>
                                 <td class="py-3 px-4">
                                     <div class="font-bold text-slate-900 text-sm">{{ $item->full_name }}</div>
+                                    @if($item->isOnsite())
+                                        <div class="mt-0.5 inline-flex px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">On-site</div>
+                                    @endif
                                     @if($item->companionOf)
                                         <div class="mt-0.5 inline-flex px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-900">Pendamping VIP: {{ $item->companionOf->attendeeLabel() }}</div>
                                     @endif

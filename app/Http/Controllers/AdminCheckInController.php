@@ -42,7 +42,7 @@ class AdminCheckInController extends Controller
         'investor' => ['Investor', 'blok tengah'],
         'umum' => ['Umum', 'blok belakang'],
         'media' => ['Media', 'area media'],
-        'onsite' => ['Daftar di tempat', 'sesuai arahan petugas'],
+        'onsite' => ['Umum · daftar di tempat', 'blok belakang'],
     ];
 
     public function index(Request $request): View|RedirectResponse
@@ -300,7 +300,7 @@ class AdminCheckInController extends Controller
     {
         $isOnline = $registration->attendance_type === 'daring';
         $host = $registration->companionOf;
-        $group = self::GROUPS[$host ? 'pendamping' : $registration->type] ?? self::GROUPS['umum'];
+        $group = self::GROUPS[$host ? 'pendamping' : ($registration->isOnsite() ? 'onsite' : $registration->type)] ?? self::GROUPS['umum'];
 
         return [
             'kind' => 'pendaftar',
@@ -331,7 +331,7 @@ class AdminCheckInController extends Controller
     {
         $isRepresented = $invitation->rsvp_status === 'diwakilkan';
         $tier = $isRepresented && $invitation->rep_tier ? $invitation->rep_tier : $invitation->tier;
-        $seat = $invitation->isOnsite() ? 'Kursi: '.self::GROUPS['onsite'][1] : 'Kursi: '.Invitation::tierLabel($tier);
+        $seat = 'Kursi: '.Invitation::tierLabel($tier);
         if ($invitation->protocol_order) {
             $seat .= " · urutan protokol {$invitation->protocol_order}";
         }
@@ -346,7 +346,7 @@ class AdminCheckInController extends Controller
                 : trim("{$invitation->job_title} · {$invitation->organization}", ' ·'),
             'code' => null,
             'email' => $isRepresented && $invitation->rep_email ? $invitation->rep_email : ($invitation->email ?: $invitation->aide_email),
-            'group' => ($invitation->isOnsite() ? 'Daftar di tempat · ' : 'Undangan · ').$invitation->categoryLabel(),
+            'group' => 'Undangan · '.$invitation->categoryLabel(),
             'seat' => $seat,
             'companions' => (int) $invitation->companions_count,
             'extra' => $invitation->companion ? "Pendamping: {$invitation->companion->full_name}" : null,
@@ -373,9 +373,11 @@ class AdminCheckInController extends Controller
             $groups[$key] = ['label' => $label, 'expected' => 0, 'checked' => 0];
         }
 
-        $expectedRegistrations = Registration::query()->whereNull('companion_of_invitation_id')->where('status', 'approved')->where('attendance_type', '!=', 'daring')
+        $viaForms = fn (): Builder => Registration::query()->whereNull('companion_of_invitation_id')
+            ->where(fn (Builder $query): Builder => $query->whereNull('source')->orWhere('source', '!=', Registration::SOURCE_ONSITE));
+        $expectedRegistrations = $viaForms()->where('status', 'approved')->where('attendance_type', '!=', 'daring')
             ->selectRaw('type, COUNT(*) AS total')->groupBy('type')->pluck('total', 'type');
-        $checkedRegistrations = Registration::query()->whereNull('companion_of_invitation_id')->whereNotNull('checked_in_at')
+        $checkedRegistrations = $viaForms()->whereNotNull('checked_in_at')
             ->selectRaw('type, COUNT(*) AS total')->groupBy('type')->pluck('total', 'type');
         foreach (['investor', 'umum', 'media'] as $type) {
             $groups[$type]['expected'] = (int) ($expectedRegistrations[$type] ?? 0);
@@ -386,12 +388,12 @@ class AdminCheckInController extends Controller
         $groups['pendamping']['expected'] = (clone $companions)->where('status', 'approved')->where('attendance_type', '!=', 'daring')->count();
         $groups['pendamping']['checked'] = (clone $companions)->whereNotNull('checked_in_at')->count();
 
-        $invited = Invitation::query()->where(fn (Builder $query): Builder => $query->whereNull('entry_link')->orWhere('entry_link', '!=', Invitation::ONSITE_LINK));
+        $invited = Invitation::query();
         $groups['undangan']['expected'] = (clone $invited)->where('approval_status', 'disetujui')
             ->whereIn('rsvp_status', ['hadir', 'diwakilkan'])->where('attendance_mode', 'luring')->count();
         $groups['undangan']['checked'] = (clone $invited)->whereNotNull('checked_in_at')->count();
 
-        $onsite = Invitation::query()->where('entry_link', Invitation::ONSITE_LINK);
+        $onsite = Registration::query()->where('source', Registration::SOURCE_ONSITE);
         $groups['onsite']['expected'] = (clone $onsite)->count();
         $groups['onsite']['checked'] = (clone $onsite)->whereNotNull('checked_in_at')->count();
 

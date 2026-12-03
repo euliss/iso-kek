@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Mail\OnsiteRegistered;
+use App\Mail\RegistrationApproved;
 use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,7 +31,7 @@ class AdminOnsiteRegistrationTest extends TestCase
             'organization' => 'Dinas Contoh',
             'institution_type' => 'pemerintah_daerah',
             'phone' => '+62 813 2222 3333',
-            'email' => '',
+            'email' => 'rudi.onsite@example.com',
             'consent' => '1',
         ], $overrides);
     }
@@ -41,7 +43,7 @@ class AdminOnsiteRegistrationTest extends TestCase
         $this->assertSame(0, Invitation::count());
     }
 
-    public function test_on_site_guest_is_approved_checked_in_and_not_emailed(): void
+    public function test_on_site_guest_is_approved_checked_in_and_gets_one_bilingual_notice(): void
     {
         Mail::fake();
 
@@ -51,18 +53,28 @@ class AdminOnsiteRegistrationTest extends TestCase
             ->assertRedirect(route('admin.onsite.create'))
             ->assertSessionHas('success');
 
-        $guest = Invitation::sole();
+        $guest = Registration::sole();
         $this->assertTrue($guest->isOnsite());
-        $this->assertSame('disetujui', $guest->approval_status);
-        $this->assertSame('hadir', $guest->rsvp_status);
+        $this->assertSame('umum', $guest->type);
+        $this->assertStringStartsWith('SEZ-GEN-', $guest->reg_code);
+        $this->assertSame('approved', $guest->status);
+        $this->assertSame('luring', $guest->attendance_type);
+        $this->assertTrue($guest->is_checked_in);
         $this->assertNotNull($guest->checked_in_at);
-        $this->assertNull($guest->email);
-        $this->assertSame('', $guest->rsvpLink());
-        Mail::assertNothingQueued();
+        $this->assertSame('rudi.onsite@example.com', $guest->email);
+        $this->assertSame(0, Invitation::count());
+        Mail::assertQueuedCount(1);
+        Mail::assertQueued(OnsiteRegistered::class, function (OnsiteRegistered $mail): bool {
+            $html = $mail->render();
 
-        $this->asAdmin()->get(route('admin.checkin.index'))->assertSee('Daftar di tempat');
+            return $mail->hasTo('rudi.onsite@example.com') && str_contains($html, 'peserta Umum')
+                && str_contains($html, 'General participant') && ! str_contains($html, 'SEZ-GEN');
+        });
+        Mail::assertNotQueued(RegistrationApproved::class);
+
+        $this->asAdmin()->get(route('admin.checkin.index'))->assertSee('Umum · daftar di tempat');
         $this->asAdmin()->get(route('admin.onsite.create'))->assertSee('Sudah didaftarkan di tempat')->assertSee('Rudi Datang Langsung');
-        $this->asAdmin()->get(route('admin.invitations.index'))->assertSee('On-site');
+        $this->asAdmin()->get(route('admin.dashboard'))->assertSee('On-site')->assertSee('Di antaranya daftar di tempat: 1');
     }
 
     public function test_email_already_registered_is_refused(): void
@@ -73,6 +85,7 @@ class AdminOnsiteRegistrationTest extends TestCase
             ->assertSessionHasErrors('email');
 
         $this->assertSame(1, Invitation::count());
+        $this->assertSame(0, Registration::count());
     }
 
     public function test_same_name_or_phone_asks_for_confirmation_first(): void
@@ -86,16 +99,34 @@ class AdminOnsiteRegistrationTest extends TestCase
         $this->asAdmin()->post(route('admin.onsite.store'), $this->payload())
             ->assertRedirect()
             ->assertSessionHas('possibleDuplicates');
-        $this->assertSame(0, Invitation::count());
+        $this->assertSame(1, Registration::count());
 
         $this->asAdmin()->post(route('admin.onsite.store'), $this->payload(['confirm_new' => '1']))
             ->assertSessionHas('success');
-        $this->assertSame(1, Invitation::count());
+        $this->assertSame(2, Registration::count());
+    }
+
+    public function test_migration_moves_old_on_site_guests_to_general_registrations(): void
+    {
+        $old = Invitation::factory()->create([
+            'entry_link' => 'onsite', 'category' => 'mitra_pemangku', 'full_name' => 'Tamu Lama On-site',
+            'email' => null, 'institution_type' => 'swasta', 'rsvp_status' => 'hadir',
+            'approval_status' => 'disetujui', 'checked_in_at' => now(),
+        ]);
+
+        (require database_path('migrations/2026_12_03_300000_register_onsite_guests_as_public_registrations.php'))->up();
+
+        $this->assertNull(Invitation::find($old->id));
+        $moved = Registration::sole();
+        $this->assertSame('Tamu Lama On-site', $moved->full_name);
+        $this->assertTrue($moved->isOnsite());
+        $this->assertSame('swasta', $moved->category_type);
+        $this->assertTrue($moved->is_checked_in);
     }
 
     public function test_required_fields_and_consent(): void
     {
-        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload(['full_name' => '', 'institution_type' => 'tidak_dikenal', 'consent' => '']))
-            ->assertSessionHasErrors(['full_name', 'institution_type', 'consent']);
+        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload(['full_name' => '', 'institution_type' => 'tidak_dikenal', 'email' => '', 'consent' => '']))
+            ->assertSessionHasErrors(['full_name', 'institution_type', 'email', 'consent']);
     }
 }

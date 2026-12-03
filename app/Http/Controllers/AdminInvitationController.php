@@ -170,7 +170,7 @@ class AdminInvitationController extends Controller
             }
 
             $sheet->fromArray([[
-                $index + 1, $item->approvalLabel(), $item->isOnsite() ? 'On-site' : '/und-'.$item->linkKey(), $item->categoryLabel(), Invitation::tierLabel($item->tier),
+                $index + 1, $item->approvalLabel(), '/und-'.$item->linkKey(), $item->categoryLabel(), Invitation::tierLabel($item->tier),
                 $item->protocol_order, $item->full_name, $item->job_title, $item->organization,
                 $item->institution_type ? config("forum.institution_types.{$item->institution_type}.0", $item->institution_type) : '',
                 $item->email, $item->phone, $item->emailLang() === 'en' ? 'English' : 'Indonesia', $item->statusLabel(),
@@ -215,7 +215,7 @@ class AdminInvitationController extends Controller
             $query->where('approval_status', $request->input('approval'));
         }
 
-        if (array_key_exists((string) $request->input('link'), config('forum.invitation_links')) || $request->input('link') === Invitation::ONSITE_LINK) {
+        if (array_key_exists((string) $request->input('link'), config('forum.invitation_links'))) {
             $query->where('entry_link', $request->input('link'));
         }
 

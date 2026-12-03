@@ -377,6 +377,7 @@ class AdminBlastController extends Controller
 
         if ($filters['source'] === 'registrations') {
             return Registration::query()
+                ->whereNotNull('email')->where('email', '!=', '')
                 ->when(! empty($filters['registration_ids']), fn (Builder $query) => $query->whereIn('id', $filters['registration_ids']))
                 ->when(empty($filters['registration_ids']) && ! empty($filters['public_types']), fn (Builder $query) => $query->whereIn('type', $filters['public_types']))
                 ->when(empty($filters['registration_ids']) && ! empty($filters['public_statuses']), fn (Builder $query) => $query->whereIn('status', $filters['public_statuses']))

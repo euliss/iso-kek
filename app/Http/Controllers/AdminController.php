@@ -106,6 +106,7 @@ class AdminController extends Controller
             'approved' => Registration::where('status', 'approved')->count(),
             'approved_online' => Registration::where('status', 'approved')->where('attendance_type', 'daring')->count(),
             'checked_in' => Registration::where('is_checked_in', true)->count(),
+            'onsite' => Registration::where('source', Registration::SOURCE_ONSITE)->count(),
         ];
 
         // Status antrean email blasting
@@ -262,6 +263,7 @@ class AdminController extends Controller
             'W1' => 'Sumber Info',
             'X1' => 'Bersedia Dihubungi',
             'Y1' => 'Pendamping dari (VIP)',
+            'Z1' => 'Sumber Pendaftaran',
         ];
 
         foreach ($headers as $cell => $text) {
@@ -291,7 +293,7 @@ class AdminController extends Controller
             ],
         ];
 
-        $sheet->getStyle('A1:Y1')->applyFromArray($headerStyle);
+        $sheet->getStyle('A1:Z1')->applyFromArray($headerStyle);
         $sheet->getRowDimension(1)->setRowHeight(28);
 
         // Fill data
@@ -328,10 +330,11 @@ class AdminController extends Controller
             $sheet->setCellValue("W{$row}", config("forum.info_sources.{$item->info_source}.0", $item->info_source));
             $sheet->setCellValue("X{$row}", $item->agrees_future_contact ? 'YA' : 'TIDAK');
             $sheet->setCellValue("Y{$row}", $item->companionOf?->attendeeLabel());
+            $sheet->setCellValue("Z{$row}", $item->isOnsite() ? 'Daftar di tempat' : 'Formulir online');
 
             // Alternating zebra color
             if ($row % 2 == 0) {
-                $sheet->getStyle("A{$row}:Y{$row}")->getFill()
+                $sheet->getStyle("A{$row}:Z{$row}")->getFill()
                     ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()->setARGB('FFF8FAFC');
             }
@@ -340,7 +343,7 @@ class AdminController extends Controller
         }
 
         // Auto-fit column widths
-        foreach (range('A', 'Y') as $col) {
+        foreach (range('A', 'Z') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 

@@ -13,7 +13,7 @@
             @csrf
             <div>
                 <h1 class="text-lg font-extrabold text-slate-900">Daftar di tempat</h1>
-                <p class="mt-1 text-xs text-slate-600">Untuk tamu yang datang tanpa mendaftar. Setelah disimpan, tamu langsung tercatat <strong>disetujui dan hadir</strong>. Tidak ada email yang dikirim.</p>
+                <p class="mt-1 text-xs text-slate-600">Untuk tamu yang datang tanpa mendaftar. Setelah disimpan, tamu menjadi <strong>peserta Umum</strong> (kode SEZ-GEN) yang langsung <strong>disetujui dan hadir</strong>. Tamu menerima satu email pemberitahuan (Indonesia & Inggris) bahwa ia terdaftar sebagai peserta Umum on-site, tanpa kode.</p>
             </div>
 
             @if($errors->any())
@@ -68,8 +68,8 @@
                     <input id="phone" name="phone" type="tel" inputmode="tel" value="{{ old('phone') }}" required maxlength="30" autocomplete="off" placeholder="+62 812 3456 7890" class="{{ $input }}">
                 </div>
                 <div>
-                    <label for="email" class="block text-sm font-bold text-slate-800">Email <span class="font-normal text-slate-500">(opsional)</span></label>
-                    <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="150" autocomplete="off" spellcheck="false" placeholder="nama@instansi.go.id" class="{{ $input }}">
+                    <label for="email" class="block text-sm font-bold text-slate-800">Email <span class="text-rose-600">*</span></label>
+                    <input id="email" name="email" type="email" value="{{ old('email') }}" required maxlength="150" autocomplete="off" spellcheck="false" placeholder="nama@instansi.go.id" class="{{ $input }}">
                 </div>
             </div>
             <label class="flex items-start gap-3 text-sm text-slate-800">
@@ -93,6 +93,7 @@
                             <div class="min-w-0">
                                 <div class="font-bold text-slate-900 break-words">{{ $guest->full_name }}</div>
                                 <div class="text-slate-500 break-words">{{ $guest->job_title }} · {{ $guest->organization }}</div>
+                                <div class="font-mono text-[11px] text-slate-400" translate="no">{{ $guest->reg_code }}</div>
                             </div>
                             <div class="shrink-0 text-right">
                                 <div class="font-bold text-slate-700 tabular-nums">{{ $guest->checked_in_at?->format('H.i') ?? 'belum hadir' }}</div>
@@ -102,7 +103,7 @@
                     @endforeach
                 </ol>
                 @if($onsiteCount > $recentOnsite->count())
-                    <p class="mt-2 text-slate-500">Menampilkan {{ $recentOnsite->count() }} terbaru. Semua tamu on-site ada di tab Tamu Undangan, filter "On-site".</p>
+                    <p class="mt-2 text-slate-500">Menampilkan {{ $recentOnsite->count() }} terbaru. Semua tamu on-site ada di tab Pendaftar Publik (label "On-site").</p>
                 @endif
             @endif
         </aside>

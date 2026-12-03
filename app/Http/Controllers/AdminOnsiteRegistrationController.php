@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OnsiteRegistered;
 use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Contracts\View\View;
@@ -9,11 +10,13 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 /**
  * Pendaftaran di tempat (on-site) oleh petugas meja registrasi untuk tamu yang datang tanpa mendaftar.
- * Langsung disetujui, hadir luring, dan tercatat check-in; tidak ada email apa pun.
+ * Tamu menjadi peserta Umum (pendaftar publik, kode SEZ-GEN) yang langsung disetujui, hadir luring,
+ * dan tercatat check-in. Tamu menerima satu email pemberitahuan dua bahasa (tanpa kode registrasi).
  */
 class AdminOnsiteRegistrationController extends Controller
 {
@@ -23,12 +26,12 @@ class AdminOnsiteRegistrationController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $onsite = Invitation::query()->where('entry_link', Invitation::ONSITE_LINK);
+        $onsite = Registration::query()->where('source', Registration::SOURCE_ONSITE);
 
         return view('admin.check-in-onsite', [
             'institutionTypes' => config('forum.institution_types'),
             'onsiteCount' => (clone $onsite)->count(),
-            'recentOnsite' => (clone $onsite)->latest('id')->limit(15)->get(['id', 'full_name', 'job_title', 'organization', 'checked_in_at']),
+            'recentOnsite' => (clone $onsite)->latest('id')->limit(15)->get(['id', 'reg_code', 'full_name', 'job_title', 'organization', 'checked_in_at']),
         ]);
     }
 
@@ -44,17 +47,17 @@ class AdminOnsiteRegistrationController extends Controller
             'organization' => ['required', 'string', 'max:200'],
             'institution_type' => ['required', Rule::in(array_keys(config('forum.institution_types')))],
             'phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9\s\-()]{8,30}$/'],
-            'email' => ['nullable', 'email', 'max:150'],
+            'email' => ['required', 'email', 'max:150'],
             'consent' => ['accepted'],
         ], [], [
             'full_name' => 'Nama lengkap', 'job_title' => 'Jabatan', 'organization' => 'Instansi',
             'institution_type' => 'Jenis instansi', 'phone' => 'No. HP', 'email' => 'Email', 'consent' => 'Persetujuan peserta',
         ]);
 
-        $email = filled($validated['email'] ?? null) ? strtolower(trim($validated['email'])) : null;
+        $email = strtolower(trim($validated['email']));
 
         // Satu email = satu orang: email yang sudah terdaftar tidak boleh dipakai lagi
-        if ($email !== null && ($owner = $this->emailOwner($email)) !== null) {
+        if (($owner = $this->emailOwner($email)) !== null) {
             return back()->withInput()->withErrors(['email' => "Email ini sudah terdaftar atas nama {$owner}. Cari nama tersebut di tab Check-in, lalu check-in dari sana."]);
         }
 
@@ -64,30 +67,32 @@ class AdminOnsiteRegistrationController extends Controller
             return back()->withInput()->with('possibleDuplicates', $similar->all());
         }
 
-        $invitation = Invitation::create([
-            'entry_link' => Invitation::ONSITE_LINK,
-            'category' => 'mitra_pemangku',
+        $registration = Registration::create([
+            'reg_code' => Registration::generateRegCode('umum'),
+            'type' => 'umum',
+            'source' => Registration::SOURCE_ONSITE,
             'full_name' => $validated['full_name'],
             'job_title' => $validated['job_title'],
             'organization' => $validated['organization'],
-            'institution_type' => $validated['institution_type'],
+            'category_type' => $validated['institution_type'],
             'phone' => $validated['phone'],
             'email' => $email,
             'email_lang' => 'id',
-            'rsvp_status' => 'hadir',
-            'attendance_mode' => 'luring',
-            'approval_status' => 'disetujui',
+            'attendance_type' => 'luring',
+            'status' => 'approved',
             'consented_at' => now(),
-            'responded_at' => now(),
             'decided_at' => now(),
+            'is_checked_in' => true,
             'checked_in_at' => now(),
-            'committee_notes' => 'Didaftarkan di meja registrasi (on-site).',
+            'admin_notes' => 'Didaftarkan di meja registrasi (on-site).',
         ]);
 
-        Log::info("On-site registration: invitation {$invitation->id} created and checked in.");
+        Mail::to($email)->queue(new OnsiteRegistered($registration));
+
+        Log::info("On-site registration {$registration->reg_code} created as Umum and checked in.");
 
         return redirect()->route('admin.onsite.create')
-            ->with('success', "{$invitation->full_name} didaftarkan di tempat dan tercatat hadir pukul {$invitation->checked_in_at->format('H.i')}.");
+            ->with('success', "{$registration->full_name} terdaftar sebagai peserta Umum ({$registration->reg_code}) dan tercatat hadir pukul {$registration->checked_in_at->format('H.i')}.");
     }
 
     private function emailOwner(string $email): ?string
@@ -121,18 +126,18 @@ class AdminOnsiteRegistrationController extends Controller
         $matches = fn (?string $otherName, ?string $otherPhone): bool => mb_strtolower(trim(preg_replace('/\s+/', ' ', (string) $otherName))) === $wantedName
             || (strlen($wantedPhone) === 9 && substr(preg_replace('/\D/', '', (string) $otherPhone), -9) === $wantedPhone);
 
-        $registrations = Registration::query()->get(['full_name', 'phone', 'organization', 'reg_code'])
+        $registrations = Registration::query()->get(['full_name', 'phone', 'organization', 'reg_code', 'source'])
             ->filter(fn (Registration $registration): bool => $matches($registration->full_name, $registration->phone))
             ->map(fn (Registration $registration): array => [
                 'name' => $registration->full_name,
-                'detail' => "Pendaftar publik · {$registration->organization} · {$registration->reg_code}",
+                'detail' => ($registration->isOnsite() ? 'Daftar di tempat' : 'Pendaftar publik')." · {$registration->organization} · {$registration->reg_code}",
             ]);
 
-        $invitations = Invitation::query()->get(['full_name', 'phone', 'rep_name', 'rep_phone', 'organization', 'entry_link'])
+        $invitations = Invitation::query()->get(['full_name', 'phone', 'rep_name', 'rep_phone', 'organization'])
             ->filter(fn (Invitation $invitation): bool => $matches($invitation->full_name, $invitation->phone) || $matches($invitation->rep_name, $invitation->rep_phone))
             ->map(fn (Invitation $invitation): array => [
                 'name' => $matches($invitation->full_name, $invitation->phone) ? $invitation->full_name : (string) $invitation->rep_name,
-                'detail' => ($invitation->isOnsite() ? 'Daftar di tempat' : 'Tamu undangan')." · {$invitation->organization}",
+                'detail' => "Tamu undangan · {$invitation->organization}",
             ]);
 
         return $registrations->concat($invitations)->values()->take(10);

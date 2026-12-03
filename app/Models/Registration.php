@@ -18,6 +18,11 @@ class Registration extends Model
     public const PUBLIC_TYPES = ['investor', 'media', 'umum'];
 
     /**
+     * Peserta Umum yang didaftarkan petugas di meja registrasi (tanpa email apa pun).
+     */
+    public const SOURCE_ONSITE = 'onsite';
+
+    /**
      * Status verifikasi: pendaftar baru menunggu, lalu disetujui panitia
      * (hadir luring sesuai pilihannya, atau dialihkan ke daring).
      *
@@ -46,6 +51,11 @@ class Registration extends Model
         'agrees_future_contact' => 'boolean',
         'decided_at' => 'datetime',
     ];
+
+    public function isOnsite(): bool
+    {
+        return $this->source === self::SOURCE_ONSITE;
+    }
 
     /**
      * Tamu VIP yang didampingi (bila pendaftar ini pendamping/ajudan).
