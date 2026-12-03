@@ -186,6 +186,7 @@
         </x-form.field>
       </div>
       @if($short)
+        <p class="text-xs text-slate-600" data-self-rep-note hidden>{{ __('rsvp.self_rep_contact_note') }}</p>
         <div class="space-y-5" data-self-fields @unless($selfFilled) hidden @endunless>
           <x-form.field name="email" :label="__('form.email')" required :hint="__('rsvp.self_contact_hint')">
             <input type="email" name="email" id="email" spellcheck="false" autocapitalize="off" autocomplete="email" value="{{ old('email') }}" maxlength="150" @if($selfFilled) required @endif data-contact-required class="{{ $input }}">
@@ -256,13 +257,20 @@
     if (selfFilled) {
       const aideFields = form.querySelector('[data-aide-fields]');
       const selfFields = form.querySelector('[data-self-fields]');
+      const repNote = form.querySelector('[data-self-rep-note]');
       function applyContact() {
+        // Diwakilkan tanpa ajudan: kontak memakai email & HP wakil, jadi kolom kontak sendiri tidak ditanya
+        const checked = form.querySelector('input[name="rsvp_status"]:checked');
+        const represented = checked !== null && checked.value === 'diwakilkan';
+        const askOwnContact = selfFilled.checked && !represented;
         aideFields.hidden = selfFilled.checked;
-        selfFields.hidden = !selfFilled.checked;
+        selfFields.hidden = !askOwnContact;
+        repNote.hidden = !(selfFilled.checked && represented);
         aideFields.querySelectorAll('[data-contact-required]').forEach(function (field) { field.required = !selfFilled.checked; });
-        selfFields.querySelectorAll('[data-contact-required]').forEach(function (field) { field.required = selfFilled.checked; });
+        selfFields.querySelectorAll('[data-contact-required]').forEach(function (field) { field.required = askOwnContact; });
       }
       selfFilled.addEventListener('change', applyContact);
+      form.querySelectorAll('input[name="rsvp_status"]').forEach(function (radio) { radio.addEventListener('change', applyContact); });
       applyContact();
     }
 

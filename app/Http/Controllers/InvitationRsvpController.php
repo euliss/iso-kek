@@ -6,7 +6,6 @@ use App\Mail\InvitationReceived;
 use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -59,10 +58,15 @@ class InvitationRsvpController extends Controller
         $validated = $request->validate($this->rules($request, $link), [], $this->attributeNames());
         $answer = $validated['rsvp_status'];
         $selfFilled = $short && $request->boolean('self_filled');
+        // /und-vip tanpa ajudan & diwakilkan: kontak cukup email/HP wakil, tidak ditanya dua kali
+        $ownContact = ! $short || ($selfFilled && $answer !== 'diwakilkan');
 
         // Satu email = satu orang: email yang sudah dipakai di formulir pendaftaran publik tidak didaftarkan lagi
-        if ((! $short || $selfFilled) && Registration::query()->where('email', strtolower($validated['email']))->exists()) {
+        if ($ownContact && Registration::query()->where('email', strtolower($validated['email']))->exists()) {
             return back()->withInput()->withErrors(['email' => __('rsvp.email_is_public_registration')]);
+        }
+        if ($answer === 'diwakilkan' && Registration::query()->where('email', strtolower($validated['rep_email']))->exists()) {
+            return back()->withInput()->withErrors(['rep_email' => __('rsvp.email_is_public_registration')]);
         }
 
         $data = [
@@ -82,10 +86,10 @@ class InvitationRsvpController extends Controller
         ];
 
         if ($short) {
-            // Tanpa ajudan: kontak tamu VIP sendiri dipakai untuk email konfirmasi
+            // Tanpa ajudan: kontak tamu VIP sendiri dipakai untuk email konfirmasi (bila diwakilkan: kontak wakil)
             $data += [
-                'email' => $selfFilled ? strtolower($validated['email']) : null,
-                'phone' => $selfFilled ? $validated['phone'] : null,
+                'email' => $ownContact ? strtolower($validated['email']) : null,
+                'phone' => $ownContact ? $validated['phone'] : null,
             ];
         } else {
             $data += [
@@ -190,12 +194,17 @@ class InvitationRsvpController extends Controller
             return Invitation::query()->where('email', $data['email'])->latest('updated_at')->first();
         }
 
-        // /und-vip: dikenali dari email ajudan, atau email tamu sendiri bila diisi tanpa ajudan
-        return Invitation::query()->where('entry_link', 'vip')
-            ->where(fn (Builder $query): Builder => $data['aide_email'] !== null
-                ? $query->where('aide_email', $data['aide_email'])
-                : $query->where('email', $data['email']))
-            ->latest('updated_at')->first();
+        // /und-vip: dikenali dari email ajudan, email tamu sendiri, atau email wakil bila diisi tanpa ajudan
+        [$column, $value] = match (true) {
+            $data['aide_email'] !== null => ['aide_email', $data['aide_email']],
+            $data['email'] !== null => ['email', $data['email']],
+            default => ['rep_email', $data['rep_email'] ?? null],
+        };
+        if ($value === null) {
+            return null;
+        }
+
+        return Invitation::query()->where('entry_link', 'vip')->where($column, $value)->latest('updated_at')->first();
     }
 
     /**
@@ -221,8 +230,11 @@ class InvitationRsvpController extends Controller
         ];
 
         if ($selfFilled) {
+            $rules += ['self_filled' => ['accepted']];
+        }
+
+        if ($selfFilled && $answer !== 'diwakilkan') {
             $rules += [
-                'self_filled' => ['accepted'],
                 'email' => ['required', 'email', 'max:150'],
                 'phone' => ['required', ...$phone],
             ];

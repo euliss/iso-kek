@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\InvitationReceived;
 use App\Mail\InvitationResponseReceived;
+use App\Mail\RepresentativeCurated;
 use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -171,6 +172,34 @@ class InvitationRsvpTest extends TestCase
 
         $this->post('/und-vip', array_merge($payload, ['rsvp_status' => 'tidak_hadir']));
         $this->assertSame('tidak_hadir', Invitation::sole()->rsvp_status);
+    }
+
+    public function test_represented_vip_without_aide_uses_representative_contact(): void
+    {
+        Mail::fake();
+        $payload = $this->vipPayload([
+            'self_filled' => '1', 'aide_name' => '', 'aide_phone' => '', 'aide_email' => '',
+            'rsvp_status' => 'diwakilkan',
+            'rep_name' => 'Pak Wakil', 'rep_job_title' => 'Staf Ahli', 'rep_role' => 'Peserta',
+            'rep_email' => 'Wakil@Kementerian.go.id', 'rep_phone' => '+62 812 1111 2222',
+        ]);
+
+        $this->post('/und-vip', $payload)->assertSessionHasNoErrors();
+
+        $invitation = Invitation::sole();
+        $this->assertNull($invitation->email);
+        $this->assertNull($invitation->aide_email);
+        $this->assertSame(['wakil@kementerian.go.id'], $invitation->inviteeAndAideEmails());
+        $this->assertSame('Pak Wakil', $invitation->contactName());
+        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail): bool => $mail->hasTo('wakil@kementerian.go.id'));
+
+        $this->post('/und-vip', array_merge($payload, ['rep_job_title' => 'Deputi']))->assertSessionHasNoErrors();
+        $this->assertSame('Deputi', Invitation::sole()->rep_job_title);
+        $this->withSession(['admin_authenticated' => true])->post(route('admin.invitations.decide', Invitation::sole()), [
+            'decision' => 'approve', 'category' => 'vvip', 'tier' => 'vvip', 'rep_tier' => 'vip',
+        ])->assertSessionHas('success');
+        Mail::assertQueued(RepresentativeCurated::class, fn (RepresentativeCurated $mail): bool => $mail->hasTo('wakil@kementerian.go.id'));
+        Mail::assertNotQueued(InvitationResponseReceived::class);
     }
 
     public function test_vip_without_aide_requires_own_email_and_phone(): void

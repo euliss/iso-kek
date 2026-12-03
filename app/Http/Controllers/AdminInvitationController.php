@@ -98,6 +98,10 @@ class AdminInvitationController extends Controller
 
         if ($notify) {
             foreach ($invitation->inviteeAndAideEmails() as $recipient) {
+                // Wakil yang sekaligus satu-satunya kontak cukup menerima email khusus wakil di bawah
+                if ($isRepresented && strcasecmp($recipient, (string) $invitation->rep_email) === 0) {
+                    continue;
+                }
                 Mail::to($recipient)->queue(new InvitationResponseReceived($invitation));
             }
 

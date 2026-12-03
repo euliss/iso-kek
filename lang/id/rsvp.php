@@ -18,6 +18,7 @@ return [
     'email_is_public_registration' => 'Email ini sudah terdaftar melalui formulir pendaftaran publik. Hubungi panitia di businessforum@kek.go.id agar data Anda dipindahkan sebagai tamu undangan.',
     'aide_hint_required' => 'Kontak orang yang mengurus kehadiran tamu, bisa berbeda dengan pendamping yang ikut hadir. Email konfirmasi dikirim ke ajudan/protokol. Mengisi ulang dengan email yang sama akan memperbarui jawaban sebelumnya.',
     'self_filled' => 'Tidak ada ajudan/protokol, formulir ini saya isi sendiri',
+    'self_rep_contact_note' => 'Kontak memakai email dan No. HP wakil di atas; email konfirmasi dikirim ke wakil.',
     'self_contact_hint' => 'Email konfirmasi dikirim ke alamat ini. Mengisi ulang dengan email yang sama akan memperbarui jawaban sebelumnya.',
     'aide_hint_optional' => 'Opsional, isi bila kehadiran dikoordinasikan oleh ajudan/protokol.',
     'aide_name' => 'Nama ajudan/protokol',

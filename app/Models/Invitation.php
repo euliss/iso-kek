@@ -203,6 +203,21 @@ class Invitation extends Model
      */
     public function inviteeAndAideEmails(): array
     {
-        return array_values(array_unique(array_filter([$this->email, $this->aide_email])));
+        $emails = array_values(array_unique(array_filter([$this->email, $this->aide_email])));
+
+        // /und-vip diwakilkan dan diisi tanpa ajudan: satu-satunya kontak adalah wakil
+        return $emails === [] && $this->rsvp_status === 'diwakilkan' && $this->rep_email ? [$this->rep_email] : $emails;
+    }
+
+    /**
+     * Nama sapaan di email konfirmasi: ajudan, tamu sendiri, atau wakil bila hanya wakil yang punya kontak.
+     */
+    public function contactName(): string
+    {
+        return match (true) {
+            $this->usesShortForm() && $this->aide_email && $this->aide_name => $this->aide_name,
+            ! $this->email && ! $this->aide_email && $this->rsvp_status === 'diwakilkan' && $this->rep_name => $this->rep_name,
+            default => $this->full_name,
+        };
     }
 }

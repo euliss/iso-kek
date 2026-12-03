@@ -18,6 +18,7 @@ return [
     'email_is_public_registration' => 'This email is already registered through the public registration form. Please contact the committee at businessforum@kek.go.id so your record can be moved to the invited guest list.',
     'aide_hint_required' => 'Contact of the person handling the guest\'s attendance, who may differ from the person accompanying the guest on the day. The confirmation email is sent to the aide/protocol officer. Submitting again with the same email updates the previous answer.',
     'self_filled' => 'There is no aide/protocol officer; I am completing this form myself',
+    'self_rep_contact_note' => 'The representative\'s email and mobile number above are used as the contact; the confirmation email is sent to the representative.',
     'self_contact_hint' => 'The confirmation email is sent to this address. Submitting again with the same email updates the previous answer.',
     'aide_hint_optional' => 'Optional, if attendance is coordinated by an aide or protocol officer.',
     'aide_name' => 'Aide/protocol name',
