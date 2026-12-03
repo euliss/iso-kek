@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class AdminCheckInTest extends TestCase
@@ -113,6 +114,46 @@ class AdminCheckInTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder(['1', 'dari 3 hadir'])
             ->assertSee('Budi Investor');
+    }
+
+    public function test_export_and_offline_file_download(): void
+    {
+        $this->registration();
+
+        $this->asAdmin()->get(route('admin.checkin.export'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $this->asAdmin()->get(route('admin.checkin.offline'))
+            ->assertOk()
+            ->assertHeader('content-disposition')
+            ->assertSee('Budi Investor')
+            ->assertDontSee('cdn.tailwindcss.com');
+
+        $this->get(route('admin.checkin.offline'))->assertRedirect(route('admin.login'));
+    }
+
+    public function test_import_adds_offline_check_ins_and_keeps_earliest_time(): void
+    {
+        $fresh = $this->registration();
+        $early = $this->registration(['email' => 'b@example.com', 'checked_in_at' => '2026-12-03 08:00:00', 'is_checked_in' => true]);
+        $invitation = Invitation::factory()->approved()->create();
+        $this->travelTo('2026-12-03 12:00:00');
+
+        $csv = "\u{FEFF}jenis,id,nama,waktu_checkin\r\n"
+            ."pendaftar,{$fresh->id},\"Budi, Investor\",2026-12-03T09:15:00+07:00\r\n"
+            ."pendaftar,{$early->id},\"Budi\",2026-12-03T09:30:00+07:00\r\n"
+            ."undangan;{$invitation->id};\"Tamu\";2026-12-03T09:45:00+07:00\r\n"
+            ."pendaftar,99999,\"Tidak ada\",2026-12-03T09:50:00+07:00\r\n";
+
+        $this->asAdmin()->post(route('admin.checkin.import'), [
+            'file' => UploadedFile::fake()->createWithContent('hasil.csv', $csv),
+        ])->assertRedirect()->assertSessionHas('warning');
+
+        $this->assertSame('09:15', $fresh->refresh()->checked_in_at->format('H:i'));
+        $this->assertTrue($fresh->is_checked_in);
+        $this->assertSame('08:00', $early->refresh()->checked_in_at->format('H:i'));
+        $this->assertSame('09:45', $invitation->refresh()->checked_in_at->format('H:i'));
     }
 
     public function test_unknown_kind_is_not_found(): void

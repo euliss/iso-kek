@@ -46,6 +46,9 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::delete('/undangan/{invitation}', [AdminInvitationController::class, 'destroy'])->name('invitations.destroy');
 
     Route::get('/check-in', [AdminCheckInController::class, 'index'])->name('checkin.index');
+    Route::get('/check-in/export', [AdminCheckInController::class, 'export'])->name('checkin.export');
+    Route::get('/check-in/offline', [AdminCheckInController::class, 'offline'])->name('checkin.offline');
+    Route::post('/check-in/impor', [AdminCheckInController::class, 'import'])->middleware('throttle:10,1')->name('checkin.import');
     Route::post('/check-in/{kind}/{id}', [AdminCheckInController::class, 'checkIn'])->whereIn('kind', AdminCheckInController::KINDS)->whereNumber('id')->name('checkin.store');
     Route::post('/check-in/{kind}/{id}/batal', [AdminCheckInController::class, 'undo'])->whereIn('kind', AdminCheckInController::KINDS)->whereNumber('id')->name('checkin.undo');
 

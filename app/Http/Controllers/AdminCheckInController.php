@@ -9,11 +9,21 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 /**
  * Meja registrasi hari H: cari peserta (pendaftar publik & tamu undangan) lalu catat kehadirannya.
  * Check-in tidak mengubah status verifikasi maupun jawaban RSVP; hanya mencatat jam datang.
+ * Cadangan bila internet bermasalah: export Excel (cetak), versi offline (satu file HTML) dan impor hasilnya.
  */
 class AdminCheckInController extends Controller
 {
@@ -86,6 +96,160 @@ class AdminCheckInController extends Controller
     }
 
     /**
+     * Daftar semua peserta untuk dicetak/diarsipkan: siapa saja yang sudah dan belum check-in.
+     */
+    public function export(): StreamedResponse|RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        $headers = ['No', 'Nama (yang datang)', 'Mewakili', 'Jabatan · Instansi', 'Kelompok', 'Kursi', 'Pendamping', 'Kode', 'Email', 'Keterangan', 'Jam Check-in', 'Paraf'];
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Check-in');
+        $sheet->fromArray($headers, null, 'A1');
+        $sheet->getStyle('A1:L1')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['argb' => 'FFFFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF16256F']],
+        ]);
+
+        foreach ($this->allRows()->values() as $index => $row) {
+            $sheet->fromArray([[
+                $index + 1, $row['name'], $row['representing'], $row['detail'], $row['group'], $row['seat'],
+                $row['companions'] ?: '', $row['code'], $row['email'], $row['warning'],
+                $row['checkedInAt']?->format('Y-m-d H:i'), '',
+            ]], null, 'A'.($index + 2), true);
+        }
+
+        for ($column = 1; $column <= count($headers); $column++) {
+            $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($column))->setAutoSize(true);
+        }
+        $sheet->freezePane('A2');
+        $sheet->setAutoFilter('A1:L1');
+
+        $fileName = 'Checkin_Indonesia_SEZ_Business_Forum_2026_'.now()->format('Ymd_His').'.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet): void {
+            (new Xlsx($spreadsheet))->save('php://output');
+        }, $fileName, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+    }
+
+    /**
+     * Satu file HTML berisi daftar peserta yang bisa dibuka di browser tanpa internet.
+     * Check-in dicatat di browser itu, lalu hasilnya diunduh (CSV) dan diimpor lewat {@see import()}.
+     */
+    public function offline(): Response|RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        $generatedAt = now();
+        $people = $this->allRows()->map(fn (array $row): array => [
+            'key' => "{$row['kind']}-{$row['id']}",
+            'name' => $row['name'],
+            'representing' => $row['representing'],
+            'detail' => $row['detail'],
+            'group' => $row['group'],
+            'seat' => $row['seat'],
+            'companions' => $row['companions'],
+            'code' => $row['code'],
+            'email' => $row['email'],
+            'warning' => $row['warning'],
+            'checkedInAt' => $row['checkedInAt']?->format('H.i'),
+        ])->values();
+
+        $html = view('admin.check-in-offline', [
+            'people' => $people,
+            'generatedAt' => $generatedAt,
+            'storageKey' => 'isbf-checkin-'.$generatedAt->format('YmdHis').'-'.Str::lower(Str::random(6)),
+        ])->render();
+
+        return response($html, 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="checkin-offline-'.$generatedAt->format('Ymd-Hi').'.html"',
+        ]);
+    }
+
+    /**
+     * Impor hasil check-in dari versi offline. Hanya menambah check-in: jam yang sudah tercatat
+     * di server tidak diubah, kecuali jam dari file offline lebih awal.
+     */
+    public function import(Request $request): RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        $request->validate([
+            'file' => ['required', 'file', 'max:2048', 'mimes:csv,txt'],
+        ], [], ['file' => 'File hasil check-in offline']);
+
+        $handle = fopen($request->file('file')->getRealPath(), 'r');
+        $added = $kept = $skipped = 0;
+        $latestAllowed = now()->addHour();
+
+        while (($raw = fgets($handle)) !== false) {
+            // File yang sempat dibuka & disimpan ulang di Excel (setelan Indonesia) memakai titik koma
+            $delimiter = str_contains($raw, ';') && ! str_contains($raw, ',') ? ';' : ',';
+            [$kind, $id, , $time] = array_pad(array_map('trim', str_getcsv(trim($raw, "\xEF\xBB\xBF\r\n"), $delimiter, '"', '')), 4, '');
+            if (! in_array($kind, self::KINDS, true) || ! ctype_digit($id)) {
+                continue;
+            }
+
+            try {
+                $checkedInAt = Carbon::parse($time)->setTimezone(config('app.timezone'));
+            } catch (Throwable) {
+                $skipped++;
+
+                continue;
+            }
+
+            $person = $kind === 'pendaftar' ? Registration::find((int) $id) : Invitation::find((int) $id);
+            if ($person === null || $checkedInAt->greaterThan($latestAllowed)) {
+                $skipped++;
+
+                continue;
+            }
+
+            if ($person->checked_in_at !== null && $person->checked_in_at->lessThanOrEqualTo($checkedInAt)) {
+                $kept++;
+
+                continue;
+            }
+
+            $person->forceFill($person instanceof Registration
+                ? ['is_checked_in' => true, 'checked_in_at' => $checkedInAt]
+                : ['checked_in_at' => $checkedInAt])->save();
+            $added++;
+        }
+        fclose($handle);
+
+        $message = "Impor selesai: {$added} check-in ditambahkan, {$kept} sudah tercatat sebelumnya.";
+        if ($skipped > 0) {
+            $message .= " {$skipped} baris dilewati karena datanya tidak dikenali.";
+        }
+
+        return back()->with($skipped > 0 ? 'warning' : 'success', $message);
+    }
+
+    /**
+     * Semua pendaftar publik & tamu undangan, urut nama, untuk export dan versi offline.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function allRows(): Collection
+    {
+        $registrations = Registration::query()->get()
+            ->map(fn (Registration $registration): array => $this->registrationRow($registration, ''));
+        $invitations = Invitation::query()->get()
+            ->map(fn (Invitation $invitation): array => $this->invitationRow($invitation));
+
+        return $registrations->concat($invitations)->sortBy(fn (array $row): string => mb_strtolower($row['name']))->values();
+    }
+
+    /**
      * @return Collection<int, array<string, mixed>>
      */
     private function search(string $search): Collection
@@ -138,6 +302,7 @@ class AdminCheckInController extends Controller
             'representing' => null,
             'detail' => trim("{$registration->job_title} · {$registration->organization}", ' ·'),
             'code' => $registration->reg_code,
+            'email' => $registration->email,
             'group' => $group[0],
             'seat' => 'Kursi: '.$group[1],
             'companions' => 0,
@@ -172,6 +337,7 @@ class AdminCheckInController extends Controller
                 ? trim("{$invitation->rep_job_title} · {$invitation->organization}", ' ·')
                 : trim("{$invitation->job_title} · {$invitation->organization}", ' ·'),
             'code' => null,
+            'email' => $isRepresented && $invitation->rep_email ? $invitation->rep_email : ($invitation->email ?: $invitation->aide_email),
             'group' => 'Undangan · '.$invitation->categoryLabel(),
             'seat' => $seat,
             'companions' => (int) $invitation->companions_count,
