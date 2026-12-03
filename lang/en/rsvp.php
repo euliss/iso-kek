@@ -51,9 +51,9 @@ return [
         'diwakilkan' => 'Thank you. The representative details for :name have been received and are being verified by the committee. The representative will receive a confirmation email once verified.',
         'tidak_hadir' => 'Thank you for the response from :name. We appreciate you letting us know.',
     ],
-    'companion_note' => 'If an accompanying person/aide is coming (maximum 1 person), they register separately through General Registration. To link them to this guest automatically, use the aide email entered in this form, or the "Register accompanying person" button shown after this form is submitted.',
+    'companion_note' => 'If the guest, or their representative, brings an accompanying person/aide (maximum 1 person), they register separately through General Registration. To link them to this guest automatically, use the aide email entered in this form, or the "Register accompanying person" button shown after this form is submitted.',
     'companion_register_button' => 'Open General Registration',
-    'companion_link_note' => 'Bringing an accompanying person/aide (maximum 1 person)? Register them with this button so they are linked to :name and approved together with the guest.',
+    'companion_link_note' => 'Bringing an accompanying person/aide (maximum 1 person)? Register them with this button so they are linked to :name and approved together with them.',
     'companion_link_button' => 'Register accompanying person',
     'thanks_materials' => 'We will send the event materials and recording after the event.',
 

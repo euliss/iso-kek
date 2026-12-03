@@ -73,7 +73,7 @@ class PublicRegistrationController extends Controller
 
         if ($host !== null && ! $this->hostAcceptsCompanion($host, $existing)) {
             return back()->withInput()->withErrors(['companion_token' => __('form.companion_taken', [
-                'guest' => $host->full_name, 'name' => $host->companion()->value('full_name'),
+                'guest' => $host->attendeeLabel(app()->getLocale()), 'name' => $host->companion()->value('full_name'),
             ])]);
         }
 

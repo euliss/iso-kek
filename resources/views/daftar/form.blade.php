@@ -27,11 +27,11 @@
 
   @if($companionHost && ! $companionTakenBy)
     <div class="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900" role="note">
-      {{ __('form.companion_banner', ['guest' => $companionHost->full_name, 'organization' => $companionHost->organization]) }}
+      {{ __('form.companion_banner', ['guest' => $companionHost->attendeeLabel($lang), 'organization' => $companionHost->organization]) }}
     </div>
   @elseif($companionHost)
     <div class="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="note">
-      {{ __('form.companion_taken', ['guest' => $companionHost->full_name, 'name' => $companionTakenBy]) }}
+      {{ __('form.companion_taken', ['guest' => $companionHost->attendeeLabel($lang), 'name' => $companionTakenBy]) }}
     </div>
   @endif
 

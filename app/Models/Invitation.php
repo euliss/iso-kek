@@ -78,7 +78,28 @@ class Invitation extends Model
     }
 
     /**
+     * Orang yang benar-benar datang: wakil bila diwakilkan, selain itu tamu sendiri.
+     */
+    public function attendeeName(): string
+    {
+        return $this->rsvp_status === 'diwakilkan' && $this->rep_name ? $this->rep_name : $this->full_name;
+    }
+
+    /**
+     * Nama yang datang untuk ditampilkan, dengan keterangan "wakil ..." bila diwakilkan.
+     */
+    public function attendeeLabel(string $lang = 'id'): string
+    {
+        if ($this->attendeeName() === $this->full_name) {
+            return $this->full_name;
+        }
+
+        return $this->attendeeName().' ('.($lang === 'en' ? 'representing ' : 'wakil ').$this->full_name.')';
+    }
+
+    /**
      * Pendamping/ajudan VIP yang mendaftar lewat Pendaftaran Umum (maksimal satu).
+     * Berlaku sama untuk tamu yang hadir sendiri maupun wakilnya: pendamping mengikuti orang yang datang.
      */
     public function companion(): HasOne
     {

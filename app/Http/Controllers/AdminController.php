@@ -327,7 +327,7 @@ class AdminController extends Controller
             $sheet->setCellValue("V{$row}", implode(', ', $item->interested_sezs ?? []));
             $sheet->setCellValue("W{$row}", config("forum.info_sources.{$item->info_source}.0", $item->info_source));
             $sheet->setCellValue("X{$row}", $item->agrees_future_contact ? 'YA' : 'TIDAK');
-            $sheet->setCellValue("Y{$row}", $item->companionOf?->full_name);
+            $sheet->setCellValue("Y{$row}", $item->companionOf?->attendeeLabel());
 
             // Alternating zebra color
             if ($row % 2 == 0) {

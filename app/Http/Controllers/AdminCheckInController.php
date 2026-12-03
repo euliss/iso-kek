@@ -306,7 +306,7 @@ class AdminCheckInController extends Controller
             'kind' => 'pendaftar',
             'id' => $registration->id,
             'name' => $registration->full_name,
-            'relation' => $host ? "Pendamping {$host->full_name}" : null,
+            'relation' => $host ? "Pendamping {$host->attendeeLabel()}" : null,
             'detail' => trim("{$registration->job_title} · {$registration->organization}", ' ·'),
             'code' => $registration->reg_code,
             'email' => $registration->email,

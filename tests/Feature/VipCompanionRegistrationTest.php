@@ -119,6 +119,30 @@ class VipCompanionRegistrationTest extends TestCase
         Mail::assertNotQueued(RegistrationReceived::class);
     }
 
+    public function test_representative_gets_the_same_companion_flow(): void
+    {
+        Mail::fake();
+        $vip = Invitation::factory()->viaVipLink()->representedPendingCuration()->create([
+            'full_name' => 'Ibu Menteri Contoh', 'rep_name' => 'Pak Wakil Datang',
+        ]);
+
+        $this->get(route('daftar.show', ['type' => 'umum', 'pendamping' => $vip->token]))
+            ->assertSee('pendamping/ajudan Pak Wakil Datang (wakil Ibu Menteri Contoh)');
+
+        $this->post('/daftar/umum', $this->umumPayload(['companion_token' => $vip->token]))->assertSessionHasNoErrors();
+        $companion = Registration::sole();
+        $this->assertSame('under_review', $companion->status);
+
+        $this->withSession(['admin_authenticated' => true])->post(route('admin.invitations.decide', $vip), [
+            'decision' => 'approve', 'category' => 'vvip', 'tier' => 'vvip', 'rep_tier' => 'vip',
+        ])->assertSessionHas('success');
+
+        $this->assertSame('approved', $companion->refresh()->status);
+        Mail::assertQueued(RegistrationApproved::class);
+        $this->withSession(['admin_authenticated' => true])->get(route('admin.checkin.index', ['q' => 'Andi']))
+            ->assertSee('Pendamping Pak Wakil Datang (wakil Ibu Menteri Contoh)');
+    }
+
     public function test_only_one_companion_per_vip(): void
     {
         Mail::fake();

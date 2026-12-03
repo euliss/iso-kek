@@ -187,7 +187,7 @@
                                 <td class="py-3 px-4">
                                     <div class="font-bold text-slate-900 text-sm">{{ $item->full_name }}</div>
                                     @if($item->companionOf)
-                                        <div class="mt-0.5 inline-flex px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-900">Pendamping VIP: {{ $item->companionOf->full_name }}</div>
+                                        <div class="mt-0.5 inline-flex px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-900">Pendamping VIP: {{ $item->companionOf->attendeeLabel() }}</div>
                                     @endif
                                     <div class="text-[11px] text-slate-500">{{ $item->email }}</div>
                                     <div class="text-[11px] text-slate-400">{{ $item->phone }}</div>

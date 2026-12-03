@@ -157,7 +157,8 @@ class InvitationRsvpController extends Controller
             ->with('rsvp_name', $invitation->full_name)
             ->with('rsvp_wants_materials', (bool) $invitation->wants_materials)
             ->with('rsvp_companion_url', $invitation->acceptsCompanion() && ! $invitation->companion()->exists()
-                ? $invitation->companionRegistrationUrl($lang) : null);
+                ? $invitation->companionRegistrationUrl($lang) : null)
+            ->with('rsvp_companion_for', $invitation->attendeeLabel($lang));
     }
 
     public function thanks(Request $request, string $link): View|RedirectResponse
@@ -174,6 +175,7 @@ class InvitationRsvpController extends Controller
             'name' => session('rsvp_name'),
             'wantsMaterials' => (bool) session('rsvp_wants_materials'),
             'companionUrl' => session('rsvp_companion_url'),
+            'companionFor' => session('rsvp_companion_for'),
             'lang' => $lang,
         ]);
     }
