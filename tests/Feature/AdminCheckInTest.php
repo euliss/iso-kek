@@ -129,8 +129,13 @@ class AdminCheckInTest extends TestCase
             ->assertHeader('content-disposition')
             ->assertSee('Budi Investor')
             ->assertDontSee('cdn.tailwindcss.com');
+    }
 
+    public function test_guest_cannot_download_or_import_check_in_data(): void
+    {
+        $this->get(route('admin.checkin.export'))->assertRedirect(route('admin.login'));
         $this->get(route('admin.checkin.offline'))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.checkin.import'))->assertRedirect(route('admin.login'));
     }
 
     public function test_import_adds_offline_check_ins_and_keeps_earliest_time(): void
