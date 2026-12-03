@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -95,6 +96,52 @@ class AdminCheckInController extends Controller
             : ['checked_in_at' => null])->save();
 
         return $this->respond($request, 'undone', "Check-in {$this->arrivingName($person)} dibatalkan.");
+    }
+
+    /**
+     * Semua yang sudah check-in, dengan filter kelompok, pencarian, urutan, dan halaman.
+     * Untuk dipantau panitia/pimpinan di layar tanpa membuka Excel.
+     */
+    public function attended(Request $request): View|RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        $group = array_key_exists((string) $request->input('kelompok'), self::GROUPS) ? $request->input('kelompok') : null;
+        $search = trim((string) $request->input('q', ''));
+        $sort = $request->input('urut') === 'nama' ? 'nama' : 'jam';
+        $needle = mb_strtolower($search);
+
+        $rows = $this->allRows()
+            ->filter(fn (array $row): bool => $row['checkedInAt'] !== null)
+            ->filter(fn (array $row): bool => $group === null || $row['groupKey'] === $group)
+            ->filter(fn (array $row): bool => $needle === '' || str_contains(mb_strtolower(implode(' ', [
+                $row['name'], $row['relation'], $row['detail'], $row['code'], $row['email'],
+            ])), $needle));
+        $rows = $sort === 'nama'
+            ? $rows->sortBy(fn (array $row): string => mb_strtolower($row['name']))
+            : $rows->sortByDesc(fn (array $row): int => $row['checkedInAt']->getTimestamp());
+
+        $perPage = 25;
+        $page = max(1, (int) $request->input('page', 1));
+        $attended = new LengthAwarePaginator(
+            $rows->values()->forPage($page, $perPage)->values(),
+            $rows->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()],
+        );
+
+        return view('admin.check-in-attended', [
+            'attended' => $attended,
+            'stats' => $this->stats(),
+            'groups' => self::GROUPS,
+            'group' => $group,
+            'search' => $search,
+            'sort' => $sort,
+            'live' => AdminLiveUpdateController::checkInFingerprint(),
+        ]);
     }
 
     /**
@@ -307,6 +354,7 @@ class AdminCheckInController extends Controller
 
         return [
             'kind' => 'pendaftar',
+            'groupKey' => $host ? 'pendamping' : ($registration->isOnsite() ? 'onsite' : $registration->type),
             'id' => $registration->id,
             'name' => $registration->full_name,
             'relation' => $host ? "Pendamping {$host->attendeeLabel()}" : null,
@@ -341,6 +389,7 @@ class AdminCheckInController extends Controller
 
         return [
             'kind' => 'undangan',
+            'groupKey' => 'undangan',
             'id' => $invitation->id,
             'name' => $isRepresented && $invitation->rep_name ? $invitation->rep_name : $invitation->full_name,
             'relation' => $isRepresented ? "Mewakili {$invitation->full_name} · {$invitation->job_title}" : null,

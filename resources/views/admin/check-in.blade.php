@@ -98,7 +98,8 @@
                         </div>
                     @endforeach
                 </dl>
-                <p class="mt-3 text-[11px] text-slate-500">Angka kedua = peserta disetujui yang hadir luring. Pendamping tidak dihitung.</p>
+                <p class="mt-3 text-[11px] text-slate-500">Angka kedua = peserta disetujui yang hadir luring. Pendamping VIP dihitung di barisnya sendiri.</p>
+                <a href="{{ route('admin.checkin.attended') }}" class="mt-3 inline-flex text-xs font-bold text-[#16256F] underline">Lihat semua yang sudah hadir</a>
             </section>
 
             <section id="checkinRecent" aria-labelledby="checkinRecentHeading" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">

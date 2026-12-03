@@ -48,6 +48,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
 
     Route::get('/check-in', [AdminCheckInController::class, 'index'])->name('checkin.index');
     Route::get('/check-in/export', [AdminCheckInController::class, 'export'])->name('checkin.export');
+    Route::get('/check-in/sudah-hadir', [AdminCheckInController::class, 'attended'])->name('checkin.attended');
     Route::get('/daftar-di-tempat', [AdminOnsiteRegistrationController::class, 'create'])->name('onsite.create');
     Route::post('/daftar-di-tempat', [AdminOnsiteRegistrationController::class, 'store'])->name('onsite.store');
     Route::post('/daftar-di-tempat/pendaftaran-online', [AdminOnsiteRegistrationController::class, 'updateRegistrationWindow'])->name('onsite.window');

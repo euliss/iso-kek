@@ -161,6 +161,39 @@ class AdminCheckInTest extends TestCase
         $this->assertSame('09:45', $invitation->refresh()->checked_in_at->format('H:i'));
     }
 
+    public function test_attended_page_lists_only_checked_in_people_with_filters_and_pages(): void
+    {
+        $this->get(route('admin.checkin.attended'))->assertRedirect(route('admin.login'));
+
+        for ($i = 1; $i <= 27; $i++) {
+            $this->registration([
+                'type' => 'umum', 'full_name' => sprintf('Peserta Umum %02d', $i), 'email' => "umum{$i}@example.com",
+                'is_checked_in' => true, 'checked_in_at' => now()->subMinutes($i),
+            ]);
+        }
+        $this->registration(['full_name' => 'Investor Belum Datang', 'email' => 'belum@example.com']);
+        $this->registration(['full_name' => 'Investor Sudah Datang', 'email' => 'sudah@example.com', 'is_checked_in' => true, 'checked_in_at' => now()]);
+        Invitation::factory()->approved()->create(['full_name' => 'Tamu Undangan Hadir', 'rsvp_status' => 'hadir', 'checked_in_at' => now()->subHour()]);
+
+        $this->asAdmin()->get(route('admin.checkin.attended'))
+            ->assertOk()
+            ->assertSee('29')
+            ->assertSee('Menampilkan 1–25 dari 29 orang')
+            ->assertSee('Investor Sudah Datang')
+            ->assertDontSee('Investor Belum Datang');
+
+        $this->asAdmin()->get(route('admin.checkin.attended', ['page' => 2]))->assertSee('Menampilkan 26–29 dari 29 orang');
+
+        $this->asAdmin()->get(route('admin.checkin.attended', ['kelompok' => 'undangan']))
+            ->assertSee('Tamu Undangan Hadir')
+            ->assertDontSee('Peserta Umum 01')
+            ->assertSee('dari 1 orang');
+
+        $this->asAdmin()->get(route('admin.checkin.attended', ['q' => 'umum 07', 'urut' => 'nama']))
+            ->assertSee('Peserta Umum 07')
+            ->assertSee('dari 1 orang');
+    }
+
     public function test_unknown_kind_is_not_found(): void
     {
         $this->asAdmin()->post('/'.trim(config('app.admin_path'), '/').'/check-in/lainnya/1')->assertNotFound();
