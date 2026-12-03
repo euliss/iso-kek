@@ -32,7 +32,8 @@ class OnsiteRegistered extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __('email.onsite_subject', [], 'id').' / '.__('email.onsite_subject_short', [], 'en'));
+        return new Envelope(subject: __('email.onsite_subject', ['category' => $this->registration->typeLabel('id')], 'id')
+            .' / '.__('email.onsite_subject_short', ['category' => $this->registration->typeLabel('en')], 'en'));
     }
 
     public function content(): Content

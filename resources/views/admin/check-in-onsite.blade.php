@@ -13,7 +13,7 @@
             @csrf
             <div>
                 <h1 class="text-lg font-extrabold text-slate-900">Daftar di tempat</h1>
-                <p class="mt-1 text-xs text-slate-600">Untuk tamu yang datang tanpa mendaftar. Setelah disimpan, tamu menjadi <strong>peserta Umum</strong> (kode SEZ-GEN) yang langsung <strong>disetujui dan hadir</strong>. Tamu menerima satu email pemberitahuan (Indonesia & Inggris) bahwa ia terdaftar sebagai peserta Umum on-site, tanpa kode.</p>
+                <p class="mt-1 text-xs text-slate-600">Untuk tamu yang datang tanpa mendaftar. Setelah disimpan, tamu menjadi <strong>pendaftar publik sesuai kategori yang dipilih</strong> (Umum, Investor, atau Media) yang langsung <strong>disetujui dan hadir</strong>. Tamu menerima satu email pemberitahuan (Indonesia & Inggris) bahwa ia terdaftar sebagai peserta on-site, tanpa kode.</p>
             </div>
 
             @if($errors->any())
@@ -38,6 +38,18 @@
                     <input type="hidden" name="confirm_new" value="1">
                 </div>
             @endif
+
+            <fieldset>
+                <legend class="block text-sm font-bold text-slate-800">Kategori peserta <span class="text-rose-600">*</span></legend>
+                <div class="mt-1.5 grid grid-cols-3 gap-2">
+                    @foreach($categories as $key => $labels)
+                        <label class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-slate-700 cursor-pointer has-[:checked]:border-[#16256F] has-[:checked]:bg-blue-50 has-[:checked]:text-[#16256F]">
+                            <input type="radio" name="type" value="{{ $key }}" required @checked(old('type', 'umum') === $key)>
+                            {{ $labels[0] }}
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
 
             <div>
                 <label for="full_name" class="block text-sm font-bold text-slate-800">Nama lengkap <span class="text-rose-600">*</span></label>

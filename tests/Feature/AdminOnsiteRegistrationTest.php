@@ -26,6 +26,7 @@ class AdminOnsiteRegistrationTest extends TestCase
     private function payload(array $overrides = []): array
     {
         return array_merge([
+            'type' => 'umum',
             'full_name' => 'Rudi Datang Langsung',
             'job_title' => 'Kepala Bidang',
             'organization' => 'Dinas Contoh',
@@ -124,9 +125,32 @@ class AdminOnsiteRegistrationTest extends TestCase
         $this->assertTrue($moved->is_checked_in);
     }
 
+    public function test_on_site_category_sets_type_code_and_dashboard_count(): void
+    {
+        Mail::fake();
+
+        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload([
+            'type' => 'investor', 'full_name' => 'Ibu Investor Datang', 'phone' => '+62 816 1234 5678', 'email' => 'investor@contoh.com',
+        ]))->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'peserta Investor (SEZ-INV-'));
+
+        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload([
+            'type' => 'media', 'full_name' => 'Wartawan Datang', 'organization' => 'Harian Contoh', 'institution_type' => 'media',
+            'phone' => '+62 817 1234 5678', 'email' => 'wartawan@contoh.com',
+        ]))->assertSessionHas('success');
+
+        $this->assertSame(['investor', 'media'], Registration::query()->orderBy('id')->pluck('type')->all());
+        $this->assertSame('Harian Contoh', Registration::query()->where('type', 'media')->value('media_name'));
+        Mail::assertQueued(OnsiteRegistered::class, fn (OnsiteRegistered $mail): bool => $mail->hasTo('investor@contoh.com')
+            && str_contains($mail->render(), 'peserta Investor') && str_contains($mail->envelope()->subject, 'Peserta Investor'));
+
+        $this->asAdmin()->get(route('admin.checkin.index', ['q' => 'Ibu Investor']))
+            ->assertSee('Investor · daftar di tempat')
+            ->assertSee('Kursi: blok tengah');
+    }
+
     public function test_required_fields_and_consent(): void
     {
-        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload(['full_name' => '', 'institution_type' => 'tidak_dikenal', 'email' => '', 'consent' => '']))
-            ->assertSessionHasErrors(['full_name', 'institution_type', 'email', 'consent']);
+        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload(['type' => 'vip', 'full_name' => '', 'institution_type' => 'tidak_dikenal', 'email' => '', 'consent' => '']))
+            ->assertSessionHasErrors(['type', 'full_name', 'institution_type', 'email', 'consent']);
     }
 }

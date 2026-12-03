@@ -2,9 +2,9 @@
 
 return [
     'greeting' => 'Yth. :name,',
-    'onsite_subject' => '[Indonesia SEZ Business Forum 2026] Anda Terdaftar sebagai Peserta Umum (On-site)',
-    'onsite_subject_short' => 'Terdaftar sebagai Peserta Umum (On-site)',
-    'onsite_body' => 'Anda telah terdaftar sebagai peserta Umum Indonesia SEZ Business Forum 2026 melalui pendaftaran di tempat (on-site), dan kehadiran Anda sudah tercatat pukul :time WIB. Terima kasih atas kehadiran Anda.',
+    'onsite_subject' => '[Indonesia SEZ Business Forum 2026] Anda Terdaftar sebagai Peserta :category (On-site)',
+    'onsite_subject_short' => 'Terdaftar sebagai Peserta :category (On-site)',
+    'onsite_body' => 'Anda telah terdaftar sebagai peserta :category Indonesia SEZ Business Forum 2026 melalui pendaftaran di tempat (on-site), dan kehadiran Anda sudah tercatat pukul :time WIB. Terima kasih atas kehadiran Anda.',
     'received_subject' => '[Indonesia SEZ Business Forum 2026] Pendaftaran Diterima, Menunggu Verifikasi',
     'received_body' => [
         'investor' => 'Terima kasih telah mendaftar sebagai investor untuk Indonesia SEZ Business Forum 2026. Pendaftaran Anda sedang diverifikasi panitia. Kami akan mengirim email konfirmasi setelah pendaftaran disetujui.',

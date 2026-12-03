@@ -23,6 +23,22 @@ class Registration extends Model
     public const SOURCE_ONSITE = 'onsite';
 
     /**
+     * Nama kategori pendaftar publik [Indonesia, Inggris].
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    public const TYPE_LABELS = [
+        'umum' => ['Umum', 'General'],
+        'investor' => ['Investor', 'Investor'],
+        'media' => ['Media', 'Media'],
+    ];
+
+    public function typeLabel(string $lang = 'id'): string
+    {
+        return self::TYPE_LABELS[$this->type][$lang === 'en' ? 1 : 0] ?? ucfirst((string) $this->type);
+    }
+
+    /**
      * Status verifikasi: pendaftar baru menunggu, lalu disetujui panitia
      * (hadir luring sesuai pilihannya, atau dialihkan ke daring).
      *

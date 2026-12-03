@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Pendaftaran di tempat (on-site) oleh petugas meja registrasi untuk tamu yang datang tanpa mendaftar.
- * Tamu menjadi peserta Umum (pendaftar publik, kode SEZ-GEN) yang langsung disetujui, hadir luring,
+ * Tamu menjadi pendaftar publik sesuai kategori yang dipilih petugas (Umum, Investor, Media) yang langsung disetujui, hadir luring,
  * dan tercatat check-in. Tamu menerima satu email pemberitahuan dua bahasa (tanpa kode registrasi).
  */
 class AdminOnsiteRegistrationController extends Controller
@@ -30,6 +30,7 @@ class AdminOnsiteRegistrationController extends Controller
 
         return view('admin.check-in-onsite', [
             'institutionTypes' => config('forum.institution_types'),
+            'categories' => Registration::TYPE_LABELS,
             'onsiteCount' => (clone $onsite)->count(),
             'recentOnsite' => (clone $onsite)->latest('id')->limit(15)->get(['id', 'reg_code', 'full_name', 'job_title', 'organization', 'checked_in_at']),
         ]);
@@ -42,6 +43,7 @@ class AdminOnsiteRegistrationController extends Controller
         }
 
         $validated = $request->validate([
+            'type' => ['required', Rule::in(Registration::PUBLIC_TYPES)],
             'full_name' => ['required', 'string', 'max:150'],
             'job_title' => ['required', 'string', 'max:150'],
             'organization' => ['required', 'string', 'max:200'],
@@ -50,7 +52,7 @@ class AdminOnsiteRegistrationController extends Controller
             'email' => ['required', 'email', 'max:150'],
             'consent' => ['accepted'],
         ], [], [
-            'full_name' => 'Nama lengkap', 'job_title' => 'Jabatan', 'organization' => 'Instansi',
+            'type' => 'Kategori peserta', 'full_name' => 'Nama lengkap', 'job_title' => 'Jabatan', 'organization' => 'Instansi',
             'institution_type' => 'Jenis instansi', 'phone' => 'No. HP', 'email' => 'Email', 'consent' => 'Persetujuan peserta',
         ]);
 
@@ -68,12 +70,13 @@ class AdminOnsiteRegistrationController extends Controller
         }
 
         $registration = Registration::create([
-            'reg_code' => Registration::generateRegCode('umum'),
-            'type' => 'umum',
+            'reg_code' => Registration::generateRegCode($validated['type']),
+            'type' => $validated['type'],
             'source' => Registration::SOURCE_ONSITE,
             'full_name' => $validated['full_name'],
             'job_title' => $validated['job_title'],
             'organization' => $validated['organization'],
+            'media_name' => $validated['type'] === 'media' ? $validated['organization'] : null,
             'category_type' => $validated['institution_type'],
             'phone' => $validated['phone'],
             'email' => $email,
@@ -89,10 +92,10 @@ class AdminOnsiteRegistrationController extends Controller
 
         Mail::to($email)->queue(new OnsiteRegistered($registration));
 
-        Log::info("On-site registration {$registration->reg_code} created as Umum and checked in.");
+        Log::info("On-site registration {$registration->reg_code} created as {$registration->type} and checked in.");
 
         return redirect()->route('admin.onsite.create')
-            ->with('success', "{$registration->full_name} terdaftar sebagai peserta Umum ({$registration->reg_code}) dan tercatat hadir pukul {$registration->checked_in_at->format('H.i')}.");
+            ->with('success', "{$registration->full_name} terdaftar sebagai peserta {$registration->typeLabel()} ({$registration->reg_code}) dan tercatat hadir pukul {$registration->checked_in_at->format('H.i')}.");
     }
 
     private function emailOwner(string $email): ?string

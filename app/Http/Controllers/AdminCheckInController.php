@@ -42,7 +42,7 @@ class AdminCheckInController extends Controller
         'investor' => ['Investor', 'blok tengah'],
         'umum' => ['Umum', 'blok belakang'],
         'media' => ['Media', 'area media'],
-        'onsite' => ['Umum · daftar di tempat', 'blok belakang'],
+        'onsite' => ['Daftar di tempat', 'sesuai kategori'],
     ];
 
     public function index(Request $request): View|RedirectResponse
@@ -300,7 +300,10 @@ class AdminCheckInController extends Controller
     {
         $isOnline = $registration->attendance_type === 'daring';
         $host = $registration->companionOf;
-        $group = self::GROUPS[$host ? 'pendamping' : ($registration->isOnsite() ? 'onsite' : $registration->type)] ?? self::GROUPS['umum'];
+        $group = self::GROUPS[$host ? 'pendamping' : $registration->type] ?? self::GROUPS['umum'];
+        if (! $host && $registration->isOnsite()) {
+            $group[0] = $registration->typeLabel().' · daftar di tempat';
+        }
 
         return [
             'kind' => 'pendaftar',
