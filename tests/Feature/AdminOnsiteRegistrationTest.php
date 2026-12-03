@@ -36,8 +36,8 @@ class AdminOnsiteRegistrationTest extends TestCase
 
     public function test_guest_cannot_register_on_site(): void
     {
-        $this->get(route('admin.checkin.onsite'))->assertRedirect(route('admin.login'));
-        $this->post(route('admin.checkin.onsite.store'), $this->payload())->assertRedirect(route('admin.login'));
+        $this->get(route('admin.onsite.create'))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.onsite.store'), $this->payload())->assertRedirect(route('admin.login'));
         $this->assertSame(0, Invitation::count());
     }
 
@@ -45,10 +45,10 @@ class AdminOnsiteRegistrationTest extends TestCase
     {
         Mail::fake();
 
-        $this->asAdmin()->get(route('admin.checkin.onsite'))->assertOk()->assertSee('Daftarkan & catat hadir');
+        $this->asAdmin()->get(route('admin.onsite.create'))->assertOk()->assertSee('Daftarkan & catat hadir');
 
-        $this->asAdmin()->post(route('admin.checkin.onsite.store'), $this->payload())
-            ->assertRedirect(route('admin.checkin.index', ['q' => 'Rudi Datang Langsung']))
+        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload())
+            ->assertRedirect(route('admin.onsite.create'))
             ->assertSessionHas('success');
 
         $guest = Invitation::sole();
@@ -61,6 +61,7 @@ class AdminOnsiteRegistrationTest extends TestCase
         Mail::assertNothingQueued();
 
         $this->asAdmin()->get(route('admin.checkin.index'))->assertSee('Daftar di tempat');
+        $this->asAdmin()->get(route('admin.onsite.create'))->assertSee('Sudah didaftarkan di tempat')->assertSee('Rudi Datang Langsung');
         $this->asAdmin()->get(route('admin.invitations.index'))->assertSee('On-site');
     }
 
@@ -68,7 +69,7 @@ class AdminOnsiteRegistrationTest extends TestCase
     {
         Invitation::factory()->viaVipLink()->create(['full_name' => 'Pak Menteri', 'aide_name' => 'Ajudan Satu', 'aide_email' => 'ajudan@contoh.go.id']);
 
-        $this->asAdmin()->post(route('admin.checkin.onsite.store'), $this->payload(['email' => 'Ajudan@Contoh.go.id']))
+        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload(['email' => 'Ajudan@Contoh.go.id']))
             ->assertSessionHasErrors('email');
 
         $this->assertSame(1, Invitation::count());
@@ -82,19 +83,19 @@ class AdminOnsiteRegistrationTest extends TestCase
             'phone' => '0899 0000 0000', 'email_lang' => 'id', 'status' => 'approved',
         ]);
 
-        $this->asAdmin()->post(route('admin.checkin.onsite.store'), $this->payload())
+        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload())
             ->assertRedirect()
             ->assertSessionHas('possibleDuplicates');
         $this->assertSame(0, Invitation::count());
 
-        $this->asAdmin()->post(route('admin.checkin.onsite.store'), $this->payload(['confirm_new' => '1']))
+        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload(['confirm_new' => '1']))
             ->assertSessionHas('success');
         $this->assertSame(1, Invitation::count());
     }
 
     public function test_required_fields_and_consent(): void
     {
-        $this->asAdmin()->post(route('admin.checkin.onsite.store'), $this->payload(['full_name' => '', 'institution_type' => 'tidak_dikenal', 'consent' => '']))
+        $this->asAdmin()->post(route('admin.onsite.store'), $this->payload(['full_name' => '', 'institution_type' => 'tidak_dikenal', 'consent' => '']))
             ->assertSessionHasErrors(['full_name', 'institution_type', 'consent']);
     }
 }

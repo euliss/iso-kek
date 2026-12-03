@@ -23,8 +23,12 @@ class AdminOnsiteRegistrationController extends Controller
             return redirect()->route('admin.login');
         }
 
+        $onsite = Invitation::query()->where('entry_link', Invitation::ONSITE_LINK);
+
         return view('admin.check-in-onsite', [
             'institutionTypes' => config('forum.institution_types'),
+            'onsiteCount' => (clone $onsite)->count(),
+            'recentOnsite' => (clone $onsite)->latest('id')->limit(15)->get(['id', 'full_name', 'job_title', 'organization', 'checked_in_at']),
         ]);
     }
 
@@ -82,7 +86,7 @@ class AdminOnsiteRegistrationController extends Controller
 
         Log::info("On-site registration: invitation {$invitation->id} created and checked in.");
 
-        return redirect()->route('admin.checkin.index', ['q' => $invitation->full_name])
+        return redirect()->route('admin.onsite.create')
             ->with('success', "{$invitation->full_name} didaftarkan di tempat dan tercatat hadir pukul {$invitation->checked_in_at->format('H.i')}.");
     }
 

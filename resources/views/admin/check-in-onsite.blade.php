@@ -8,10 +8,8 @@
         $duplicates = session('possibleDuplicates', []);
     @endphp
 
-    <div class="max-w-2xl space-y-4">
-        <a href="{{ route('admin.checkin.index') }}" class="text-xs font-bold text-[#16256F] underline">Kembali ke Check-in</a>
-
-        <form method="POST" action="{{ route('admin.checkin.onsite.store') }}" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4" novalidate>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] items-start">
+        <form method="POST" action="{{ route('admin.onsite.store') }}" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4" novalidate>
             @csrf
             <div>
                 <h1 class="text-lg font-extrabold text-slate-900">Daftar di tempat</h1>
@@ -83,5 +81,30 @@
                 {{ $duplicates ? 'Tetap daftarkan & catat hadir' : 'Daftarkan & catat hadir' }}
             </button>
         </form>
+
+        <aside aria-labelledby="onsiteRecentHeading" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs lg:sticky lg:top-24">
+            <h2 id="onsiteRecentHeading" class="text-sm font-extrabold text-slate-900">Sudah didaftarkan di tempat <span class="tabular-nums text-slate-500">({{ $onsiteCount }})</span></h2>
+            @if($recentOnsite->isEmpty())
+                <p class="mt-2 text-slate-500">Belum ada tamu yang didaftarkan di tempat.</p>
+            @else
+                <ol class="mt-2 divide-y divide-slate-100">
+                    @foreach($recentOnsite as $guest)
+                        <li class="py-2 flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-900 break-words">{{ $guest->full_name }}</div>
+                                <div class="text-slate-500 break-words">{{ $guest->job_title }} · {{ $guest->organization }}</div>
+                            </div>
+                            <div class="shrink-0 text-right">
+                                <div class="font-bold text-slate-700 tabular-nums">{{ $guest->checked_in_at?->format('H.i') ?? 'belum hadir' }}</div>
+                                <a href="{{ route('admin.checkin.index', ['q' => $guest->full_name]) }}" class="text-[11px] font-bold text-[#16256F] underline">Lihat di Check-in</a>
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+                @if($onsiteCount > $recentOnsite->count())
+                    <p class="mt-2 text-slate-500">Menampilkan {{ $recentOnsite->count() }} terbaru. Semua tamu on-site ada di tab Tamu Undangan, filter "On-site".</p>
+                @endif
+            @endif
+        </aside>
     </div>
 @endsection

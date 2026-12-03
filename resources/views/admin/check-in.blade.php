@@ -6,10 +6,7 @@
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
         <section aria-labelledby="checkinHeading" class="space-y-4 min-w-0">
             <form id="checkinSearch" method="GET" action="{{ route('admin.checkin.index') }}" role="search" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h1 id="checkinHeading" class="text-lg font-extrabold text-slate-900">Check-in meja registrasi</h1>
-                    <a href="{{ route('admin.checkin.onsite') }}" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold">+ Daftar di tempat</a>
-                </div>
+                <h1 id="checkinHeading" class="text-lg font-extrabold text-slate-900">Check-in meja registrasi</h1>
                 <label for="checkinQuery" class="sr-only">Cari peserta</label>
                 <div class="mt-3 flex gap-2">
                     <input id="checkinQuery" name="q" type="search" value="{{ $search }}" autocomplete="off" spellcheck="false" autofocus
@@ -19,7 +16,7 @@
                 </div>
                 <p class="mt-2 text-xs text-slate-500">
                     Ketik minimal {{ \App\Http\Controllers\AdminCheckInController::MIN_QUERY_LENGTH }} huruf, atau ketik kode registrasi lalu tekan Enter. Tekan Enter sekali lagi untuk check-in bila hanya ada satu hasil.
-                    Tamu belum terdaftar? Pakai tombol <strong>Daftar di tempat</strong>: tamu langsung tercatat hadir tanpa email.
+                    Tamu belum terdaftar? Pakai tab <a href="{{ route('admin.onsite.create') }}" class="font-bold text-[#16256F] underline">Daftar di Tempat</a>: tamu langsung tercatat hadir tanpa email.
                 </p>
             </form>
 
