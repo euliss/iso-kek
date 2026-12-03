@@ -50,8 +50,7 @@ class VipCompanionRegistrationTest extends TestCase
     {
         $this->get('/und-vip')
             ->assertOk()
-            ->assertSee('mendaftar sendiri lewat Pendaftaran Umum')
-            ->assertSee(route('daftar.show', ['type' => 'umum', 'lang' => 'id']), false)
+            ->assertSee('Daftarkan pendamping')
             ->assertDontSee('name="companions_count"', false)
             ->assertDontSee('name="special_needs[]"', false)
             ->assertDontSee('name="special_needs_note"', false);
@@ -69,9 +68,7 @@ class VipCompanionRegistrationTest extends TestCase
             'job_title' => 'Menteri Contoh',
             'organization' => 'Kementerian Contoh',
             'rsvp_status' => 'hadir',
-            'aide_name' => 'Andi Ajudan',
-            'aide_phone' => '+62 811 0000 0000',
-            'aide_email' => 'andi@kementerian.go.id',
+            'email' => 'budi@kementerian.go.id',
             'consent' => '1',
             'companions_count' => '3',
         ]))->assertSee('Daftarkan pendamping');
@@ -156,29 +153,13 @@ class VipCompanionRegistrationTest extends TestCase
         $this->get(route('daftar.show', ['type' => 'umum', 'pendamping' => $vip->token]))->assertSee('sudah terdaftar atas nama Andi Ajudan');
     }
 
-    public function test_aide_email_links_automatically_in_both_orders(): void
+    public function test_aide_email_of_older_vip_answers_still_links_automatically(): void
     {
         Mail::fake();
         $vip = Invitation::factory()->viaVipLink()->create(['aide_email' => 'andi@kementerian.go.id']);
 
         $this->post('/daftar/umum', $this->umumPayload())->assertSessionHasNoErrors();
         $this->assertTrue(Registration::sole()->companionOf->is($vip));
-
-        Registration::query()->delete();
-        $vip->delete();
-        $this->post('/daftar/umum', $this->umumPayload(['email' => 'lebih.dulu@example.com']));
-        $this->post('/und-vip', [
-            'form_token' => $this->humanToken(),
-            'full_name' => 'Pak Gubernur',
-            'job_title' => 'Gubernur',
-            'organization' => 'Pemprov Contoh',
-            'rsvp_status' => 'hadir',
-            'aide_name' => 'Ajudan Lebih Dulu',
-            'aide_phone' => '+62 811 1111 1111',
-            'aide_email' => 'lebih.dulu@example.com',
-            'consent' => '1',
-        ]);
-        $this->assertSame('Pak Gubernur', Registration::sole()->companionOf?->full_name);
     }
 
     public function test_invalid_token_registers_normally_and_invitee_emails_stay_blocked(): void

@@ -35,9 +35,7 @@ class InvitationRsvpTest extends TestCase
             'job_title' => 'Menteri Contoh',
             'organization' => 'Kementerian Contoh',
             'rsvp_status' => 'hadir',
-            'aide_name' => 'Andi Ajudan',
-            'aide_phone' => '+62 811 0000 0000',
-            'aide_email' => 'Ajudan@Kementerian.go.id',
+            'email' => 'Budi@Kementerian.go.id',
             'consent' => '1',
         ], $overrides);
     }
@@ -70,16 +68,20 @@ class InvitationRsvpTest extends TestCase
         $this->get('/undangan/token-lama')->assertNotFound();
     }
 
-    public function test_vip_link_shows_short_form_filled_by_aide(): void
+    public function test_vip_link_asks_guest_email_and_no_aide_fields(): void
     {
         $this->get('/und-vip')
             ->assertOk()
             ->assertSee('Konfirmasi Kehadiran')
-            ->assertSee('diisi oleh ajudan atau protokol')
-            ->assertSee('name="aide_email"', false)
-            ->assertSee('name="self_filled"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('Daftarkan pendamping')
+            ->assertDontSee('name="aide_name"', false)
+            ->assertDontSee('name="aide_email"', false)
+            ->assertDontSee('name="self_filled"', false)
             ->assertDontSee('name="institution_type"', false)
             ->assertDontSee('name="category"', false);
+
+        $this->get('/und-tamu')->assertSee('name="aide_email"', false);
     }
 
     public function test_vip_link_is_available_in_english_and_emails_follow_form_language(): void
@@ -90,7 +92,7 @@ class InvitationRsvpTest extends TestCase
             ->assertOk()
             ->assertSee('completed by the aide or protocol officer')
             ->assertSee('/und-vip?lang=id', false)
-            ->assertSee('I am completing this form myself')
+            ->assertSee('Guest email')
             ->assertDontSee('name="email_lang"', false);
 
         $this->post('/und-vip?lang=en', $this->vipPayload())
@@ -99,7 +101,7 @@ class InvitationRsvpTest extends TestCase
         $invitation = Invitation::sole();
         $this->assertSame('en', $invitation->email_lang);
         $this->assertSame('en', $invitation->emailLang());
-        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('ajudan@kementerian.go.id'));
+        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('budi@kementerian.go.id'));
     }
 
     public function test_guest_link_asks_institution_type_but_not_category_or_online(): void
@@ -112,7 +114,7 @@ class InvitationRsvpTest extends TestCase
             ->assertDontSee('name="signatory_name"', false);
     }
 
-    public function test_vip_submission_waits_for_verification_and_acknowledges_aide(): void
+    public function test_vip_submission_waits_for_verification_and_acknowledges_guest(): void
     {
         Mail::fake();
 
@@ -123,11 +125,11 @@ class InvitationRsvpTest extends TestCase
         $this->assertSame('vip', $invitation->entry_link);
         $this->assertSame('menunggu', $invitation->approval_status);
         $this->assertSame('hadir', $invitation->rsvp_status);
-        $this->assertSame('ajudan@kementerian.go.id', $invitation->aide_email);
-        $this->assertNull($invitation->email);
+        $this->assertSame('budi@kementerian.go.id', $invitation->email);
+        $this->assertNull($invitation->aide_email);
         $this->assertTrue($invitation->usesShortForm());
 
-        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('ajudan@kementerian.go.id'));
+        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('budi@kementerian.go.id'));
         Mail::assertNotQueued(InvitationResponseReceived::class);
     }
 
@@ -141,44 +143,27 @@ class InvitationRsvpTest extends TestCase
             ->assertSee('Dr. Budi Santoso');
     }
 
-    public function test_vip_aide_requirements(): void
+    public function test_vip_guest_email_is_required_when_attending_or_declining(): void
     {
-        $this->post('/und-vip', $this->vipPayload(['aide_email' => '', 'aide_phone' => '']))
-            ->assertSessionHasErrors(['aide_email', 'aide_phone']);
+        $this->post('/und-vip', $this->vipPayload(['email' => '']))->assertSessionHasErrors('email');
+        $this->post('/und-vip', $this->vipPayload(['email' => '', 'rsvp_status' => 'tidak_hadir']))->assertSessionHasErrors('email');
 
         $this->assertSame(0, Invitation::count());
     }
 
-    public function test_vip_without_aide_uses_guest_own_contact(): void
+    public function test_vip_aide_fields_sent_anyway_are_ignored(): void
     {
         Mail::fake();
-        $payload = $this->vipPayload([
-            'self_filled' => '1',
-            'aide_name' => '',
-            'aide_phone' => '',
-            'aide_email' => '',
-            'email' => 'Budi@Kementerian.go.id',
-            'phone' => '+62 812 0000 0000',
-            'companions_count' => '0',
-        ]);
+        $this->post('/und-vip', $this->vipPayload(['aide_name' => 'Andi', 'aide_email' => 'andi@kementerian.go.id']))->assertSessionHasNoErrors();
 
-        $this->post('/und-vip', $payload)->assertRedirect(route('undangan.thanks', ['link' => 'vip', 'lang' => 'id']));
-
-        $invitation = Invitation::sole();
-        $this->assertNull($invitation->aide_email);
-        $this->assertSame('budi@kementerian.go.id', $invitation->email);
-        $this->assertSame(['budi@kementerian.go.id'], $invitation->inviteeAndAideEmails());
-        Mail::assertQueued(InvitationReceived::class, fn (InvitationReceived $mail): bool => $mail->hasTo('budi@kementerian.go.id'));
-
-        $this->post('/und-vip', array_merge($payload, ['rsvp_status' => 'tidak_hadir']));
-        $this->assertSame('tidak_hadir', Invitation::sole()->rsvp_status);
+        $this->assertNull(Invitation::sole()->aide_email);
     }
 
-    public function test_represented_vip_without_aide_uses_representative_contact(): void
+    public function test_represented_vip_uses_representative_contact(): void
     {
         Mail::fake();
         $payload = $this->vipPayload([
-            'self_filled' => '1', 'aide_name' => '', 'aide_phone' => '', 'aide_email' => '',
+            'email' => '',
             'rsvp_status' => 'diwakilkan',
             'rep_name' => 'Pak Wakil', 'rep_job_title' => 'Staf Ahli', 'rep_role' => 'Peserta',
             'rep_email' => 'Wakil@Kementerian.go.id', 'rep_phone' => '+62 812 1111 2222',
@@ -202,16 +187,7 @@ class InvitationRsvpTest extends TestCase
         Mail::assertNotQueued(InvitationResponseReceived::class);
     }
 
-    public function test_vip_without_aide_requires_own_email_and_phone(): void
-    {
-        $this->post('/und-vip', $this->vipPayload(['self_filled' => '1', 'aide_name' => '', 'aide_phone' => '', 'aide_email' => '']))
-            ->assertSessionHasErrors(['email', 'phone'])
-            ->assertSessionDoesntHaveErrors(['aide_name', 'aide_email']);
-
-        $this->assertSame(0, Invitation::count());
-    }
-
-    public function test_resubmission_by_same_aide_updates_previous_answer(): void
+    public function test_resubmission_with_same_email_updates_previous_answer(): void
     {
         Mail::fake();
         $this->post('/und-vip', $this->vipPayload());
@@ -323,7 +299,8 @@ class InvitationRsvpTest extends TestCase
 
         $invitation = Invitation::sole();
         $this->assertSame('menunggu', $invitation->curation_status);
-        Mail::assertNotQueued(InvitationReceived::class, fn (InvitationReceived $mail) => $mail->hasTo('sari@kementerian.go.id'));
+        $this->assertSame('menunggu', $invitation->approval_status);
+        Mail::assertNotQueued(RepresentativeCurated::class);
     }
 
     public function test_guest_must_choose_institution_type(): void
@@ -366,7 +343,7 @@ class InvitationRsvpTest extends TestCase
 
         $html = (new InvitationReceived(Invitation::sole()))->render();
 
-        $this->assertStringContainsString('Yth. Andi Ajudan,', $html);
+        $this->assertStringContainsString('Yth. Dr. Budi Santoso,', $html);
         $this->assertStringContainsString('sedang diverifikasi panitia', $html);
         $this->assertStringNotContainsString('Detail acara', $html);
     }

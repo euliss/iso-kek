@@ -94,12 +94,10 @@
 
     {{-- Hadir atau Diwakilkan --}}
     @if($short)
-      {{-- /und-vip: tamu hadir sebagai 1 orang; pendamping/ajudan (maks. 1) mendaftar sendiri lewat Pendaftaran Umum --}}
+      {{-- /und-vip: tamu hadir sebagai 1 orang; pendamping/ajudan (maks. 1) mendaftar lewat tombol khusus setelah formulir dikirim --}}
       <section class="border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan">
         <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <p>{{ __('rsvp.companion_note') }}</p>
-          <a href="{{ route('daftar.show', ['type' => 'umum', 'lang' => $lang]) }}" target="_blank" rel="noopener"
-             class="mt-3 inline-flex rounded-lg bg-brand-blue px-4 py-2 text-xs font-bold text-white hover:bg-brand-kvdeep">{{ __('rsvp.companion_register_button') }}</a>
         </div>
       </section>
     @else
@@ -161,42 +159,32 @@
       </label>
     </section>
 
-    {{-- Ajudan / protokol (di /und-vip boleh diganti kontak tamu sendiri bila tanpa ajudan) --}}
-    @php($selfFilled = $short && (bool) old('self_filled'))
-    <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan{{ $short ? ' tidak_hadir' : '' }}">
-      <div>
-        <h2 class="font-display text-lg font-bold text-brand-navy">{{ __('rsvp.aide') }}</h2>
-        <p class="text-xs text-slate-500">{{ $short ? __('rsvp.aide_hint_required') : __('rsvp.aide_hint_optional') }}</p>
-      </div>
-      @if($short)
-        <label class="flex items-start gap-3 text-sm font-semibold text-slate-800">
-          <input type="checkbox" name="self_filled" id="self_filled" value="1" class="mt-0.5 rounded text-brand-blue focus:ring-brand-blue" @checked($selfFilled)>
-          <span>{{ __('rsvp.self_filled') }}</span>
-        </label>
-      @endif
-      <div class="space-y-5" data-aide-fields>
-        <x-form.field name="aide_name" :label="__('rsvp.aide_name')" :required="$short">
-          <input type="text" name="aide_name" id="aide_name" autocomplete="off" value="{{ old('aide_name', $invitation->aide_name) }}" maxlength="150" @if($short && ! $selfFilled) required @endif @if($short) data-contact-required @endif class="{{ $input }}">
+    @if($short)
+      {{-- /und-vip: email tamu yang bersangkutan. Bila diwakilkan, kontak memakai email wakil.
+           Ajudan/pendamping tidak diisi di sini: ia mendaftar lewat tombol "Daftarkan pendamping" setelah formulir dikirim. --}}
+      <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="hadir tidak_hadir">
+        <x-form.field name="email" :label="__('rsvp.guest_email')" required :hint="__('rsvp.guest_email_hint')">
+          <input type="email" name="email" id="email" spellcheck="false" autocapitalize="off" autocomplete="email" value="{{ old('email', $invitation->email) }}" maxlength="150" data-required class="{{ $input }}">
         </x-form.field>
-        <x-form.field name="aide_phone" :label="__('rsvp.aide_phone')" :required="$short">
-          <input type="tel" name="aide_phone" id="aide_phone" autocomplete="off" value="{{ old('aide_phone', $invitation->aide_phone) }}" maxlength="30" @if($short && ! $selfFilled) required @endif @if($short) data-contact-required @endif class="{{ $input }}">
-        </x-form.field>
-        <x-form.field name="aide_email" :label="__('rsvp.aide_email')" :required="$short">
-          <input type="email" name="aide_email" id="aide_email" spellcheck="false" autocomplete="off" value="{{ old('aide_email', $invitation->aide_email) }}" maxlength="150" @if($short && ! $selfFilled) required @endif @if($short) data-contact-required @endif class="{{ $input }}">
-        </x-form.field>
-      </div>
-      @if($short)
-        <p class="text-xs text-slate-600" data-self-rep-note hidden>{{ __('rsvp.self_rep_contact_note') }}</p>
-        <div class="space-y-5" data-self-fields @unless($selfFilled) hidden @endunless>
-          <x-form.field name="email" :label="__('form.email')" required :hint="__('rsvp.self_contact_hint')">
-            <input type="email" name="email" id="email" spellcheck="false" autocapitalize="off" autocomplete="email" value="{{ old('email') }}" maxlength="150" @if($selfFilled) required @endif data-contact-required class="{{ $input }}">
-          </x-form.field>
-          <x-form.field name="phone" :label="__('form.phone')" required :hint="__('form.phone_hint')">
-            <input type="tel" name="phone" id="phone" autocomplete="tel" value="{{ old('phone') }}" maxlength="30" @if($selfFilled) required @endif data-contact-required class="{{ $input }}">
-          </x-form.field>
+      </section>
+    @else
+      {{-- /und-tamu: ajudan/protokol opsional --}}
+      <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan">
+        <div>
+          <h2 class="font-display text-lg font-bold text-brand-navy">{{ __('rsvp.aide') }}</h2>
+          <p class="text-xs text-slate-500">{{ __('rsvp.aide_hint_optional') }}</p>
         </div>
-      @endif
-    </section>
+        <x-form.field name="aide_name" :label="__('rsvp.aide_name')">
+          <input type="text" name="aide_name" id="aide_name" autocomplete="off" value="{{ old('aide_name', $invitation->aide_name) }}" maxlength="150" class="{{ $input }}">
+        </x-form.field>
+        <x-form.field name="aide_phone" :label="__('rsvp.aide_phone')">
+          <input type="tel" name="aide_phone" id="aide_phone" autocomplete="off" value="{{ old('aide_phone', $invitation->aide_phone) }}" maxlength="30" class="{{ $input }}">
+        </x-form.field>
+        <x-form.field name="aide_email" :label="__('rsvp.aide_email')">
+          <input type="email" name="aide_email" id="aide_email" spellcheck="false" autocomplete="off" value="{{ old('aide_email', $invitation->aide_email) }}" maxlength="150" class="{{ $input }}">
+        </x-form.field>
+      </section>
+    @endif
 
     <div class="space-y-3 border-t border-slate-200 pt-6">
       <label class="flex items-start gap-3 text-sm">
@@ -251,28 +239,6 @@
       radio.addEventListener('change', apply);
     });
     apply();
-
-    // /und-vip tanpa ajudan: ganti kolom ajudan dengan email & HP tamu sendiri
-    const selfFilled = document.getElementById('self_filled');
-    if (selfFilled) {
-      const aideFields = form.querySelector('[data-aide-fields]');
-      const selfFields = form.querySelector('[data-self-fields]');
-      const repNote = form.querySelector('[data-self-rep-note]');
-      function applyContact() {
-        // Diwakilkan tanpa ajudan: kontak memakai email & HP wakil, jadi kolom kontak sendiri tidak ditanya
-        const checked = form.querySelector('input[name="rsvp_status"]:checked');
-        const represented = checked !== null && checked.value === 'diwakilkan';
-        const askOwnContact = selfFilled.checked && !represented;
-        aideFields.hidden = selfFilled.checked;
-        selfFields.hidden = !askOwnContact;
-        repNote.hidden = !(selfFilled.checked && represented);
-        aideFields.querySelectorAll('[data-contact-required]').forEach(function (field) { field.required = !selfFilled.checked; });
-        selfFields.querySelectorAll('[data-contact-required]').forEach(function (field) { field.required = askOwnContact; });
-      }
-      selfFilled.addEventListener('change', applyContact);
-      form.querySelectorAll('input[name="rsvp_status"]').forEach(function (radio) { radio.addEventListener('change', applyContact); });
-      applyContact();
-    }
 
     form.addEventListener('submit', function () {
       const button = document.getElementById('submitButton');

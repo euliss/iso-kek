@@ -57,9 +57,8 @@ class InvitationRsvpController extends Controller
 
         $validated = $request->validate($this->rules($request, $link), [], $this->attributeNames());
         $answer = $validated['rsvp_status'];
-        $selfFilled = $short && $request->boolean('self_filled');
-        // /und-vip tanpa ajudan & diwakilkan: kontak cukup email/HP wakil, tidak ditanya dua kali
-        $ownContact = ! $short || ($selfFilled && $answer !== 'diwakilkan');
+        // /und-vip: email tamu yang bersangkutan, kecuali diwakilkan (kontak memakai email wakil)
+        $ownContact = ! $short || $answer !== 'diwakilkan';
 
         // Satu email = satu orang: email yang sudah dipakai di formulir pendaftaran publik tidak didaftarkan lagi
         if ($ownContact && Registration::query()->where('email', strtolower($validated['email']))->exists()) {
@@ -74,23 +73,21 @@ class InvitationRsvpController extends Controller
             'job_title' => $validated['job_title'],
             'organization' => $validated['organization'],
             'rsvp_status' => $answer,
-            'aide_name' => $selfFilled ? null : ($validated['aide_name'] ?? null),
-            'aide_phone' => $selfFilled ? null : ($validated['aide_phone'] ?? null),
-            'aide_email' => ! $selfFilled && isset($validated['aide_email']) ? strtolower($validated['aide_email']) : null,
+            // /und-vip tidak lagi menanyakan ajudan: ajudan mendaftar sebagai pendamping lewat tombol khusus
+            'aide_name' => $short ? null : ($validated['aide_name'] ?? null),
+            'aide_phone' => $short ? null : ($validated['aide_phone'] ?? null),
+            'aide_email' => ! $short && isset($validated['aide_email']) ? strtolower($validated['aide_email']) : null,
             'consented_at' => now(),
             'responded_at' => now(),
             'approval_status' => 'menunggu',
             'decided_at' => null,
-            // Form ringkas tidak menanyakan bahasa: email mengikuti bahasa form yang dipakai ajudan
+            // Form ringkas tidak menanyakan bahasa: email mengikuti bahasa form yang dipakai
             'email_lang' => $short ? $lang : $validated['email_lang'],
         ];
 
         if ($short) {
-            // Tanpa ajudan: kontak tamu VIP sendiri dipakai untuk email konfirmasi (bila diwakilkan: kontak wakil)
-            $data += [
-                'email' => $ownContact ? strtolower($validated['email']) : null,
-                'phone' => $ownContact ? $validated['phone'] : null,
-            ];
+            // Email konfirmasi ke tamu sendiri; bila diwakilkan ke wakil (email tamu tidak ditanya)
+            $data += ['email' => $ownContact ? strtolower($validated['email']) : null];
         } else {
             $data += [
                 'email' => strtolower($validated['email']),
@@ -142,12 +139,6 @@ class InvitationRsvpController extends Controller
                 'entry_link' => $link,
                 'category' => $this->defaultCategory($link),
             ]);
-        }
-
-        // Ajudan yang lebih dulu mendaftar umum dengan email yang sama otomatis menjadi pendamping tamu ini
-        if ($invitation->acceptsCompanion() && $invitation->aide_email && ! $invitation->companion()->exists()) {
-            Registration::query()->where('email', $invitation->aide_email)->whereNull('companion_of_invitation_id')
-                ->first()?->linkAsCompanionOf($invitation);
         }
 
         foreach ($invitation->inviteeAndAideEmails() as $recipient) {
@@ -213,7 +204,6 @@ class InvitationRsvpController extends Controller
     private function rules(Request $request, string $link): array
     {
         $short = $link === 'vip';
-        $selfFilled = $short && $request->boolean('self_filled');
         $answer = $request->input('rsvp_status');
         $isComing = in_array($answer, ['hadir', 'diwakilkan'], true);
         $phone = ['string', 'max:30', 'regex:/^\+?[0-9 ()\-]{7,30}$/'];
@@ -224,19 +214,17 @@ class InvitationRsvpController extends Controller
             'organization' => ['required', 'string', 'max:200'],
             'rsvp_status' => ['required', Rule::in(['hadir', 'diwakilkan', 'tidak_hadir'])],
             'consent' => ['accepted'],
-            'aide_name' => [$short && ! $selfFilled ? 'required' : 'nullable', 'string', 'max:150'],
-            'aide_phone' => [$short && ! $selfFilled ? 'required' : 'nullable', ...$phone],
-            'aide_email' => [$short && ! $selfFilled ? 'required' : 'nullable', 'email', 'max:150'],
         ];
 
-        if ($selfFilled) {
-            $rules += ['self_filled' => ['accepted']];
+        if ($short && $answer !== 'diwakilkan') {
+            $rules += ['email' => ['required', 'email', 'max:150']];
         }
 
-        if ($selfFilled && $answer !== 'diwakilkan') {
+        if (! $short) {
             $rules += [
-                'email' => ['required', 'email', 'max:150'],
-                'phone' => ['required', ...$phone],
+                'aide_name' => ['nullable', 'string', 'max:150'],
+                'aide_phone' => ['nullable', ...$phone],
+                'aide_email' => ['nullable', 'email', 'max:150'],
             ];
         }
 
