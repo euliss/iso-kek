@@ -89,7 +89,8 @@ class InvitationRsvpTest extends TestCase
             ->assertOk()
             ->assertSee('completed by the aide or protocol officer')
             ->assertSee('/und-vip?lang=id', false)
-            ->assertDontSee('name="email"', false);
+            ->assertSee('I am completing this form myself')
+            ->assertDontSee('name="email_lang"', false);
 
         $this->post('/und-vip?lang=en', $this->vipPayload())
             ->assertRedirect(route('undangan.thanks', ['link' => 'vip', 'lang' => 'en']));
