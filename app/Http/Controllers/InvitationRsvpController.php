@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -36,6 +37,9 @@ class InvitationRsvpController extends Controller
             'invitation' => new Invitation(['entry_link' => $link, 'category' => $this->defaultCategory($link)]),
             'lang' => $lang,
             'formToken' => Crypt::encryptString((string) now()->timestamp),
+            // Penanda dipesan sejak form dibuka, supaya pendamping bisa mendaftar sebelum form VIP dikirim
+            'companionToken' => Invitation::isCompanionTokenFormat($request->old('companion_token'))
+                ? $request->old('companion_token') : Str::random(40),
             'options' => config('forum'),
         ]);
     }
@@ -131,14 +135,25 @@ class InvitationRsvpController extends Controller
 
         // Isian ulang dari orang yang sama memperbarui data lama dan masuk antrean verifikasi lagi
         $invitation = $this->findPreviousSubmission($link, $data);
+        $companionToken = $short && Invitation::isCompanionTokenFormat($request->input('companion_token'))
+            ? $request->input('companion_token') : null;
 
         if ($invitation) {
             $invitation->update($data);
         } else {
+            $tokenIsFree = $companionToken !== null && ! Invitation::query()->where('token', $companionToken)->exists();
             $invitation = Invitation::create($data + [
                 'entry_link' => $link,
                 'category' => $this->defaultCategory($link),
-            ]);
+            ] + ($tokenIsFree ? ['token' => $companionToken] : []));
+        }
+
+        // Pendamping yang sudah mendaftar lewat tombol di form ini (sebelum form dikirim) dihubungkan sekarang
+        if ($companionToken !== null && $invitation->acceptsCompanion() && ! $invitation->companion()->exists()) {
+            $pending = Registration::query()->where('companion_token', $companionToken)->whereNull('companion_of_invitation_id')->first();
+            if ($pending?->linkAsCompanionOf($invitation)) {
+                $pending->forceFill(['companion_token' => null])->save();
+            }
         }
 
         foreach ($invitation->inviteeAndAideEmails() as $recipient) {

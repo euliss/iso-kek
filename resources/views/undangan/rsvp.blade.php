@@ -93,14 +93,7 @@
     </section>
 
     {{-- Hadir atau Diwakilkan --}}
-    @if($short)
-      {{-- /und-vip: tamu hadir sebagai 1 orang; pendamping/ajudan (maks. 1) mendaftar lewat tombol khusus setelah formulir dikirim --}}
-      <section class="border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan">
-        <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-          <p>{{ __('rsvp.companion_note') }}</p>
-        </div>
-      </section>
-    @else
+    @unless($short)
     <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="hadir diwakilkan">
       <x-form.field name="companions_count" :label="__('rsvp.companions_count')">
         <input type="number" name="companions_count" id="companions_count" min="0" max="10" value="{{ old('companions_count', $invitation->companions_count) }}" class="{{ $input }} max-w-[8rem]">
@@ -123,7 +116,7 @@
       </x-form.field>
     </section>
 
-    @endif
+    @endunless
 
     {{-- Diwakilkan --}}
     <section class="space-y-5 border-t border-slate-200 pt-6" data-show-when="diwakilkan">
@@ -199,6 +192,17 @@
       @endunless
       @error('form_token')<p class="text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
     </div>
+
+    @if($short)
+      {{-- Tombol pendaftaran pendamping/ajudan (maks. 1) dekat tombol kirim. Penandanya dipesan sejak form dibuka,
+           jadi pendamping boleh mendaftar sebelum atau sesudah form ini dikirim dan tetap terhubung ke tamu. --}}
+      <input type="hidden" name="companion_token" value="{{ $companionToken }}">
+      <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" data-show-when="hadir diwakilkan">
+        <p>{{ __('rsvp.companion_note') }}</p>
+        <a href="{{ route('daftar.show', ['type' => 'umum', 'lang' => $lang, 'pendamping' => $companionToken]) }}" target="_blank" rel="noopener"
+           class="mt-3 inline-flex rounded-lg border-2 border-brand-blue bg-white px-4 py-2 text-xs font-bold text-brand-blue hover:bg-blue-50">{{ __('rsvp.companion_form_button') }}</a>
+      </div>
+    @endif
 
     <button type="submit" id="submitButton" class="w-full rounded-xl bg-brand-blue px-5 py-3.5 transition-colors text-sm font-bold text-white shadow-md hover:bg-brand-kvdeep disabled:opacity-60">
       {{ __('rsvp.submit') }}

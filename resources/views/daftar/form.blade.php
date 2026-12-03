@@ -33,6 +33,14 @@
     <div class="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="note">
       {{ __('form.companion_taken', ['guest' => $companionHost->attendeeLabel($lang), 'name' => $companionTakenBy]) }}
     </div>
+  @elseif($pendingCompanionToken && $pendingTakenBy)
+    <div class="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="note">
+      {{ __('form.companion_pending_taken', ['name' => $pendingTakenBy]) }}
+    </div>
+  @elseif($pendingCompanionToken)
+    <div class="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900" role="note">
+      {{ __('form.companion_pending_banner') }}
+    </div>
   @endif
 
   @if($errors->any())
@@ -48,8 +56,8 @@
     class="mt-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
     @csrf
     <input type="hidden" name="form_token" value="{{ $formToken }}">
-    @if($companionHost)
-      <input type="hidden" name="companion_token" value="{{ $companionHost->token }}">
+    @if($companionHost || $pendingCompanionToken)
+      <input type="hidden" name="companion_token" value="{{ $companionHost?->token ?? $pendingCompanionToken }}">
     @endif
     {{-- Honeypot: disembunyikan dari manusia, sering diisi bot --}}
     <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">

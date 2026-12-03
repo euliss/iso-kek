@@ -140,6 +140,45 @@ class VipCompanionRegistrationTest extends TestCase
             ->assertSee('Pendamping Pak Wakil Datang (wakil Ibu Menteri Contoh)');
     }
 
+    public function test_companion_can_register_from_vip_form_before_it_is_submitted(): void
+    {
+        Mail::fake();
+        $token = str_repeat('Ab3', 13).'Z';
+
+        $this->get('/und-vip')->assertSee('name="companion_token"', false)->assertSee('pendamping=', false);
+
+        $this->get(route('daftar.show', ['type' => 'umum', 'pendamping' => $token]))
+            ->assertSee('otomatis terhubung dengan tamu tersebut begitu formulir konfirmasi VIP dikirim');
+        $this->post('/daftar/umum', $this->umumPayload(['companion_token' => $token]))->assertSessionHasNoErrors();
+        $this->assertSame($token, Registration::sole()->companion_token);
+        $this->assertNull(Registration::sole()->companion_of_invitation_id);
+
+        $this->post('/daftar/umum', $this->umumPayload(['email' => 'kedua@example.com', 'companion_token' => $token]))
+            ->assertSessionHasErrors('companion_token');
+
+        $this->post('/und-vip', [
+            'form_token' => $this->humanToken(),
+            'full_name' => 'Pak Menteri',
+            'job_title' => 'Menteri',
+            'organization' => 'Kementerian Contoh',
+            'rsvp_status' => 'hadir',
+            'email' => 'menteri@kementerian.go.id',
+            'consent' => '1',
+            'companion_token' => $token,
+        ])->assertSessionHasNoErrors();
+
+        $vip = Invitation::sole();
+        $companion = Registration::sole();
+        $this->assertSame($token, $vip->token);
+        $this->assertTrue($companion->companionOf->is($vip));
+        $this->assertNull($companion->companion_token);
+
+        $this->withSession(['admin_authenticated' => true])->post(route('admin.invitations.decide', $vip), [
+            'decision' => 'approve', 'category' => 'vvip', 'tier' => 'vvip',
+        ]);
+        $this->assertSame('approved', $companion->refresh()->status);
+    }
+
     public function test_only_one_companion_per_vip(): void
     {
         Mail::fake();

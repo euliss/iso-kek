@@ -114,9 +114,17 @@ class Invitation extends Model
         return route('daftar.show', array_filter(['type' => 'umum', 'lang' => $lang === 'en' ? 'en' : null, 'pendamping' => $this->token]));
     }
 
+    /**
+     * Penanda pendamping yang sah: 40 huruf/angka, seperti token tamu.
+     */
+    public static function isCompanionTokenFormat(mixed $token): bool
+    {
+        return is_string($token) && preg_match('/^[A-Za-z0-9]{40}$/', $token) === 1;
+    }
+
     public static function findForCompanionToken(mixed $token): ?self
     {
-        if (! is_string($token) || strlen($token) < 20) {
+        if (! self::isCompanionTokenFormat($token)) {
             return null;
         }
 

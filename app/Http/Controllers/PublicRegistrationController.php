@@ -29,13 +29,18 @@ class PublicRegistrationController extends Controller
     {
         $this->applyLocale($request);
 
-        // Link khusus pendamping VIP: /daftar/umum?pendamping=<token tamu>
-        $companionHost = $type === 'umum' ? $this->companionHost($request->query('pendamping', $request->old('companion_token'))) : null;
+        // Link khusus pendamping VIP: /daftar/umum?pendamping=<token tamu>. Bila form VIP-nya belum dikirim,
+        // penanda disimpan dulu (pending) dan dihubungkan begitu form VIP dikirim.
+        $token = $request->query('pendamping', $request->old('companion_token'));
+        $companionHost = $type === 'umum' ? $this->companionHost($token) : null;
+        $pendingToken = $type === 'umum' && $companionHost === null ? $this->pendingCompanionToken($token) : null;
 
         return view('daftar.form', [
             'type' => $type,
             'companionHost' => $companionHost,
             'companionTakenBy' => $companionHost?->companion()->value('full_name'),
+            'pendingCompanionToken' => $pendingToken,
+            'pendingTakenBy' => $pendingToken ? Registration::query()->where('companion_token', $pendingToken)->value('full_name') : null,
             'lang' => app()->getLocale(),
             'formToken' => Crypt::encryptString((string) now()->timestamp),
             'options' => config('forum'),
@@ -69,7 +74,14 @@ class PublicRegistrationController extends Controller
         }
 
         $host = $type === 'umum' ? $this->companionHost($request->input('companion_token')) : null;
+        $pendingToken = $type === 'umum' && $host === null ? $this->pendingCompanionToken($request->input('companion_token')) : null;
         $existing = Registration::where('email', $email)->first();
+
+        // Tombol pendamping di form VIP hanya untuk 1 orang, juga sebelum form VIP dikirim
+        $pendingOwner = $pendingToken ? Registration::query()->where('companion_token', $pendingToken)->first() : null;
+        if ($pendingOwner !== null && ($existing === null || ! $pendingOwner->is($existing))) {
+            return back()->withInput()->withErrors(['companion_token' => __('form.companion_pending_taken', ['name' => $pendingOwner->full_name])]);
+        }
 
         if ($host !== null && ! $this->hostAcceptsCompanion($host, $existing)) {
             return back()->withInput()->withErrors(['companion_token' => __('form.companion_taken', [
@@ -80,6 +92,8 @@ class PublicRegistrationController extends Controller
         if ($existing) {
             if ($host !== null && $existing->linkAsCompanionOf($host)) {
                 $existing->followCompanionHostApproval();
+            } elseif ($pendingToken !== null && $existing->companion_of_invitation_id === null) {
+                $existing->forceFill(['companion_token' => $pendingToken])->save();
             }
 
             // Tidak membocorkan data pendaftar: cukup kirim ulang konfirmasi ke pemilik email.
@@ -118,6 +132,7 @@ class PublicRegistrationController extends Controller
             'consented_at' => now(),
             'agrees_future_contact' => $request->boolean('agrees_future_contact'),
             'status' => 'under_review',
+            'companion_token' => $pendingToken,
         ]);
 
         // Pendamping VIP: lewat link khusus, atau otomatis bila emailnya sama dengan email ajudan tamu VIP
@@ -167,6 +182,14 @@ class PublicRegistrationController extends Controller
     {
         return Invitation::query()->where('entry_link', 'vip')->where('aide_email', $email)
             ->whereIn('rsvp_status', ['hadir', 'diwakilkan'])->whereDoesntHave('companion')->latest('updated_at')->first();
+    }
+
+    /**
+     * Penanda dari tombol di form VIP yang belum dikirim: formatnya sah, tapi belum dipakai tamu mana pun.
+     */
+    private function pendingCompanionToken(mixed $token): ?string
+    {
+        return Invitation::isCompanionTokenFormat($token) && ! Invitation::query()->where('token', $token)->exists() ? $token : null;
     }
 
     private function hostAcceptsCompanion(Invitation $host, ?Registration $existing): bool
