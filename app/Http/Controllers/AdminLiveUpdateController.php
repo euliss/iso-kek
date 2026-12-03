@@ -23,7 +23,26 @@ class AdminLiveUpdateController extends Controller
         return response()->json([
             'registrations' => $this->fingerprint(Registration::query()),
             'invitations' => $this->fingerprint(Invitation::query()),
+            'checkins' => self::checkInFingerprint(),
         ]);
+    }
+
+    /**
+     * Jumlah yang sudah check-in + jam check-in terakhir, dari pendaftar publik dan tamu undangan.
+     *
+     * @return array{count: int, version: string}
+     */
+    public static function checkInFingerprint(): array
+    {
+        $parts = [];
+        $count = 0;
+        foreach ([Registration::query(), Invitation::query()] as $query) {
+            $row = $query->toBase()->whereNotNull('checked_in_at')->selectRaw('COUNT(*) AS total, MAX(checked_in_at) AS latest')->first();
+            $count += (int) ($row->total ?? 0);
+            $parts[] = ($row->total ?? 0).'@'.($row->latest ?? '');
+        }
+
+        return ['count' => $count, 'version' => implode('|', $parts)];
     }
 
     /**

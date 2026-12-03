@@ -35,6 +35,9 @@
         @if(session('success'))
             <div role="status" class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-semibold">{{ session('success') }}</div>
         @endif
+        @if(session('warning'))
+            <div role="status" class="rounded-xl bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 text-xs font-semibold">{{ session('warning') }}</div>
+        @endif
         @yield('content')
     </main>
     @stack('scripts')

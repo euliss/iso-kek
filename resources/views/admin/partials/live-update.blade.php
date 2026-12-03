@@ -1,12 +1,12 @@
 {{--
     Pembaruan otomatis daftar admin tanpa refresh.
-    Variabel: $liveKey ('registrations' | 'invitations'), $liveRegions (selector bagian yang diganti), $live (penanda awal dari controller).
+    Variabel: $liveKey ('registrations' | 'invitations' | 'checkins'), $liveRegions (selector bagian yang diganti), $live (penanda awal dari controller).
     Cara kerja: tiap 15 detik menanyakan penanda ke server. Bila berubah, halaman yang sama diambil ulang di belakang layar
     dan hanya bagian $liveRegions yang ditukar. Saat panitia sedang mengetik/klik di daftar, penukaran ditunda
     dan muncul tombol "Tampilkan" supaya baris tidak bergeser di bawah kursor.
 --}}
-<div id="liveUpdateBar" hidden role="status" aria-live="polite"
-     class="fixed bottom-5 left-5 z-40 max-w-xs bg-white border border-slate-300 shadow-xl rounded-2xl px-4 py-3 text-xs font-semibold text-slate-800 flex items-center gap-3">
+<div id="liveUpdateBar" role="status" aria-live="polite"
+     class="hidden fixed bottom-5 left-5 z-40 max-w-xs bg-white border border-slate-300 shadow-xl rounded-2xl px-4 py-3 text-xs font-semibold text-slate-800 flex items-center gap-3">
     <span id="liveUpdateText"></span>
     <button type="button" id="liveUpdateApply" hidden class="shrink-0 px-3 py-1.5 rounded-lg bg-[#16256F] hover:bg-[#0f1a52] text-white font-bold">Tampilkan</button>
 </div>
@@ -18,7 +18,7 @@
         const REGIONS = @json($liveRegions);
         const POLL_EVERY = 15000;
         const IDLE_AFTER = 8000;
-        const NOUN = KEY === 'invitations' ? 'isian tamu undangan' : 'pendaftar';
+        const NOUN = { invitations: 'isian tamu undangan', checkins: 'check-in', registrations: 'pendaftar' }[KEY] || 'data';
 
         let version = @json($live['version']);
         let count = @json($live['count']);
@@ -37,12 +37,12 @@
             clearTimeout(hideTimer);
             barText.textContent = message;
             applyButton.hidden = !withButton;
-            bar.hidden = false;
+            bar.classList.remove('hidden');
         }
 
         function flashBar(message) {
             showBar(message, false);
-            hideTimer = setTimeout(() => { bar.hidden = true; }, 4000);
+            hideTimer = setTimeout(() => { bar.classList.add('hidden'); }, 4000);
         }
 
         function pendingMessage() {
@@ -54,7 +54,7 @@
         function isBusy() {
             if (Date.now() - lastInteraction < IDLE_AFTER) { return true; }
             const active = document.activeElement;
-            if (active && inRegion(active) && active.matches('input, select, textarea')) { return true; }
+            if (active && inRegion(active) && active.matches('input, select, textarea, [data-live-hold]')) { return true; }
             return REGIONS.some(selector => document.querySelector(`${selector} [data-live-dirty]`));
         }
 
@@ -83,7 +83,7 @@
                 count = target.count;
                 if (pending === target) { pending = null; }
                 document.dispatchEvent(new CustomEvent('admin:live-updated'));
-                if (added > 0) { flashBar(`${added} ${NOUN} baru ditambahkan ke daftar.`); } else { bar.hidden = true; }
+                if (added > 0) { flashBar(`${added} ${NOUN} baru ditambahkan ke daftar.`); } else { bar.classList.add('hidden'); }
             } catch (error) {
                 /* jaringan putus sesaat: dicoba lagi pada putaran berikutnya */
             } finally {

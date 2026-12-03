@@ -139,7 +139,7 @@ class AdminInvitationController extends Controller
         $headers = ['No', 'Verifikasi', 'Link', 'Kategori', 'Tingkat', 'Urutan Protokol', 'Nama', 'Jabatan', 'Instansi', 'Jenis Institusi', 'Email', 'No HP', 'Bahasa Email',
             'Jawaban', 'Hadir Daring/Luring', 'Pendamping', 'Kebutuhan Khusus', 'Nama Wakil', 'Jabatan Wakil',
             'Peran Wakil', 'Email Wakil', 'HP Wakil', 'Kursi Wakil', 'Ajudan/Protokol', 'HP Ajudan', 'Email Ajudan',
-            'Alasan Tidak Hadir', 'Minta Materi', 'Dijawab', 'Diputuskan', 'Catatan Panitia'];
+            'Alasan Tidak Hadir', 'Minta Materi', 'Dijawab', 'Diputuskan', 'Check-in', 'Catatan Panitia'];
 
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
@@ -168,7 +168,7 @@ class AdminInvitationController extends Controller
                 $item->rep_tier ? Invitation::tierLabel($item->rep_tier) : '',
                 $item->aide_name, $item->aide_phone, $item->aide_email, $item->decline_reason,
                 $item->wants_materials ? 'YA' : '', $item->responded_at?->format('Y-m-d H:i'), $item->decided_at?->format('Y-m-d H:i'),
-                $item->committee_notes,
+                $item->checked_in_at?->format('Y-m-d H:i'), $item->committee_notes,
             ]], null, 'A'.($index + 2), true);
         }
 

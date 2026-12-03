@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminBlastContactController;
 use App\Http\Controllers\AdminBlastController;
+use App\Http\Controllers\AdminCheckInController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminInvitationController;
 use App\Http\Controllers\AdminLandingController;
@@ -43,6 +44,10 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::get('/undangan/export', [AdminInvitationController::class, 'export'])->name('invitations.export');
     Route::post('/undangan/{invitation}/keputusan', [AdminInvitationController::class, 'decide'])->name('invitations.decide');
     Route::delete('/undangan/{invitation}', [AdminInvitationController::class, 'destroy'])->name('invitations.destroy');
+
+    Route::get('/check-in', [AdminCheckInController::class, 'index'])->name('checkin.index');
+    Route::post('/check-in/{kind}/{id}', [AdminCheckInController::class, 'checkIn'])->whereIn('kind', AdminCheckInController::KINDS)->whereNumber('id')->name('checkin.store');
+    Route::post('/check-in/{kind}/{id}/batal', [AdminCheckInController::class, 'undo'])->whereIn('kind', AdminCheckInController::KINDS)->whereNumber('id')->name('checkin.undo');
 
     Route::get('/blasting', [AdminBlastController::class, 'index'])->name('blasts.index');
     Route::post('/blasting/pratinjau', [AdminBlastController::class, 'preview'])->middleware('throttle:60,1')->name('blasts.preview');

@@ -30,6 +30,7 @@ class Invitation extends Model
         'responded_at' => 'datetime',
         'curated_at' => 'datetime',
         'decided_at' => 'datetime',
+        'checked_in_at' => 'datetime',
     ];
 
     /**

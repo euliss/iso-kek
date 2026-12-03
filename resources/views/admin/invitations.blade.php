@@ -126,6 +126,9 @@
                         @if($item->isApproved())
                             <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $tierStyles[$item->tier] ?? '' }}">{{ \App\Models\Invitation::tierLabel($item->tier) }}</span>
                         @endif
+                        @if($item->checked_in_at)
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white tabular-nums">Hadir {{ $item->checked_in_at->format('H.i') }}</span>
+                        @endif
                     </div>
                     <div class="text-sm font-bold text-slate-900 break-words">{{ $item->full_name }}</div>
                     <div class="text-slate-600">{{ $item->job_title }} · {{ $item->organization }}</div>
