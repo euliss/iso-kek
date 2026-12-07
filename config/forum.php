@@ -14,7 +14,7 @@ return [
 
     'event' => [
         'name' => 'Indonesia SEZ Business Forum 2026',
-        'date' => ['Selasa, 8 Desember 2026', 'Tuesday, 8 December 2026'],
+        'date' => ['Senin, 21 Desember 2026', 'Monday, 21 December 2026'],
         'time' => ['12.00 – 16.20 WIB', '12.00 – 16.20 WIB (UTC+7)'],
         'venue' => 'Hotel Borobudur Jakarta',
         'address' => 'Jl. Lapangan Banteng Selatan No.1, Pasar Baru, Sawah Besar, Jakarta Pusat',

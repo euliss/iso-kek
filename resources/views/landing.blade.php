@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Indonesia SEZ Business Forum 2026</title>
-  <meta name="description" content="Indonesia SEZ Business Forum 2026: Unlocking Economic Value, Accelerating Investment &amp; Strengthening Strategic Partnership. Selasa, 8 Desember 2026, Hotel Borobudur Jakarta. Diselenggarakan Sekretariat Jenderal Dewan Nasional KEK.">
+  <meta name="description" content="Indonesia SEZ Business Forum 2026: Unlocking Economic Value, Accelerating Investment &amp; Strengthening Strategic Partnership. Senin, 21 Desember 2026, Hotel Borobudur Jakarta. Diselenggarakan Sekretariat Jenderal Dewan Nasional KEK.">
   @include('partials.share-meta')
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">

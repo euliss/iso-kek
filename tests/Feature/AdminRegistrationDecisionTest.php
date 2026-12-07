@@ -113,7 +113,7 @@ class AdminRegistrationDecisionTest extends TestCase
         $html = (new RegistrationApproved($registration))->render();
 
         $this->assertStringContainsString($registration->reg_code, $html);
-        $this->assertStringContainsString('Selasa, 8 Desember 2026', $html);
+        $this->assertStringContainsString('Senin, 21 Desember 2026', $html);
         $this->assertStringContainsString('resmi terdaftar', $html);
         $this->assertStringNotContainsString('peserta daring', $html);
         $this->assertStringContainsString('Tunjukkan kode ini di meja registrasi', $html);

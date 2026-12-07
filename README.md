@@ -11,7 +11,7 @@ Dibangun menggunakan **PHP Laravel** dengan antarmuka **Tailwind CSS**, sistem p
 ## 🚀 Fitur Utama
 
 1. **One-Page Interactive Landing Page:**
-   - Hero Banner dengan metadata acara (7–8 Desember 2026, Hotel Kempinski / Borobudur Jakarta).
+   - Hero Banner dengan metadata acara (Senin, 21 Desember 2026, Hotel Borobudur Jakarta).
    - Rationale & 4 Output Strategis KEK.
    - 7 Ministerial Notes (Menko Perekonomian, Menteri Investasi/BKPM, Menperin, Menkes, Menpar, MenEkraf, Menaker).
    - 4 Sektor Penandatanganan MoU (Industri, Pariwisata, Kesehatan, Edukasi/Ekraf).

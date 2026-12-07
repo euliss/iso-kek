@@ -19,7 +19,7 @@
             <span class="w-px self-stretch bg-white/70" aria-hidden="true"></span>
             <div>
                 <p class="text-xl font-extrabold leading-tight">INDONESIA SEZ<br>BUSINESS FORUM</p>
-                <p class="mt-2 text-sm text-blue-100">CMS Panitia · Jakarta, 8 Desember 2026</p>
+                <p class="mt-2 text-sm text-blue-100">CMS Panitia · Jakarta, 21 Desember 2026</p>
             </div>
         </div>
 
