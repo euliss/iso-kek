@@ -13,7 +13,7 @@
 
     <!-- Top Admin Bar -->
     <header class="bg-[#16256F] bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center text-white sticky top-0 z-30 shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-01-sm.png" width="334" height="96" alt="Dewan Nasional KEK">
                 <span class="h-7 w-px bg-white/60" aria-hidden="true"></span>
@@ -35,9 +35,10 @@
             </div>
         </div>
     </header>
+    <div class="lg:flex">
     @include('admin.partials.nav')
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <main id="main" class="flex-1 min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         @if(session('success'))
             <div role="status" class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-semibold">{{ session('success') }}</div>
         @endif
@@ -290,6 +291,7 @@
             @endif
         </div>
     </main>
+    </div>
 
 
     <!-- Bar Pilihan Blasting (muncul bila ada peserta dipilih) -->
