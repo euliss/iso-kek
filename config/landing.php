@@ -107,8 +107,8 @@ return [
         'sec3_title' => ['group' => 'agenda', 'label' => 'Judul section',
             'id' => 'Agenda Senin, 21 Desember 2026.', 'en' => 'Agenda for Monday, 21 December 2026.'],
         'sec3_desc' => ['group' => 'agenda', 'label' => 'Deskripsi', 'type' => 'textarea',
-            'id' => 'Susunan acara lengkap segera diumumkan. Acara dimulai pukul 09.00 WIB.',
-            'en' => 'The full programme will be announced soon. The event starts at 09.00 WIB (UTC+7).'],
+            'id' => 'Acara dimulai pukul 12.00 WIB dengan networking dan makan siang, dilanjutkan Ministerial Remarks, Keynote Speech, dua Discussion Panel, dan SEZ Promotion.',
+            'en' => 'The event starts at 12.00 WIB (UTC+7) with networking and lunch, followed by Ministerial Remarks, a Keynote Speech, two Discussion Panels, and the SEZ Promotion.'],
 
         // 25 KEK & video
         'sec4_title' => ['group' => 'kek', 'label' => 'Judul section',
@@ -150,8 +150,8 @@ return [
         'sec6_title' => ['group' => 'register', 'label' => 'Judul section',
             'id' => 'Pendaftaran investor, media, dan umum.', 'en' => 'Registration for investors, media and the public.'],
         'sec6_desc' => ['group' => 'register', 'label' => 'Deskripsi', 'type' => 'textarea',
-            'id' => 'Pilih kategori yang paling sesuai dengan profil Anda sebelum melanjutkan ke formulir pendaftaran resmi.',
-            'en' => 'Select the category that best describes you before continuing to the corresponding registration form.'],
+            'id' => 'Pilih kategori yang paling sesuai dengan profil Anda sebelum melanjutkan ke formulir pendaftaran resmi. Pendaftaran online dibuka sampai Rabu, 16 Desember 2026.',
+            'en' => 'Select the category that best describes you before continuing to the corresponding registration form. Online registration is open until Wednesday, 16 December 2026.'],
         'cat_investor_title' => ['group' => 'register', 'label' => 'Kartu Investor: judul', 'id' => 'Investor', 'en' => 'Investor'],
         'cat_investor_desc' => ['group' => 'register', 'label' => 'Kartu Investor: isi', 'type' => 'textarea',
             'id' => 'Investor domestik dan asing yang ingin menjajaki peluang investasi di Kawasan Ekonomi Khusus Indonesia.',
@@ -266,10 +266,35 @@ return [
                 'highlighted' => ['label' => 'Sorot dengan warna kuning', 'type' => 'checkbox'],
             ],
             /*
-             * Kosong sampai susunan acara Indonesia SEZ Outlook 2027 final; isi lewat CMS Tampilan Depan.
-             * Selama kosong, halaman depan hanya menampilkan judul dan deskripsi section agenda.
+             * Susunan acara final Indonesia SEZ Outlook 2027. Keterangan boleh beberapa baris (satu poin per baris).
              */
-            'defaults' => [],
+            'defaults' => [
+                ['time' => ['id' => '12.00 – 13.00', 'en' => '12.00 – 13.00'],
+                    'title' => ['id' => 'Networking & Makan Siang', 'en' => 'Networking & Lunch']],
+                ['time' => ['id' => '13.05 – 14.10', 'en' => '13.05 – 14.10'],
+                    'title' => ['id' => 'Laporan Kegiatan, Ministerial Remarks, dan Keynote Speech', 'en' => 'Progress Report, Ministerial Remarks, and Keynote Speech'],
+                    'description' => [
+                        'id' => "Laporan kegiatan oleh Sekretaris Jenderal Dewan Nasional KEK\nMinisterial Remarks: Menteri Kesehatan, Menteri Ekonomi Kreatif/Kepala Badan Ekonomi Kreatif, dan Menteri Komunikasi dan Digital\nKeynote Speech: Menteri Koordinator Bidang Perekonomian",
+                        'en' => "Progress report by the Secretary General of the National Council for SEZs\nMinisterial Remarks: Minister of Health, Minister of Creative Economy/Head of the Creative Economy Agency, and Minister of Communication and Digital Affairs\nKeynote Speech: Coordinating Minister for Economic Affairs"],
+                    'highlighted' => true],
+                ['time' => ['id' => '14.10 – 14.20', 'en' => '14.10 – 14.20'],
+                    'title' => ['id' => 'Strategic Partnership Signing Ceremony', 'en' => 'Strategic Partnership Signing Ceremony']],
+                ['time' => ['id' => '14.20 – 14.35', 'en' => '14.20 – 14.35'],
+                    'title' => ['id' => 'Media Doorstop', 'en' => 'Media Doorstop']],
+                ['time' => ['id' => '14.35 – 15.35', 'en' => '14.35 – 15.35'],
+                    'title' => ['id' => 'Discussion Panel 1', 'en' => 'Discussion Panel 1'],
+                    'description' => ['id' => 'Beyond Investment: Measuring Economic Impact and Shaping the Future of SEZs', 'en' => 'Beyond Investment: Measuring Economic Impact and Shaping the Future of SEZs'],
+                    'highlighted' => true],
+                ['time' => ['id' => '15.40 – 16.40', 'en' => '15.40 – 16.40'],
+                    'title' => ['id' => 'Discussion Panel 2', 'en' => 'Discussion Panel 2'],
+                    'description' => ['id' => 'Strengthening Investment Certainty and Business Enabling Environment in SEZs', 'en' => 'Strengthening Investment Certainty and Business Enabling Environment in SEZs'],
+                    'highlighted' => true],
+                ['time' => ['id' => '16.45 – 17.15', 'en' => '16.45 – 17.15'],
+                    'title' => ['id' => 'SEZ Promotion', 'en' => 'SEZ Promotion'],
+                    'description' => ['id' => 'Unlocking Investment Opportunities Across Indonesia\'s Special Economic Zones', 'en' => 'Unlocking Investment Opportunities Across Indonesia\'s Special Economic Zones']],
+                ['time' => ['id' => '17.15 – selesai', 'en' => '17.15 – end'],
+                    'title' => ['id' => 'Networking Session', 'en' => 'Networking Session']],
+            ],
         ],
 
         'faqs' => [
@@ -285,11 +310,11 @@ return [
                 ['question' => ['id' => 'Apa itu Indonesia SEZ Outlook 2027?', 'en' => 'What is Indonesia SEZ Outlook 2027?'],
                     'answer' => ['id' => 'Indonesia SEZ Outlook 2027 adalah forum tingkat tinggi yang menampilkan perkembangan, capaian, peluang investasi, dan prospek pengembangan KEK di Indonesia, menghadirkan pandangan para menteri mengenai investasi dan pertumbuhan ekonomi, serta penandatanganan kemitraan strategis. Diselenggarakan oleh Sekretariat Jenderal Dewan Nasional KEK.', 'en' => 'Indonesia SEZ Outlook 2027 is a high-level forum that showcases the progress, achievements, investment opportunities, and prospects of Indonesia\'s SEZs, featuring ministerial perspectives on investment and economic growth as well as strategic partnership signings. Organized by the Secretariat General of the National Council for SEZs.']],
                 ['question' => ['id' => 'Kapan dan di mana acara berlangsung?', 'en' => 'When and where will the event take place?'],
-                    'answer' => ['id' => 'Acara berlangsung pada Senin, 21 Desember 2026, mulai pukul 09.00 WIB hingga selesai di Flores Ballroom, Hotel Borobudur Jakarta.', 'en' => 'The event takes place on Monday, 21 December 2026, from 09.00 WIB (UTC+7) at the Flores Ballroom, Hotel Borobudur Jakarta.']],
+                    'answer' => ['id' => 'Acara berlangsung pada Senin, 21 Desember 2026, mulai pukul 12.00 WIB hingga selesai di Flores Ballroom, Hotel Borobudur Jakarta, diawali networking dan makan siang.', 'en' => 'The event takes place on Monday, 21 December 2026, from 12.00 WIB (UTC+7) at the Flores Ballroom, Hotel Borobudur Jakarta, starting with networking and lunch.']],
                 ['question' => ['id' => 'Bahasa apa yang digunakan selama acara?', 'en' => 'What language will the event be held in?'],
                     'answer' => ['id' => 'Bahasa pengantar acara adalah Bahasa Inggris.', 'en' => 'The event will be conducted in English.']],
                 ['question' => ['id' => 'Bagaimana cara mendaftar?', 'en' => 'How can I register for the event?'],
-                    'answer' => ['id' => 'Pilih kategori Investor, Media, atau Umum, lalu isi formulirnya. Tanda terima langsung dikirim ke email Anda, lalu panitia memverifikasi pendaftaran dan mengirim email konfirmasi setelah disetujui. Tamu undangan mendaftar melalui link pada surat undangan.', 'en' => 'Choose Investor, Media, or General, then complete the form. A receipt is emailed to you right away; the committee then verifies your registration and emails a confirmation once it is approved. Invited guests register through the link in their invitation letter.']],
+                    'answer' => ['id' => 'Pilih kategori Investor, Media, atau Umum, lalu isi formulirnya. Tanda terima langsung dikirim ke email Anda, lalu panitia memverifikasi pendaftaran dan mengirim email konfirmasi setelah disetujui. Tamu undangan mendaftar melalui link pada surat undangan. Pendaftaran online paling lambat Rabu, 16 Desember 2026.', 'en' => 'Choose Investor, Media, or General, then complete the form. A receipt is emailed to you right away; the committee then verifies your registration and emails a confirmation once it is approved. Invited guests register through the link in their invitation letter. Online registration closes on Wednesday, 16 December 2026.']],
                 ['question' => ['id' => 'Bagaimana jika email saya sudah terdaftar sebelumnya?', 'en' => 'What happens if my email is already registered?'],
                     'answer' => ['id' => 'Anda tidak perlu mendaftar lagi. Sistem tidak membuat data ganda dan akan mengirim ulang konfirmasi ke email tersebut.', 'en' => 'There is no need to register again. The system will not create a duplicate and will resend the confirmation to that email.']],
                 ['question' => ['id' => 'Apakah dapat mengikuti acara secara online (daring)?', 'en' => 'Can I attend the event online?'],

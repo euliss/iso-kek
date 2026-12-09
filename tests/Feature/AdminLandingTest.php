@@ -62,7 +62,10 @@ class AdminLandingTest extends TestCase
             ->assertSee('Opening Remarks dan Dua Sesi Investment Forum')
             ->assertSee('Airlangga Hartarto')
             ->assertSee('KEK Industropolis Batang')
-            ->assertSee('Susunan acara lengkap segera diumumkan. Acara dimulai pukul 09.00 WIB.')
+            ->assertSee('Acara dimulai pukul 12.00 WIB dengan networking dan makan siang')
+            ->assertSee('Discussion Panel 1')
+            ->assertSee('Beyond Investment: Measuring Economic Impact and Shaping the Future of SEZs')
+            ->assertSee('Pendaftaran online dibuka sampai Rabu, 16 Desember 2026.')
             ->assertDontSee('Investment Forum Sesi 1 – Industrial Sector')
             ->assertSee('Flores Ballroom, Hotel Borobudur Jakarta.')
             ->assertSee('Susunan narasumber masih bersifat tentatif dan dapat berubah.')
@@ -245,17 +248,15 @@ class AdminLandingTest extends TestCase
         $this->get('/')->assertSee('Apa itu Indonesia SEZ Outlook 2027?');
     }
 
-    public function test_agenda_section_shows_no_list_until_agenda_items_are_added(): void
+    public function test_agenda_list_is_hidden_while_agenda_is_empty(): void
     {
-        $this->assertSame(0, LandingItem::query()->ofList('agenda')->count());
-        $this->get('/')->assertOk()->assertSee('Susunan acara lengkap segera diumumkan.');
+        $this->assertSame(count(config('landing.lists.agenda.defaults')), LandingItem::query()->ofList('agenda')->count());
 
-        LandingItem::query()->create(['list' => 'agenda', 'sort_order' => 1, 'content' => [
-            'time' => ['id' => '09.00 – 09.30', 'en' => '09.00 – 09.30'],
-            'title' => ['id' => 'Registrasi dan Networking', 'en' => 'Registration and Networking'],
-        ]]);
+        LandingItem::query()->where('list', 'agenda')->delete();
 
-        $this->get('/')->assertSee('Registrasi dan Networking');
+        $this->get('/')->assertOk()
+            ->assertSee('Agenda Senin, 21 Desember 2026.')
+            ->assertDontSee('Discussion Panel 1');
     }
 
     public function test_rename_migration_updates_saved_content_and_archives_old_agenda(): void
@@ -272,10 +273,24 @@ class AdminLandingTest extends TestCase
 
         (require database_path('migrations/2026_12_09_100000_rename_event_to_indonesia_sez_outlook_2027.php'))->up();
 
-        $this->assertSame(0, LandingItem::query()->ofList('agenda')->count());
+        $this->assertSame(count(config('landing.lists.agenda.defaults')), LandingItem::query()->ofList('agenda')->count());
         $this->assertSame(1, LandingItem::query()->where('list', 'agenda_arsip')->count());
-        $this->assertStringContainsString('09.00 WIB', $oldFaq->refresh()->text('answer'));
+        $this->assertStringContainsString('12.00 WIB', $oldFaq->refresh()->text('answer'));
         $this->assertSame('Indonesia SEZ Outlook 2027 hadir lagi.', LandingText::query()->where('key', 'sec1_p1')->value('value_id'));
-        $this->get('/')->assertDontSee('Networking &amp; Makan Siang', false);
+        $this->get('/')->assertDontSee('12.00 – 13.30');
+    }
+
+    public function test_final_agenda_migration_fills_empty_agenda_and_updates_previous_faq_answers(): void
+    {
+        LandingItem::query()->where('list', 'agenda')->delete();
+        $faq = LandingItem::query()->ofList('faqs')->get()[1];
+        $faq->update(['content' => ['question' => ['id' => 'Kapan dan di mana acara berlangsung?', 'en' => 'When and where will the event take place?'],
+            'answer' => ['id' => 'Acara berlangsung pada Senin, 21 Desember 2026, mulai pukul 09.00 WIB hingga selesai di Flores Ballroom, Hotel Borobudur Jakarta.', 'en' => 'At 09.00 WIB.']]]);
+
+        (require database_path('migrations/2026_12_09_200000_publish_final_agenda_and_registration_deadline.php'))->up();
+
+        $this->assertSame(count(config('landing.lists.agenda.defaults')), LandingItem::query()->ofList('agenda')->count());
+        $this->assertStringContainsString('12.00 WIB', $faq->refresh()->text('answer'));
+        $this->get('/')->assertSee('Strategic Partnership Signing Ceremony')->assertSee('17.15 – selesai');
     }
 }

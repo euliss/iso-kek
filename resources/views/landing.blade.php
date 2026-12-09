@@ -303,7 +303,7 @@
                 <div class="min-w-0">
                   <h3 class="font-bold text-sm {{ $highlighted ? 'text-amber-950' : 'text-brand-navy' }}" data-i18n="item_{{ $agendaItem->id }}_title">{{ $agendaItem->text('title') }}</h3>
                   @if(filled($agendaItem->text('description')))
-                    <p class="mt-1 leading-relaxed {{ $highlighted ? 'text-amber-800' : 'text-slate-600' }}" data-i18n="item_{{ $agendaItem->id }}_description">{{ $agendaItem->text('description') }}</p>
+                    <p class="mt-1 leading-relaxed whitespace-pre-line {{ $highlighted ? 'text-amber-800' : 'text-slate-600' }}" data-i18n="item_{{ $agendaItem->id }}_description">{{ $agendaItem->text('description') }}</p>
                   @endif
                 </div>
               </div>

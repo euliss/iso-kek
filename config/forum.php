@@ -15,7 +15,7 @@ return [
     'event' => [
         'name' => 'Indonesia SEZ Outlook 2027',
         'date' => ['Senin, 21 Desember 2026', 'Monday, 21 December 2026'],
-        'time' => ['09.00 WIB – selesai', '09.00 – end, Jakarta time (UTC+7)'],
+        'time' => ['12.00 WIB – selesai', '12.00 – end, Jakarta time (UTC+7)'],
         'venue' => 'Hotel Borobudur Jakarta, Flores Ballroom',
         'address' => 'Jl. Lapangan Banteng Selatan No. 1, Ps. Baru, Sawah Besar, Jakarta Pusat',
         'organizer' => ['Sekretariat Jenderal Dewan Nasional KEK', 'Secretariat General of the National Council for SEZs'],

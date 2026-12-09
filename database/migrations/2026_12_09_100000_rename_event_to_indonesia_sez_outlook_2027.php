@@ -14,7 +14,7 @@ return new class extends Migration
     /**
      * Acara berganti konsep menjadi Indonesia SEZ Outlook 2027 (09.00 WIB, Flores Ballroom).
      * Teks yang sudah tersimpan di database ikut diganti, dua FAQ lama diganti isinya,
-     * dan agenda lama disimpan sebagai arsip sampai susunan acara final diisi lewat CMS.
+     * dan agenda konsep lama disimpan sebagai arsip (agenda yang sudah sesuai isi awal terbaru dibiarkan).
      */
     public function up(): void
     {
@@ -38,7 +38,14 @@ return new class extends Migration
             DB::table('landing_items')->where('id', $item->id)->update(['content' => json_encode($content, JSON_UNESCAPED_UNICODE)]);
         });
 
-        DB::table('landing_items')->where('list', 'agenda')->update(['list' => self::ARCHIVED_AGENDA_LIST]);
+        $currentAgenda = array_map(
+            fn (array $content): string => json_encode($content, JSON_UNESCAPED_UNICODE),
+            config('landing.lists.agenda.defaults'),
+        );
+
+        DB::table('landing_items')->where('list', 'agenda')->orderBy('id')->get()
+            ->reject(fn (object $item): bool => in_array(json_encode(json_decode($item->content, true), JSON_UNESCAPED_UNICODE), $currentAgenda, true))
+            ->each(fn (object $item) => DB::table('landing_items')->where('id', $item->id)->update(['list' => self::ARCHIVED_AGENDA_LIST]));
     }
 
     public function down(): void
