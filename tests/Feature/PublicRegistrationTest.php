@@ -56,11 +56,11 @@ class PublicRegistrationTest extends TestCase
             ->assertDontSee('1-on-1');
     }
 
-    public function test_landing_uses_business_forum_name_logo_and_favicon(): void
+    public function test_landing_uses_outlook_2027_name_logo_and_favicon(): void
     {
         $this->get('/')->assertOk()
             ->assertSee('<title>Indonesia SEZ Outlook 2027</title>', false)
-            ->assertSee('INDONESIA SEZ BUSINESS FORUM')
+            ->assertSee('INDONESIA SEZ OUTLOOK 2027')
             ->assertSee('Unlocking Economic Value, Accelerating Investment')
             ->assertSee('img/logo-isbf-2026-white.png', false)
             ->assertSee('/favicon.ico?v=isbf2026', false)
