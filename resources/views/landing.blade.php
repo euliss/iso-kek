@@ -116,7 +116,7 @@
 
           <div class="min-w-0">
             <h1 class="font-display font-extrabold tracking-tight leading-none">
-              <span class="block text-4xl sm:text-5xl lg:text-6xl">INDONESIA SEZ BUSINESS FORUM</span>
+              <span class="block text-4xl sm:text-5xl lg:text-6xl">INDONESIA SEZ OUTLOOK 2027</span>
             </h1>
             <p class="mt-4 max-w-3xl font-display text-lg sm:text-2xl font-bold italic leading-snug" data-i18n="hero_subhead">{{ $t('hero_subhead') }}</p>
             <p class="mt-3 text-base sm:text-xl text-blue-100" data-i18n="hero_city_date">{{ $t('hero_city_date') }}</p>
@@ -471,7 +471,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <img src="/img/logo-denas-sm.png" width="136" height="96" alt="Dewan Nasional KEK" class="h-8 w-auto object-contain brightness-0 invert" loading="lazy">
-        <span class="font-bold text-white tracking-wide">INDONESIA SEZ BUSINESS FORUM 2026</span>
+        <span class="font-bold text-white tracking-wide">INDONESIA SEZ OUTLOOK 2027</span>
       </div>
       <p class="text-slate-400 text-center" data-i18n="footer_org">{{ $t('footer_org') }}</p>
       <span>&copy; 2026</span>

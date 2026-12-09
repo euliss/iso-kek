@@ -10,7 +10,7 @@
     <div style="max-width:600px; margin:0 auto; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;">
         <div style="background:#0b1e4f; color:#ffffff; padding:26px 24px; text-align:center;">
             <div style="font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#93c5fd; margin-bottom:4px;">{{ $event['organizer'][$langIndex] }}</div>
-            <div style="font-size:20px; font-weight:700; letter-spacing:-0.3px;">INDONESIA SEZ BUSINESS FORUM 2026</div>
+            <div style="font-size:20px; font-weight:700; letter-spacing:-0.3px;">INDONESIA SEZ OUTLOOK 2027</div>
         </div>
         <div style="padding:28px 24px; font-size:14px; line-height:1.7; color:#334155;">
             @yield('body')

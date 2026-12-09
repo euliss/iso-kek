@@ -18,7 +18,7 @@
             <img class="h-24 w-auto" src="/img/logo-isbf-2026-white.png" width="398" height="480" alt="Indonesia SEZ Outlook 2027">
             <span class="w-px self-stretch bg-white/70" aria-hidden="true"></span>
             <div>
-                <p class="text-xl font-extrabold leading-tight">INDONESIA SEZ<br>BUSINESS FORUM</p>
+                <p class="text-xl font-extrabold leading-tight">INDONESIA SEZ<br>OUTLOOK 2027</p>
                 <p class="mt-2 text-sm text-blue-100">CMS Panitia · Jakarta, 21 Desember 2026</p>
             </div>
         </div>

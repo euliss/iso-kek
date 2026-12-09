@@ -53,7 +53,7 @@
       <img src="{{ asset('img/logo-isbf-2026-white.png') }}" width="398" height="480" alt="" class="h-14 sm:h-16 w-auto shrink-0">
       <span class="w-px self-stretch bg-white/70" aria-hidden="true"></span>
       <div class="min-w-0">
-        <p class="font-display text-lg sm:text-2xl font-extrabold leading-tight">INDONESIA SEZ BUSINESS FORUM</p>
+        <p class="font-display text-lg sm:text-2xl font-extrabold leading-tight">INDONESIA SEZ OUTLOOK 2027</p>
         <p class="mt-1.5 text-xs sm:text-sm text-blue-100">Jakarta · {{ config('forum.event.date')[($lang ?? 'id') === 'en' ? 1 : 0] }}</p>
       </div>
     </div>
