@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Konfirmasi Kehadiran',
-    'intro' => 'Dengan hormat, terima kasih telah menerima undangan Indonesia SEZ Business Forum 2026. Mohon konfirmasi kehadiran Anda melalui formulir ini.',
+    'intro' => 'Dengan hormat, terima kasih telah menerima undangan Indonesia SEZ Outlook 2027. Mohon konfirmasi kehadiran Anda melalui formulir ini.',
     'intro_short' => 'Formulir ini diisi oleh ajudan atau protokol, atau oleh tamu VVIP/VIP sendiri, untuk mengonfirmasi kehadiran.',
     'already_answered' => 'Jawaban sebelumnya: :status. Anda dapat memperbaruinya melalui formulir ini.',
     'invitee_data' => 'Data undangan',
@@ -62,22 +62,22 @@ return [
     'thanks_materials' => 'Materi dan rekaman acara akan kami kirimkan setelah acara.',
 
     'email_subject' => [
-        'hadir' => '[Indonesia SEZ Business Forum 2026] Konfirmasi Kehadiran Diterima',
-        'diwakilkan' => '[Indonesia SEZ Business Forum 2026] Data Perwakilan Diterima',
-        'tidak_hadir' => '[Indonesia SEZ Business Forum 2026] Terima Kasih atas Tanggapan Anda',
+        'hadir' => '[Indonesia SEZ Outlook 2027] Konfirmasi Kehadiran Diterima',
+        'diwakilkan' => '[Indonesia SEZ Outlook 2027] Data Perwakilan Diterima',
+        'tidak_hadir' => '[Indonesia SEZ Outlook 2027] Terima Kasih atas Tanggapan Anda',
     ],
     'email_body' => [
-        'hadir' => 'Panitia telah memverifikasi konfirmasi kehadiran :name pada Indonesia SEZ Business Forum 2026. Kami menantikan kehadiran Bapak/Ibu.',
+        'hadir' => 'Panitia telah memverifikasi konfirmasi kehadiran :name pada Indonesia SEZ Outlook 2027. Kami menantikan kehadiran Bapak/Ibu.',
         'diwakilkan' => 'Panitia telah memverifikasi perwakilan :name, yaitu :rep (:rep_title). Perwakilan menerima email konfirmasi tersendiri.',
         'tidak_hadir' => 'Terima kasih atas tanggapan :name. Kami menghargai kabar yang Anda sampaikan dan berharap dapat bertemu pada kesempatan berikutnya.',
     ],
     'email_materials' => 'Materi dan rekaman acara akan kami kirimkan setelah acara.',
-    'curated_subject' => '[Indonesia SEZ Business Forum 2026] Konfirmasi Kehadiran Perwakilan',
-    'curated_body' => 'Panitia telah mengonfirmasi kehadiran Anda sebagai perwakilan :name pada Indonesia SEZ Business Forum 2026.',
+    'curated_subject' => '[Indonesia SEZ Outlook 2027] Konfirmasi Kehadiran Perwakilan',
+    'curated_body' => 'Panitia telah mengonfirmasi kehadiran Anda sebagai perwakilan :name pada Indonesia SEZ Outlook 2027.',
     'curated_tier' => 'Kategori kehadiran',
 
     'change_answer' => 'Ubah jawaban',
-    'received_subject' => '[Indonesia SEZ Business Forum 2026] Konfirmasi Diterima, Menunggu Verifikasi',
+    'received_subject' => '[Indonesia SEZ Outlook 2027] Konfirmasi Diterima, Menunggu Verifikasi',
     'received_body' => 'Terima kasih. Konfirmasi kehadiran untuk :name telah kami terima dan sedang diverifikasi panitia. Kami akan mengirim email konfirmasi setelah verifikasi selesai.',
     'online_note' => 'Karena keterbatasan kapasitas ruangan, kehadiran dialihkan menjadi daring (online). Tautan siaran langsung akan kami kirim melalui email menjelang acara.',
 ];

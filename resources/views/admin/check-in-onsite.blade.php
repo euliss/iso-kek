@@ -86,7 +86,7 @@
             </div>
             <label class="flex items-start gap-3 text-sm text-slate-800">
                 <input type="checkbox" name="consent" value="1" required class="mt-1 rounded" @checked(old('consent'))>
-                <span>Tamu setuju datanya dipakai panitia untuk penyelenggaraan Indonesia SEZ Business Forum 2026. <span class="text-rose-600">*</span></span>
+                <span>Tamu setuju datanya dipakai panitia untuk penyelenggaraan Indonesia SEZ Outlook 2027. <span class="text-rose-600">*</span></span>
             </label>
 
             <button type="submit" class="w-full px-5 py-3 rounded-xl text-sm font-extrabold text-white {{ $duplicates ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700' }}">

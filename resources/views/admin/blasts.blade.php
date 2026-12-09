@@ -195,12 +195,12 @@
                 <h3 class="font-bold text-slate-900">Versi Bahasa Indonesia</h3>
                 <label for="subject" class="block font-bold text-slate-700 mb-1">Subjek *</label>
                     <input type="text" id="subject" name="subject" value="{{ old('subject') }}" required maxlength="200" autocomplete="off"
-                        placeholder="[Indonesia SEZ Business Forum 2026] Undangan untuk {nama}" class="{{ $input }}" data-audience>
+                        placeholder="[Indonesia SEZ Outlook 2027] Undangan untuk {nama}" class="{{ $input }}" data-audience>
                 </div>
                 <div>
                     <label for="body" class="block font-bold text-slate-700 mb-1">Isi pesan *</label>
                     <textarea id="body" name="body" rows="11" required maxlength="10000" class="{{ $input }} leading-relaxed" data-audience data-placeholder-target
-                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Informasi terbaru dapat dilihat melalui tautan berikut:&#10;{link}&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Business Forum 2026">{{ old('body') }}</textarea>
+                        placeholder="Yth. Bapak/Ibu {nama},&#10;&#10;Informasi terbaru dapat dilihat melalui tautan berikut:&#10;{link}&#10;&#10;Hormat kami,&#10;Panitia Indonesia SEZ Outlook 2027">{{ old('body') }}</textarea>
                     <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                         <span>Sisipkan:</span>
                         @foreach(['{nama}', '{jabatan}', '{instansi}', '{link}', '{kode}'] as $tag)
@@ -215,12 +215,12 @@
                         <div>
                             <label for="subject_en" class="block font-bold text-slate-700 mb-1">Subject</label>
                             <input type="text" id="subject_en" name="subject_en" value="{{ old('subject_en') }}" maxlength="200" autocomplete="off" lang="en"
-                                placeholder="[Indonesia SEZ Business Forum 2026] Invitation for {nama}" class="{{ $input }}" data-audience>
+                                placeholder="[Indonesia SEZ Outlook 2027] Invitation for {nama}" class="{{ $input }}" data-audience>
                         </div>
                         <div>
                             <label for="body_en" class="block font-bold text-slate-700 mb-1">Message</label>
                             <textarea id="body_en" name="body_en" rows="9" maxlength="10000" lang="en" class="{{ $input }} leading-relaxed" data-audience data-placeholder-target
-                                placeholder="Dear {nama},&#10;&#10;Please find the latest information at the following link:&#10;{link}&#10;&#10;Best regards,&#10;Indonesia SEZ Business Forum 2026 Committee">{{ old('body_en') }}</textarea>
+                                placeholder="Dear {nama},&#10;&#10;Please find the latest information at the following link:&#10;{link}&#10;&#10;Best regards,&#10;Indonesia SEZ Outlook 2027 Committee">{{ old('body_en') }}</textarea>
                             <p class="mt-1 text-[11px] text-slate-500">Tombol "Sisipkan" di atas mengisi kolom pesan yang terakhir diklik. Isi subject dan message dua-duanya, atau kosongkan dua-duanya.</p>
                         </div>
                     </div>

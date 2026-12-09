@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>Check-in offline · Indonesia SEZ Business Forum 2026</title>
+    <title>Check-in offline · Indonesia SEZ Outlook 2027</title>
     {{-- Sengaja tanpa CDN/font luar: file ini harus jalan tanpa internet --}}
     <style>
         *, *::before, *::after { box-sizing: border-box; }
@@ -49,7 +49,7 @@
 </head>
 <body>
     <header>
-        <h1>Check-in offline · Indonesia SEZ Business Forum 2026</h1>
+        <h1>Check-in offline · Indonesia SEZ Outlook 2027</h1>
         <p>Data per {{ $generatedAt->format('d/m/Y H.i') }} WIB · {{ $people->count() }} peserta. Check-in dicatat di browser ini saja sampai hasilnya diimpor ke admin.</p>
     </header>
     <main>

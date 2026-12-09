@@ -62,14 +62,15 @@ class AdminLandingTest extends TestCase
             ->assertSee('Opening Remarks dan Dua Sesi Investment Forum')
             ->assertSee('Airlangga Hartarto')
             ->assertSee('KEK Industropolis Batang')
-            ->assertSee('Investment Forum Sesi 1 – Industrial Sector')
-            ->assertSee('Seluruh agenda masih bersifat tentatif dan dapat berubah.')
+            ->assertSee('Susunan acara lengkap segera diumumkan. Acara dimulai pukul 09.00 WIB.')
+            ->assertDontSee('Investment Forum Sesi 1 – Industrial Sector')
+            ->assertSee('Flores Ballroom, Hotel Borobudur Jakarta.')
             ->assertSee('Susunan narasumber masih bersifat tentatif dan dapat berubah.')
             ->assertSee('Sesi 1: Industrial Sector')
             ->assertSee('Building an Integrated Supply Chain Ecosystem in SEZs')
             ->assertSee('Sesi 2: Emerging Growth Sectors')
             ->assertDontSee('Enam Sesi Menteri')
-            ->assertSee('Apa itu Indonesia SEZ Business Forum 2026?')
+            ->assertSee('Apa itu Indonesia SEZ Outlook 2027?')
             ->assertSee('youtube-nocookie.com/embed/yYtU1Z_wDhs', false);
     }
 
@@ -228,19 +229,53 @@ class AdminLandingTest extends TestCase
 
     public function test_items_can_be_moved_deleted_and_list_restored(): void
     {
-        $agenda = LandingItem::query()->ofList('agenda')->get();
-        [$first, $second] = [$agenda[0], $agenda[1]];
+        $faqs = LandingItem::query()->ofList('faqs')->get();
+        [$first, $second] = [$faqs[0], $faqs[1]];
 
         $this->asAdmin()->post(route('admin.landing.items.move', $second), ['direction' => 'up'])->assertRedirect();
-        $this->assertSame([$second->id, $first->id], LandingItem::query()->ofList('agenda')->take(2)->pluck('id')->all());
+        $this->assertSame([$second->id, $first->id], LandingItem::query()->ofList('faqs')->take(2)->pluck('id')->all());
 
         $this->asAdmin()->delete(route('admin.landing.items.destroy', $first))->assertRedirect();
-        $total = count(config('landing.lists.agenda.defaults'));
-        $this->assertSame($total - 1, LandingItem::query()->where('list', 'agenda')->count());
-        $this->get('/')->assertDontSee('Networking &amp; Makan Siang', false);
+        $total = count(config('landing.lists.faqs.defaults'));
+        $this->assertSame($total - 1, LandingItem::query()->where('list', 'faqs')->count());
+        $this->get('/')->assertDontSee('Apa itu Indonesia SEZ Outlook 2027?');
 
-        $this->asAdmin()->post(route('admin.landing.items.reset', 'agenda'))->assertRedirect();
-        $this->assertSame($total, LandingItem::query()->where('list', 'agenda')->count());
-        $this->get('/')->assertSee('Networking &amp; Makan Siang', false);
+        $this->asAdmin()->post(route('admin.landing.items.reset', 'faqs'))->assertRedirect();
+        $this->assertSame($total, LandingItem::query()->where('list', 'faqs')->count());
+        $this->get('/')->assertSee('Apa itu Indonesia SEZ Outlook 2027?');
+    }
+
+    public function test_agenda_section_shows_no_list_until_agenda_items_are_added(): void
+    {
+        $this->assertSame(0, LandingItem::query()->ofList('agenda')->count());
+        $this->get('/')->assertOk()->assertSee('Susunan acara lengkap segera diumumkan.');
+
+        LandingItem::query()->create(['list' => 'agenda', 'sort_order' => 1, 'content' => [
+            'time' => ['id' => '09.00 – 09.30', 'en' => '09.00 – 09.30'],
+            'title' => ['id' => 'Registrasi dan Networking', 'en' => 'Registration and Networking'],
+        ]]);
+
+        $this->get('/')->assertSee('Registrasi dan Networking');
+    }
+
+    public function test_rename_migration_updates_saved_content_and_archives_old_agenda(): void
+    {
+        LandingItem::query()->create(['list' => 'agenda', 'sort_order' => 1, 'content' => [
+            'time' => ['id' => '12.00 – 13.30', 'en' => '12.00 – 13.30'],
+            'title' => ['id' => 'Networking & Makan Siang', 'en' => 'Networking & Lunch'],
+        ]]);
+        $oldFaq = LandingItem::query()->create(['list' => 'faqs', 'sort_order' => 99, 'content' => [
+            'question' => ['id' => 'Kapan dan di mana acara berlangsung?', 'en' => 'When and where will the event take place?'],
+            'answer' => ['id' => 'Investment Forum berlangsung pukul 12.00–16.20 WIB.', 'en' => 'At 12.00–16.20 WIB.'],
+        ]]);
+        LandingText::query()->create(['key' => 'sec1_p1', 'value_id' => 'Indonesia SEZ Business Forum 2026 hadir lagi.', 'value_en' => null]);
+
+        (require database_path('migrations/2026_12_09_100000_rename_event_to_indonesia_sez_outlook_2027.php'))->up();
+
+        $this->assertSame(0, LandingItem::query()->ofList('agenda')->count());
+        $this->assertSame(1, LandingItem::query()->where('list', 'agenda_arsip')->count());
+        $this->assertStringContainsString('09.00 WIB', $oldFaq->refresh()->text('answer'));
+        $this->assertSame('Indonesia SEZ Outlook 2027 hadir lagi.', LandingText::query()->where('key', 'sec1_p1')->value('value_id'));
+        $this->get('/')->assertDontSee('Networking &amp; Makan Siang', false);
     }
 }

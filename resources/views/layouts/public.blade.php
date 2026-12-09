@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>@yield('title') · Indonesia SEZ Business Forum 2026</title>
+  <title>@yield('title') · Indonesia SEZ Outlook 2027</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#FFFFFF">
@@ -39,7 +39,7 @@
       <a href="{{ route('landing') }}" class="flex items-center gap-3">
         <img src="{{ asset('img/logo-denas-01-sm.png') }}" width="334" height="96" alt="Dewan Nasional KEK" class="h-8 w-auto">
         <span class="h-6 w-px bg-slate-300" aria-hidden="true"></span>
-        <img src="{{ asset('img/logo-isbf-2026.png') }}" width="239" height="288" alt="Indonesia SEZ Business Forum 2026" class="h-8 w-auto">
+        <img src="{{ asset('img/logo-isbf-2026.png') }}" width="239" height="288" alt="Indonesia SEZ Outlook 2027" class="h-8 w-auto">
       </a>
       @hasSection('lang_switch')
         @yield('lang_switch')

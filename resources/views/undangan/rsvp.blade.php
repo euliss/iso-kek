@@ -23,7 +23,7 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-  <p class="text-xs font-bold uppercase tracking-wider text-brand-blue">Indonesia SEZ Business Forum 2026 · {{ config('forum.event.date')[$li] }}</p>
+  <p class="text-xs font-bold uppercase tracking-wider text-brand-blue">Indonesia SEZ Outlook 2027 · {{ config('forum.event.date')[$li] }}</p>
   <h1 class="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-brand-navy">{{ __('rsvp.title') }}</h1>
   <p class="mt-2 text-sm text-slate-600">
     {{ $short ? __('rsvp.intro_short') : __('rsvp.intro') }}

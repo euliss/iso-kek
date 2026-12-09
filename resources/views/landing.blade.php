@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Indonesia SEZ Business Forum 2026</title>
-  <meta name="description" content="Indonesia SEZ Business Forum 2026: Unlocking Economic Value, Accelerating Investment &amp; Strengthening Strategic Partnership. Senin, 21 Desember 2026, Hotel Borobudur Jakarta. Diselenggarakan Sekretariat Jenderal Dewan Nasional KEK.">
+  <title>Indonesia SEZ Outlook 2027</title>
+  <meta name="description" content="Indonesia SEZ Outlook 2027: Unlocking Economic Value, Accelerating Investment &amp; Strengthening Strategic Partnership. Senin, 21 Desember 2026, Hotel Borobudur Jakarta. Diselenggarakan Sekretariat Jenderal Dewan Nasional KEK.">
   @include('partials.share-meta')
   <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -76,7 +76,7 @@
       <a class="flex items-center gap-2 sm:gap-3 font-display shrink-0" href="#top">
         <img src="{{ asset('img/logo-denas-01-sm.png') }}" width="334" height="96" alt="Logo Dewan Nasional KEK" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
         <span class="h-7 w-px bg-slate-300" aria-hidden="true"></span>
-        <img src="{{ asset('img/logo-isbf-2026.png') }}" width="239" height="288" alt="Logo Indonesia SEZ Business Forum 2026" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
+        <img src="{{ asset('img/logo-isbf-2026.png') }}" width="239" height="288" alt="Logo Indonesia SEZ Outlook 2027" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
       </a>
 
       <nav class="flex items-center gap-4 sm:gap-6 text-xs font-semibold text-slate-600">
@@ -111,7 +111,7 @@
 
       <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
         <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-12">
-          <img src="{{ asset('img/logo-isbf-2026-white.png') }}" width="398" height="480" alt="Logo Indonesia SEZ Business Forum 2026" class="h-32 w-auto sm:h-40 lg:h-52 shrink-0 self-start lg:self-center" fetchpriority="high">
+          <img src="{{ asset('img/logo-isbf-2026-white.png') }}" width="398" height="480" alt="Logo Indonesia SEZ Outlook 2027" class="h-32 w-auto sm:h-40 lg:h-52 shrink-0 self-start lg:self-center" fetchpriority="high">
           <span class="hidden lg:block w-px self-stretch bg-white/80" aria-hidden="true"></span>
 
           <div class="min-w-0">
@@ -294,6 +294,7 @@
             <p class="mt-4 text-xs sm:text-sm leading-relaxed text-slate-600" data-i18n="sec3_desc">{{ $t('sec3_desc') }}</p>
           </div>
 
+          @if($agendaItems->isNotEmpty())
           <div class="bg-slate-50 rounded-2xl border border-slate-200 divide-y divide-slate-200 text-xs">
             @foreach($agendaItems as $agendaItem)
               @php $highlighted = $agendaItem->flag('highlighted'); @endphp
@@ -308,6 +309,7 @@
               </div>
             @endforeach
           </div>
+          @endif
         </div>
       </div>
     </section>

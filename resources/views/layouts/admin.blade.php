@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>@yield('title') – CMS Indonesia SEZ Business Forum 2026</title>
+    <title>@yield('title') – CMS Indonesia SEZ Outlook 2027</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,8 +20,8 @@
             <div class="flex items-center gap-3">
                 <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-01-sm.png" width="334" height="96" alt="Dewan Nasional KEK">
                 <span class="h-7 w-px bg-white/60" aria-hidden="true"></span>
-                <img class="h-9 w-auto object-contain" src="/img/logo-isbf-2026-white.png" width="398" height="480" alt="Indonesia SEZ Business Forum 2026">
-                <span class="font-extrabold text-xs sm:text-sm tracking-tight uppercase">Indonesia SEZ Business Forum 2026 – CMS Panitia</span>
+                <img class="h-9 w-auto object-contain" src="/img/logo-isbf-2026-white.png" width="398" height="480" alt="Indonesia SEZ Outlook 2027">
+                <span class="font-extrabold text-xs sm:text-sm tracking-tight uppercase">Indonesia SEZ Outlook 2027 – CMS Panitia</span>
             </div>
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf

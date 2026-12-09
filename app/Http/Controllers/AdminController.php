@@ -43,7 +43,7 @@ class AdminController extends Controller
             $request->session()->regenerate();
             session(['admin_authenticated' => true]);
 
-            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang di CMS Indonesia SEZ Business Forum 2026');
+            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang di CMS Indonesia SEZ Outlook 2027');
         }
 
         return back()->with('error', 'Kata sandi salah. Silakan coba lagi.');
@@ -234,7 +234,7 @@ class AdminController extends Controller
 
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Data Peserta ISBF 2026');
+        $sheet->setTitle('Data Peserta ISO 2027');
 
         // Header Styling
         $headers = [

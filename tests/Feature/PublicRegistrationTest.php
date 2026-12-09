@@ -59,12 +59,12 @@ class PublicRegistrationTest extends TestCase
     public function test_landing_uses_business_forum_name_logo_and_favicon(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('<title>Indonesia SEZ Business Forum 2026</title>', false)
+            ->assertSee('<title>Indonesia SEZ Outlook 2027</title>', false)
             ->assertSee('INDONESIA SEZ BUSINESS FORUM')
             ->assertSee('Unlocking Economic Value, Accelerating Investment')
             ->assertSee('img/logo-isbf-2026-white.png', false)
             ->assertSee('/favicon.ico?v=isbf2026', false)
-            ->assertSee('<meta property="og:title" content="Indonesia SEZ Business Forum 2026">', false)
+            ->assertSee('<meta property="og:title" content="Indonesia SEZ Outlook 2027">', false)
             ->assertSee('img/og-isbf-2026.jpg', false)
             ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
             ->assertDontSee('Outlook 2027')
@@ -76,7 +76,7 @@ class PublicRegistrationTest extends TestCase
             ->assertDontSee('Ministerial Perspectives on Investment, Economic Growth');
 
         $this->get('/daftar/investor')->assertOk()
-            ->assertSee('<meta property="og:title" content="Pendaftaran Investor · Indonesia SEZ Business Forum 2026">', false);
+            ->assertSee('<meta property="og:title" content="Pendaftaran Investor · Indonesia SEZ Outlook 2027">', false);
     }
 
     public function test_each_public_form_page_renders(): void
@@ -270,7 +270,7 @@ class PublicRegistrationTest extends TestCase
 
         $mail = new RegistrationReceived($registration);
 
-        $this->assertSame('[Indonesia SEZ Business Forum 2026] Registration Received, Pending Verification', $mail->envelope()->subject);
+        $this->assertSame('[Indonesia SEZ Outlook 2027] Registration Received, Pending Verification', $mail->envelope()->subject);
         $html = $mail->render();
         $this->assertStringContainsString('Dear Kenji Sato,', $html);
         $this->assertStringContainsString('being verified by the committee', $html);

@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Data acara & daftar pilihan form Indonesia SEZ Business Forum 2026
+| Data acara & daftar pilihan form Indonesia SEZ Outlook 2027
 |--------------------------------------------------------------------------
 |
 | Satu sumber untuk form publik, email konfirmasi, dan CMS admin.
@@ -13,11 +13,11 @@
 return [
 
     'event' => [
-        'name' => 'Indonesia SEZ Business Forum 2026',
+        'name' => 'Indonesia SEZ Outlook 2027',
         'date' => ['Senin, 21 Desember 2026', 'Monday, 21 December 2026'],
-        'time' => ['12.00 – 16.20 WIB', '12.00 – 16.20 WIB (UTC+7)'],
-        'venue' => 'Hotel Borobudur Jakarta',
-        'address' => 'Jl. Lapangan Banteng Selatan No.1, Pasar Baru, Sawah Besar, Jakarta Pusat',
+        'time' => ['09.00 WIB – selesai', '09.00 – end, Jakarta time (UTC+7)'],
+        'venue' => 'Hotel Borobudur Jakarta, Flores Ballroom',
+        'address' => 'Jl. Lapangan Banteng Selatan No. 1, Ps. Baru, Sawah Besar, Jakarta Pusat',
         'organizer' => ['Sekretariat Jenderal Dewan Nasional KEK', 'Secretariat General of the National Council for SEZs'],
         'contact_email' => 'businessforum@kek.go.id',
         'contact_phone' => '(021) 3912491',
