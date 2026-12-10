@@ -259,7 +259,7 @@ class AdminLandingTest extends TestCase
 
         $this->get('/')->assertOk()
             ->assertSee('Agenda Senin, 21 Desember 2026.')
-            ->assertDontSee('Discussion Panel 1');
+            ->assertDontSee('14.35 – 14.45');
     }
 
     public function test_rename_migration_updates_saved_content_and_archives_old_agenda(): void
