@@ -59,19 +59,22 @@ class AdminLandingTest extends TestCase
     public function test_landing_shows_initial_content_from_database(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('Opening Remarks dan Dua Sesi Investment Forum')
+            ->assertSee('Ministerial Remarks dan Dua Discussion Panel')
             ->assertSee('Airlangga Hartarto')
-            ->assertSee('KEK Industropolis Batang')
-            ->assertSee('Acara dimulai pukul 12.00 WIB dengan networking dan makan siang')
+            ->assertSee('Menteri Komunikasi dan Digital')
+            ->assertSee('Khoirunnurofik')
+            ->assertDontSee('KEK Sei Mangkei')
+            ->assertSee('Acara dimulai pukul 12.00 WIB dengan registrasi dan networking lunch')
+            ->assertSee('SEZ Business Pitching')
+            ->assertSee('17.10 – selesai')
+            ->assertSee('Bahasa pengantar acara adalah Bahasa Indonesia.')
             ->assertSee('Discussion Panel 1')
             ->assertSee('Beyond Investment: Measuring Economic Impact and Shaping the Future of SEZs')
             ->assertSee('Pendaftaran online dibuka sampai Rabu, 16 Desember 2026.')
             ->assertDontSee('Investment Forum Sesi 1 – Industrial Sector')
             ->assertSee('Flores Ballroom, Hotel Borobudur Jakarta.')
-            ->assertSee('Susunan narasumber masih bersifat tentatif dan dapat berubah.')
-            ->assertSee('Sesi 1: Industrial Sector')
-            ->assertSee('Building an Integrated Supply Chain Ecosystem in SEZs')
-            ->assertSee('Sesi 2: Emerging Growth Sectors')
+            ->assertSee('Strengthening Investment Certainty and Business Enabling Environment in SEZs')
+            ->assertDontSee('Sesi 1: Industrial Sector')
             ->assertDontSee('Enam Sesi Menteri')
             ->assertSee('Apa itu Indonesia SEZ Outlook 2027?')
             ->assertSee('youtube-nocookie.com/embed/yYtU1Z_wDhs', false);
@@ -101,7 +104,7 @@ class AdminLandingTest extends TestCase
         ]);
 
         $this->assertSame(0, LandingText::query()->count());
-        $this->get('/')->assertSee('Opening Remarks dan Dua Sesi Investment Forum');
+        $this->get('/')->assertSee('Ministerial Remarks dan Dua Discussion Panel');
     }
 
     public function test_texts_are_escaped_on_the_landing_page(): void
@@ -291,6 +294,28 @@ class AdminLandingTest extends TestCase
 
         $this->assertSame(count(config('landing.lists.agenda.defaults')), LandingItem::query()->ofList('agenda')->count());
         $this->assertStringContainsString('12.00 WIB', $faq->refresh()->text('answer'));
-        $this->get('/')->assertSee('Strategic Partnership Signing Ceremony')->assertSee('17.15 – selesai');
+        $this->get('/')->assertSee('Strategic Partnership Signing Ceremony')->assertSee('17.10 – selesai');
+    }
+
+    public function test_concept_v10_migration_replaces_previous_default_agenda_and_speakers_only(): void
+    {
+        LandingItem::query()->whereIn('list', ['agenda', 'speakers'])->delete();
+        $previousAgenda = ['Networking & Makan Siang', 'Laporan Kegiatan, Ministerial Remarks, dan Keynote Speech', 'Strategic Partnership Signing Ceremony',
+            'Media Doorstop', 'Discussion Panel 1', 'Discussion Panel 2', 'SEZ Promotion', 'Networking Session'];
+        foreach ($previousAgenda as $index => $title) {
+            LandingItem::query()->create(['list' => 'agenda', 'sort_order' => $index + 1, 'content' => [
+                'time' => ['id' => '12.00', 'en' => '12.00'], 'title' => ['id' => $title, 'en' => $title],
+            ]]);
+        }
+        LandingItem::query()->create(['list' => 'speakers', 'sort_order' => 1, 'content' => [
+            'section' => 'sesi1', 'badge' => ['id' => 'Pembicara', 'en' => 'Speaker'], 'name' => 'Pembicara pilihan panitia',
+            'role' => ['id' => 'KEK Sei Mangkei', 'en' => 'Sei Mangkei SEZ'],
+        ]]);
+
+        (require database_path('migrations/2026_12_10_100000_apply_event_concept_v10.php'))->up();
+
+        $this->assertSame(count(config('landing.lists.agenda.defaults')), LandingItem::query()->ofList('agenda')->count());
+        $this->assertSame(1, LandingItem::query()->ofList('speakers')->count());
+        $this->get('/')->assertSee('SEZ Business Pitching')->assertDontSee('SEZ Promotion')->assertSee('Pembicara pilihan panitia');
     }
 }

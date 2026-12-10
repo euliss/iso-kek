@@ -32,7 +32,7 @@ return [
     'venue' => 'Venue',
     'venue_online' => 'Online. The live stream link will be emailed ahead of the event.',
     'language' => 'Language',
-    'language_value' => 'English',
+    'language_value' => 'Bahasa Indonesia',
     'contact_line' => 'For questions about the event, please contact :email or :phone.',
     'closing' => 'Kind regards,',
     'signature' => 'Indonesia SEZ Outlook 2027 Organizing Committee',

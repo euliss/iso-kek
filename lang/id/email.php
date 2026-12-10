@@ -32,7 +32,7 @@ return [
     'venue' => 'Lokasi',
     'venue_online' => 'Daring (online). Tautan siaran langsung dikirim menjelang acara.',
     'language' => 'Bahasa',
-    'language_value' => 'Bahasa Inggris',
+    'language_value' => 'Bahasa Indonesia',
     'contact_line' => 'Pertanyaan seputar acara dapat disampaikan ke :email atau :phone.',
     'closing' => 'Hormat kami,',
     'signature' => 'Panitia Indonesia SEZ Outlook 2027',

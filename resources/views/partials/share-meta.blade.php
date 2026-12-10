@@ -1,7 +1,7 @@
 {{-- Pratinjau tautan (WhatsApp, Telegram, LinkedIn, X, Facebook) --}}
 @php
     $shareTitle = $shareTitle ?? config('forum.event.name');
-    $shareDescription = $shareDescription ?? 'Unlocking Economic Value, Accelerating Investment & Strengthening Strategic Partnership. Senin, 21 Desember 2026 · Hotel Borobudur Jakarta.';
+    $shareDescription = $shareDescription ?? 'Unlocking Economic Value, Accelerating Investment & Strengthening Strategic Partnerships. Senin, 21 Desember 2026 · Hotel Borobudur Jakarta.';
 @endphp
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ config('forum.event.name') }}">

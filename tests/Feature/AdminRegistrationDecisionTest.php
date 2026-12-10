@@ -118,7 +118,7 @@ class AdminRegistrationDecisionTest extends TestCase
         $this->assertStringNotContainsString('peserta daring', $html);
         $this->assertStringContainsString('Tunjukkan kode ini di meja registrasi', $html);
         $this->assertStringContainsString('Hotel Borobudur Jakarta', $html);
-        $this->assertStringContainsString('Bahasa Inggris', $html);
+        $this->assertStringContainsString('Bahasa Indonesia', $html);
     }
 
     public function test_online_approved_email_shows_online_venue_in_english(): void
