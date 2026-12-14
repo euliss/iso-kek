@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 // Microsite
 Route::get('/', [RegistrationController::class, 'index'])->name('landing');
+Route::get('/live', [RegistrationController::class, 'live'])->name('live');
 
 // Form publik: Investor, Media, Umum
 Route::get('/daftar/terima-kasih', [PublicRegistrationController::class, 'thanks'])->name('daftar.thanks');

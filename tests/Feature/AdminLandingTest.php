@@ -146,7 +146,29 @@ class AdminLandingTest extends TestCase
         $this->get('/')->assertSee('youtube-nocookie.com/embed/dQw4w9WgXcQ', false);
     }
 
-    public function test_admin_can_add_a_faq_and_required_fields_are_checked(): void
+    public function test_live_redirects_to_the_cms_link_or_the_landing_page(): void
+    {
+        $response = $this->get('/live')->assertRedirect(route('landing'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+
+        $this->asAdmin()->put(route('admin.landing.texts.update', 'live'), [
+            'texts' => ['live_url' => ['id' => 'bukan-link']],
+        ])->assertSessionHasErrors('texts.live_url.id');
+
+        $this->asAdmin()->put(route('admin.landing.texts.update', 'live'), [
+            'texts' => ['live_url' => ['id' => 'https://www.youtube.com/live/dQw4w9WgXcQ']],
+        ])->assertSessionHasNoErrors();
+
+        $this->get('/live')->assertRedirect('https://www.youtube.com/live/dQw4w9WgXcQ');
+
+        $this->asAdmin()->put(route('admin.landing.texts.update', 'live'), [
+            'texts' => ['live_url' => ['id' => '']],
+        ]);
+
+        $this->get('/live')->assertRedirect(route('landing'));
+    }
+
+        public function test_admin_can_add_a_faq_and_required_fields_are_checked(): void
     {
         $this->asAdmin()->post(route('admin.landing.items.store', 'faqs'), [
             'content' => ['question' => ['id' => '', 'en' => ''], 'answer' => ['id' => '', 'en' => '']],

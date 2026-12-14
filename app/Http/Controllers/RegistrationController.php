@@ -7,6 +7,7 @@ use App\Models\LandingItem;
 use App\Models\LandingText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 
 class RegistrationController extends Controller
 {
@@ -28,6 +29,19 @@ class RegistrationController extends Controller
             'youtubeId' => LandingText::youtubeId($texts['sec4_video']['id']),
             'registrationOpen' => AppSetting::registrationIsOpen(),
         ]);
+    }
+
+    /**
+     * iso.kek.go.id/live: arahkan ke link siaran langsung dari CMS, atau ke halaman depan bila belum diisi.
+     * Tidak di-cache browser/Cloudflare supaya link baru langsung berlaku.
+     */
+    public function live(): RedirectResponse
+    {
+        $url = LandingText::resolved()['live_url']['id'];
+
+        $response = filled($url) ? redirect()->away($url) : redirect()->route('landing');
+
+        return $response->header('Cache-Control', 'no-store, max-age=0');
     }
 
     /**

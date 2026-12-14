@@ -43,6 +43,7 @@ return [
         'faq' => 'Tanya jawab (judul section)',
         'contact' => 'Kontak panitia',
         'general' => 'Menu, top bar & footer',
+        'live' => 'Siaran langsung (/live)',
     ],
 
     'texts' => [
@@ -216,6 +217,11 @@ return [
         'footer_org' => ['group' => 'general', 'label' => 'Footer',
             'id' => 'Diselenggarakan oleh Sekretariat Jenderal Dewan Nasional KEK',
             'en' => 'Organized by the Secretariat General of the National Council for SEZs'],
+
+        // Siaran langsung: iso.kek.go.id/live diarahkan ke link ini
+        'live_url' => ['group' => 'live', 'label' => 'Link siaran langsung', 'type' => 'url', 'bilingual' => false,
+            'help' => 'Alamat iso.kek.go.id/live langsung membuka link ini (mis. link YouTube Live). Selama kosong, /live membuka halaman depan.',
+            'id' => ''],
     ],
 
     'lists' => [
