@@ -58,6 +58,8 @@ class AdminBrandImageTest extends TestCase
             ->assertSee('<link rel="icon" href="'.asset('storage/'.$paths['favicon']).'">', false)
             ->assertDontSee('img/logo-iso-2027.png', false);
         $this->get(route('daftar.show', 'umum'))->assertOk()->assertSee('storage/'.$paths['logo'], false);
+        $this->asAdmin()->get(route('admin.landing.edit'))->assertOk()->assertSee('storage/'.$paths['logo_white'], false);
+        $this->flushSession();
         $this->get(route('admin.login'))->assertOk()->assertSee('storage/'.$paths['logo_white'], false);
 
         $this->asAdmin()->delete(route('admin.landing.images.destroy', 'logo'))->assertRedirect();
