@@ -20,6 +20,10 @@ return new class extends Migration
     public function up(): void
     {
         foreach ($this->archives as $list => $archive) {
+            if ($this->alreadyMatchesDefaults($list)) {
+                continue;
+            }
+
             DB::table('landing_items')->where('list', $list)->update(['list' => $archive]);
 
             foreach (config("landing.lists.{$list}.defaults") as $index => $content) {
@@ -32,6 +36,18 @@ return new class extends Migration
                 ]);
             }
         }
+    }
+
+    /**
+     * Instalasi baru sudah berisi bawaan V12, jadi tidak perlu diarsipkan lalu diisi ulang.
+     */
+    private function alreadyMatchesDefaults(string $list): bool
+    {
+        $current = DB::table('landing_items')->where('list', $list)->orderBy('sort_order')->orderBy('id')->pluck('content')
+            ->map(fn (string $content): mixed => json_decode($content, true))
+            ->all();
+
+        return $current == config("landing.lists.{$list}.defaults");
     }
 
     public function down(): void
