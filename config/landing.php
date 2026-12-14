@@ -17,6 +17,21 @@
 
 return [
 
+    /*
+    | Gambar yang bisa diganti panitia di CMS (tab "Logo & gambar"). File bawaan ada di public/.
+    | Upload baru disimpan di storage/app/public/branding; menghapusnya kembali ke file bawaan.
+    */
+    'images' => [
+        'logo' => ['label' => 'Logo berwarna', 'help' => 'Dipakai di header putih halaman depan dan form. PNG transparan, latar putih tidak dianjurkan.',
+            'default' => 'img/logo-iso-2027.png', 'mimes' => 'png,webp', 'max_kb' => 2048, 'preview' => 'light'],
+        'logo_white' => ['label' => 'Logo putih', 'help' => 'Dipakai di atas banner biru (hero, header CMS, halaman login). PNG transparan berwarna putih.',
+            'default' => 'img/logo-iso-2027-white.png', 'mimes' => 'png,webp', 'max_kb' => 2048, 'preview' => 'dark'],
+        'banner' => ['label' => 'Banner / latar biru', 'help' => 'Latar hero halaman depan, section 25 KEK, header form, dan header CMS. Gambar lebar, minimal 1920 px.',
+            'default' => 'img/kv-bg-2027.jpg', 'mimes' => 'jpg,jpeg,png,webp', 'max_kb' => 4096, 'preview' => 'cover'],
+        'favicon' => ['label' => 'Favicon (ikon tab browser)', 'help' => 'Gambar persegi, minimal 180 × 180 px. Juga dipakai sebagai ikon saat situs disimpan ke layar HP.',
+            'default' => 'favicon.ico', 'mimes' => 'png,ico', 'max_kb' => 512, 'preview' => 'icon'],
+    ],
+
     'groups' => [
         'hero' => 'Hero & info singkat',
         'about' => 'Tentang acara',

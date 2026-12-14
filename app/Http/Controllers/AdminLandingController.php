@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppSetting;
 use App\Models\LandingItem;
 use App\Models\LandingText;
 use Closure;
@@ -11,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * CMS tampilan depan: teks per section, serta daftar narasumber, agenda, dan tanya jawab.
+ * CMS tampilan depan: teks per section, daftar narasumber, agenda, dan tanya jawab, serta logo, banner, dan favicon.
  * Perubahan langsung tampil di halaman publik setelah disimpan.
  */
 class AdminLandingController extends Controller
@@ -24,7 +25,7 @@ class AdminLandingController extends Controller
 
         $lists = config('landing.lists');
         $section = $request->query('bagian', 'teks');
-        $section = $section === 'teks' || array_key_exists($section, $lists) ? $section : 'teks';
+        $section = in_array($section, ['teks', 'gambar'], true) || array_key_exists($section, $lists) ? $section : 'teks';
 
         return view('admin.landing', [
             'section' => $section,
@@ -34,7 +35,38 @@ class AdminLandingController extends Controller
             'changedKeys' => LandingText::query()->pluck('key')->all(),
             'lists' => $lists,
             'items' => LandingItem::allLists(),
+            'images' => config('landing.images'),
         ]);
+    }
+
+    public function updateImage(Request $request, string $image): RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        $definition = config("landing.images.{$image}");
+
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'mimes:'.$definition['mimes'], 'max:'.$definition['max_kb']],
+        ], [], ['file' => $definition['label']]);
+
+        AppSetting::storeImage($image, $validated['file']);
+
+        return redirect()->to(route('admin.landing.edit', ['bagian' => 'gambar']).'#gambar-'.$image)
+            ->with('success', $definition['label'].' diganti dan sudah tampil di halaman depan.');
+    }
+
+    public function destroyImage(string $image): RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        AppSetting::removeImage($image);
+
+        return redirect()->to(route('admin.landing.edit', ['bagian' => 'gambar']).'#gambar-'.$image)
+            ->with('success', config("landing.images.{$image}.label").' kembali ke gambar bawaan.');
     }
 
     public function updateTexts(Request $request, string $group): RedirectResponse

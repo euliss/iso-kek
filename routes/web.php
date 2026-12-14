@@ -77,4 +77,6 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::delete('/tampilan/item/{item}', [AdminLandingController::class, 'destroyItem'])->name('landing.items.destroy');
     Route::post('/tampilan/daftar/{list}', [AdminLandingController::class, 'storeItem'])->whereIn('list', $landingLists)->name('landing.items.store');
     Route::post('/tampilan/daftar/{list}/reset', [AdminLandingController::class, 'resetList'])->whereIn('list', $landingLists)->name('landing.items.reset');
+    Route::post('/tampilan/gambar/{image}', [AdminLandingController::class, 'updateImage'])->whereIn('image', array_keys(config('landing.images')))->name('landing.images.update');
+    Route::delete('/tampilan/gambar/{image}', [AdminLandingController::class, 'destroyImage'])->whereIn('image', array_keys(config('landing.images')))->name('landing.images.destroy');
 });

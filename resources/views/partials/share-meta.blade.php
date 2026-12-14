@@ -9,11 +9,11 @@
 <meta property="og:description" content="{{ $shareDescription }}">
 <meta property="og:url" content="{{ url()->current() }}">
 <meta property="og:locale" content="{{ ($lang ?? 'id') === 'en' ? 'en_US' : 'id_ID' }}">
-<meta property="og:image" content="{{ asset('img/og-isbf-2026.jpg') }}">
+<meta property="og:image" content="{{ asset('img/og-iso-2027.jpg') }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{{ config('forum.event.name') }} – Jakarta, 21 Desember 2026">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $shareTitle }}">
 <meta name="twitter:description" content="{{ $shareDescription }}">
-<meta name="twitter:image" content="{{ asset('img/og-isbf-2026.jpg') }}">
+<meta name="twitter:image" content="{{ asset('img/og-iso-2027.jpg') }}">

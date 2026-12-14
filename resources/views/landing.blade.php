@@ -6,8 +6,8 @@
   <title>Indonesia SEZ Outlook 2027</title>
   <meta name="description" content="Indonesia SEZ Outlook 2027: Unlocking Economic Value, Accelerating Investment &amp; Strengthening Strategic Partnerships. Senin, 21 Desember 2026, Hotel Borobudur Jakarta. Diselenggarakan Sekretariat Jenderal Dewan Nasional KEK.">
   @include('partials.share-meta')
-  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" href="{{ \App\Models\AppSetting::imageUrl('favicon') }}">
+  <link rel="apple-touch-icon" href="{{ \App\Models\AppSetting::imageIsUploaded('favicon') ? \App\Models\AppSetting::imageUrl('favicon') : asset('apple-touch-icon.png') }}">
   <meta name="theme-color" content="#16256F">
   <link rel="preconnect" href="https://upload.wikimedia.org">
 
@@ -76,7 +76,7 @@
       <a class="flex items-center gap-2 sm:gap-3 font-display shrink-0" href="#top">
         <img src="{{ asset('img/logo-denas-01-sm.png') }}" width="334" height="96" alt="Logo Dewan Nasional KEK" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
         <span class="h-7 w-px bg-slate-300" aria-hidden="true"></span>
-        <img src="{{ asset('img/logo-isbf-2026.png') }}" width="239" height="288" alt="Logo Indonesia SEZ Outlook 2027" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
+        <img src="{{ \App\Models\AppSetting::imageUrl('logo') }}" width="245" height="288" alt="Logo Indonesia SEZ Outlook 2027" class="h-8 sm:h-10 w-auto object-contain" fetchpriority="high">
       </a>
 
       <nav class="flex items-center gap-4 sm:gap-6 text-xs font-semibold text-slate-600">
@@ -106,12 +106,12 @@
   <main id="top">
     <!-- HERO: key visual resmi (latar gelombang biru) -->
     <section class="relative overflow-hidden bg-brand-kv text-white">
-      <div class="absolute inset-0 bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-cover bg-center" aria-hidden="true" style="background-image: url('{{ \App\Models\AppSetting::imageUrl('banner') }}')"></div>
       <div class="absolute inset-0 bg-gradient-to-b from-brand-kv/70 via-brand-kv/30 to-transparent" aria-hidden="true"></div>
 
       <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
         <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-12">
-          <img src="{{ asset('img/logo-isbf-2026-white.png') }}" width="398" height="480" alt="Logo Indonesia SEZ Outlook 2027" class="h-32 w-auto sm:h-40 lg:h-52 shrink-0 self-start lg:self-center" fetchpriority="high">
+          <img src="{{ \App\Models\AppSetting::imageUrl('logo_white') }}" width="409" height="480" alt="Logo Indonesia SEZ Outlook 2027" class="h-32 w-auto sm:h-40 lg:h-52 shrink-0 self-start lg:self-center" fetchpriority="high">
           <span class="hidden lg:block w-px self-stretch bg-white/80" aria-hidden="true"></span>
 
           <div class="min-w-0">
@@ -315,7 +315,7 @@
     </section>
 
     <!-- SECTION 04: VIDEO TEASER & DIRECTORY (RICH COLOR) -->
-    <section class="relative py-16 sm:py-24 bg-brand-kv bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center text-white">
+    <section class="relative py-16 sm:py-24 bg-brand-kv bg-cover bg-center text-white" style="background-image: url('{{ \App\Models\AppSetting::imageUrl('banner') }}')">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>

@@ -6,16 +6,16 @@
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#16256F">
     <title>CMS Login – Indonesia SEZ Outlook 2027</title>
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" href="{{ \App\Models\AppSetting::imageUrl('favicon') }}">
+    <link rel="apple-touch-icon" href="{{ \App\Models\AppSetting::imageIsUploaded('favicon') ? \App\Models\AppSetting::imageUrl('favicon') : asset('apple-touch-icon.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 bg-[#16256F] bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center text-slate-800">
+<body class="min-h-screen flex items-center justify-center p-4 bg-[#16256F] bg-cover bg-center text-slate-800" style="background-image: url('{{ \App\Models\AppSetting::imageUrl('banner') }}')">
     <main class="w-full max-w-md">
         <div class="flex items-center justify-center gap-5 mb-8 text-white">
-            <img class="h-24 w-auto" src="/img/logo-isbf-2026-white.png" width="398" height="480" alt="Indonesia SEZ Outlook 2027">
+            <img class="h-24 w-auto" src="{{ \App\Models\AppSetting::imageUrl('logo_white') }}" width="409" height="480" alt="Indonesia SEZ Outlook 2027">
             <span class="w-px self-stretch bg-white/70" aria-hidden="true"></span>
             <div>
                 <p class="text-xl font-extrabold leading-tight">INDONESIA SEZ<br>OUTLOOK 2027</p>

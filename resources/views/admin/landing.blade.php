@@ -5,7 +5,7 @@
 @section('content')
     @php
         $input = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#16256F] focus:outline-none';
-        $tabs = ['teks' => 'Teks per section'] + collect($lists)->map(fn ($list, $key) => $list['label'].' ('.$items[$key]->count().')')->all();
+        $tabs = ['teks' => 'Teks per section', 'gambar' => 'Logo & gambar'] + collect($lists)->map(fn ($list, $key) => $list['label'].' ('.$items[$key]->count().')')->all();
     @endphp
 
     <div class="flex flex-wrap items-end justify-between gap-4">
@@ -94,6 +94,65 @@
                 </form>
             </section>
         @endforeach
+    @elseif($section === 'gambar')
+        <p class="text-xs text-slate-500 max-w-3xl">Gambar baru langsung dipakai di halaman depan, form pendaftaran, dan CMS. Klik <b>Kembali ke bawaan</b> untuk memakai lagi gambar resmi bawaan aplikasi. Gambar untuk share link (WhatsApp, dll.) tidak ikut berubah.</p>
+
+        @if($errors->any())
+            <div role="alert" class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-xs">
+                @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+            </div>
+        @endif
+
+        <div class="grid gap-4 md:grid-cols-2">
+            @foreach($images as $imageKey => $image)
+                @php
+                    $uploaded = \App\Models\AppSetting::imageIsUploaded($imageKey);
+                    $previewBox = match ($image['preview']) {
+                        'dark' => 'bg-[#16256F] p-4',
+                        'cover' => 'bg-slate-100',
+                        'icon' => 'bg-slate-100 p-4',
+                        default => 'bg-white border border-slate-200 p-4',
+                    };
+                    $accept = collect(explode(',', $image['mimes']))->map(fn ($ext) => '.'.$ext)->implode(',');
+                @endphp
+                <section id="gambar-{{ $imageKey }}" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs scroll-mt-32 flex flex-col gap-4">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">
+                            {{ $image['label'] }}
+                            <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold {{ $uploaded ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600' }}">{{ $uploaded ? 'upload panitia' : 'bawaan' }}</span>
+                        </h2>
+                        <p class="mt-1 text-slate-500">{{ $image['help'] }}</p>
+                    </div>
+
+                    <div class="rounded-xl overflow-hidden flex items-center justify-center h-40 {{ $previewBox }}">
+                        @if($image['preview'] === 'cover')
+                            <img src="{{ \App\Models\AppSetting::imageUrl($imageKey) }}" alt="Pratinjau {{ strtolower($image['label']) }}" width="640" height="160" class="w-full h-full object-cover">
+                        @elseif($image['preview'] === 'icon')
+                            <img src="{{ \App\Models\AppSetting::imageUrl($imageKey) }}" alt="Pratinjau favicon" width="64" height="64" class="w-16 h-16 object-contain">
+                        @else
+                            <img src="{{ \App\Models\AppSetting::imageUrl($imageKey) }}" alt="Pratinjau {{ strtolower($image['label']) }}" width="120" height="140" class="h-full w-auto object-contain">
+                        @endif
+                    </div>
+
+                    <form method="POST" action="{{ route('admin.landing.images.update', $imageKey) }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
+                        @csrf
+                        <label class="block min-w-0 flex-1">
+                            <span class="block font-semibold text-slate-600 mb-1">Ganti gambar ({{ strtoupper(str_replace(',', '/', $image['mimes'])) }}, maks. {{ $image['max_kb'] >= 1024 ? ($image['max_kb'] / 1024).' MB' : $image['max_kb'].' KB' }})</span>
+                            <input type="file" name="file" required accept="{{ $accept }}" class="block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-2 file:text-white">
+                        </label>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#16256F] hover:bg-[#0E1A52] active:scale-[0.98] text-white font-bold transition">Simpan</button>
+                    </form>
+
+                    @if($uploaded)
+                        <form method="POST" action="{{ route('admin.landing.images.destroy', $imageKey) }}" onsubmit="return confirm('Hapus gambar upload dan kembali ke {{ strtolower($image['label']) }} bawaan?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-600 hover:border-rose-400 hover:text-rose-700">Kembali ke bawaan</button>
+                        </form>
+                    @endif
+                </section>
+            @endforeach
+        </div>
     @else
         @php
             $listKey = $section;

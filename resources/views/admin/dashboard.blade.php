@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CMS Dashboard – Indonesia SEZ Outlook 2027</title>
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=isbf2026">
+    <link rel="icon" href="{{ \App\Models\AppSetting::imageUrl('favicon') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
@@ -12,12 +12,12 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
     <!-- Top Admin Bar -->
-    <header class="bg-[#16256F] bg-[url('/img/kv-bg-2027.jpg')] bg-cover bg-center text-white sticky top-0 z-30 shadow-md">
+    <header class="bg-[#16256F] bg-cover bg-center text-white sticky top-0 z-30 shadow-md" style="background-image: url('{{ \App\Models\AppSetting::imageUrl('banner') }}')">
         <div class="px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <img class="h-8 w-auto object-contain brightness-0 invert" src="/img/logo-denas-01-sm.png" width="334" height="96" alt="Dewan Nasional KEK">
                 <span class="h-7 w-px bg-white/60" aria-hidden="true"></span>
-                <img class="h-9 w-auto object-contain" src="/img/logo-isbf-2026-white.png" width="398" height="480" alt="Indonesia SEZ Outlook 2027">
+                <img class="h-9 w-auto object-contain" src="{{ \App\Models\AppSetting::imageUrl('logo_white') }}" width="409" height="480" alt="Indonesia SEZ Outlook 2027">
                 <span class="font-extrabold text-xs sm:text-sm tracking-tight text-white uppercase">Indonesia SEZ Outlook 2027 – CMS Panitia</span>
             </div>
 
