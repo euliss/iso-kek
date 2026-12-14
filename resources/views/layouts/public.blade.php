@@ -35,7 +35,7 @@
 <body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-brand-blue [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-brand-blue">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-brand-blue focus:shadow-lg">{{ ($lang ?? 'id') === 'en' ? 'Skip to content' : 'Langsung ke konten' }}</a>
   <header class="bg-white border-b border-slate-200">
-    <div class="max-w-3xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
+    <div class="{{ ($wide ?? false) ? 'max-w-6xl' : 'max-w-3xl' }} mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
       <a href="{{ route('landing') }}" class="flex items-center gap-3">
         <img src="{{ asset('img/logo-denas-01-sm.png') }}" width="334" height="96" alt="Dewan Nasional KEK" class="h-8 w-auto">
         <span class="h-6 w-px bg-slate-300" aria-hidden="true"></span>
@@ -49,7 +49,7 @@
 
   {{-- Strip key visual resmi, sama dengan hero halaman depan --}}
   <div class="bg-brand-blue bg-cover bg-center text-white" style="background-image: url('{{ \App\Models\AppSetting::imageUrl('banner') }}')">
-    <div class="max-w-3xl mx-auto flex items-center gap-4 px-4 sm:px-6 py-5">
+    <div class="{{ ($wide ?? false) ? 'max-w-6xl' : 'max-w-3xl' }} mx-auto flex items-center gap-4 px-4 sm:px-6 py-5">
       <img src="{{ \App\Models\AppSetting::imageUrl('logo_white') }}" width="409" height="480" alt="" class="h-14 sm:h-16 w-auto shrink-0">
       <span class="w-px self-stretch bg-white/70" aria-hidden="true"></span>
       <div class="min-w-0">

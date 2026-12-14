@@ -8,6 +8,8 @@ use App\Models\LandingText;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class RegistrationController extends Controller
 {
@@ -32,16 +34,31 @@ class RegistrationController extends Controller
     }
 
     /**
-     * iso.kek.go.id/live: arahkan ke link siaran langsung dari CMS, atau ke halaman depan bila belum diisi.
+     * iso.kek.go.id/live: link YouTube dari CMS tampil di halaman sendiri (pemutar + susunan acara),
+     * link lain (mis. Zoom) langsung dibuka, dan selama kosong kembali ke halaman depan.
      * Tidak di-cache browser/Cloudflare supaya link baru langsung berlaku.
      */
-    public function live(): RedirectResponse
+    public function live(Request $request): Response|RedirectResponse
     {
         $url = LandingText::resolved()['live_url']['id'];
+        $youtubeId = filled($url) ? LandingText::youtubeId($url) : null;
 
-        $response = filled($url) ? redirect()->away($url) : redirect()->route('landing');
+        if ($youtubeId === null) {
+            $response = filled($url) ? redirect()->away($url) : redirect()->route('landing');
 
-        return $response->header('Cache-Control', 'no-store, max-age=0');
+            return $response->header('Cache-Control', 'no-store, max-age=0');
+        }
+
+        $lang = $request->query('lang') === 'en' ? 'en' : 'id';
+        app()->setLocale($lang);
+
+        return response()->view('live', [
+            'lang' => $lang,
+            'wide' => true,
+            'youtubeId' => $youtubeId,
+            'watchUrl' => $url,
+            'agendaItems' => LandingItem::query()->ofList('agenda')->get(),
+        ])->header('Cache-Control', 'no-store, max-age=0');
     }
 
     /**

@@ -220,7 +220,7 @@ return [
 
         // Siaran langsung: iso.kek.go.id/live diarahkan ke link ini
         'live_url' => ['group' => 'live', 'label' => 'Link siaran langsung', 'type' => 'url', 'bilingual' => false,
-            'help' => 'Alamat iso.kek.go.id/live langsung membuka link ini (mis. link YouTube Live). Selama kosong, /live membuka halaman depan.',
+            'help' => 'Link video YouTube Live (youtube.com/live/… atau watch?v=…) tampil langsung di iso.kek.go.id/live. Link lain (mis. Zoom) dibuka langsung. Selama kosong, /live membuka halaman depan.',
             'id' => ''],
     ],
 

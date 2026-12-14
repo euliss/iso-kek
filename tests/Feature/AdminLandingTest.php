@@ -146,7 +146,7 @@ class AdminLandingTest extends TestCase
         $this->get('/')->assertSee('youtube-nocookie.com/embed/dQw4w9WgXcQ', false);
     }
 
-    public function test_live_redirects_to_the_cms_link_or_the_landing_page(): void
+    public function test_live_redirects_to_the_landing_page_or_a_non_youtube_link(): void
     {
         $response = $this->get('/live')->assertRedirect(route('landing'));
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
@@ -156,10 +156,10 @@ class AdminLandingTest extends TestCase
         ])->assertSessionHasErrors('texts.live_url.id');
 
         $this->asAdmin()->put(route('admin.landing.texts.update', 'live'), [
-            'texts' => ['live_url' => ['id' => 'https://www.youtube.com/live/dQw4w9WgXcQ']],
+            'texts' => ['live_url' => ['id' => 'https://zoom.us/j/1234567890']],
         ])->assertSessionHasNoErrors();
 
-        $this->get('/live')->assertRedirect('https://www.youtube.com/live/dQw4w9WgXcQ');
+        $this->get('/live')->assertRedirect('https://zoom.us/j/1234567890');
 
         $this->asAdmin()->put(route('admin.landing.texts.update', 'live'), [
             'texts' => ['live_url' => ['id' => '']],
@@ -168,7 +168,25 @@ class AdminLandingTest extends TestCase
         $this->get('/live')->assertRedirect(route('landing'));
     }
 
-        public function test_admin_can_add_a_faq_and_required_fields_are_checked(): void
+    public function test_live_shows_youtube_player_with_fallback_link_and_agenda(): void
+    {
+        LandingText::store('live_url', 'https://www.youtube.com/live/dQw4w9WgXcQ', null);
+
+        $response = $this->get('/live')->assertOk()
+            ->assertSee('youtube.com/embed/dQw4w9WgXcQ', false)
+            ->assertSee('href="https://www.youtube.com/live/dQw4w9WgXcQ"', false)
+            ->assertSee('Tonton di YouTube')
+            ->assertSee('Susunan acara')
+            ->assertSee('Discussion Panel 1');
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+
+        $this->get('/live?lang=en')->assertOk()
+            ->assertSee('Watch on YouTube')
+            ->assertSee('Programme')
+            ->assertSee('Monday, 21 December 2026');
+    }
+
+    public function test_admin_can_add_a_faq_and_required_fields_are_checked(): void
     {
         $this->asAdmin()->post(route('admin.landing.items.store', 'faqs'), [
             'content' => ['question' => ['id' => '', 'en' => ''], 'answer' => ['id' => '', 'en' => '']],
