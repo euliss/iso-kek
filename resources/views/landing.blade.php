@@ -252,12 +252,16 @@
                     <p class="mt-1 text-sm sm:text-base italic text-slate-600" data-i18n="{{ $block['subtitle'] }}">{{ $t($block['subtitle']) }}</p>
                   </div>
                 @endif
+                @php
+                  /* Enam orang (5 pembicara + moderator) dibagi 3 + 3, selain itu maksimal 5 per baris. */
+                  $isSixPeople = $block['items']->count() === 6;
+                @endphp
                 <div class="flex flex-wrap justify-center gap-y-10">
                   @foreach($block['items'] as $speaker)
                     @php
                       $isModerator = $speaker->text('badge') === 'Moderator';
                     @endphp
-                    <article class="w-1/2 sm:w-1/3 lg:w-1/5 px-2 flex flex-col items-center text-center">
+                    <article @class(['w-1/2 sm:w-1/3 px-2 flex flex-col items-center text-center', 'lg:w-1/3 xl:w-1/6' => $isSixPeople, 'lg:w-1/5' => ! $isSixPeople])>
                       {{-- Foto bulat di atas, lalu nama dan jabatan --}}
                       @if($photo = $speaker->photoUrl())
                         <img src="{{ $photo }}" alt="{{ $speaker->text('name') }}" width="144" height="144" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover object-top bg-slate-100 ring-4 ring-white outline outline-2 outline-offset-2 outline-brand-kv/70 shadow-md">

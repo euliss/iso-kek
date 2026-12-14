@@ -62,11 +62,13 @@ class AdminLandingTest extends TestCase
             ->assertSee('Ministerial Remarks dan Dua Discussion Panel')
             ->assertSee('Airlangga Hartarto')
             ->assertSee('Menteri Komunikasi dan Digital')
-            ->assertSee('Khoirunnurofik')
+            ->assertSee('Khoirunurrofik, Ph.D.')
+            ->assertSee('Menteri Sekretaris Negara')
+            ->assertSee('Rizal Edwin Manansang')
             ->assertDontSee('KEK Sei Mangkei')
             ->assertSee('Acara dimulai pukul 12.00 WIB dengan registrasi dan networking lunch')
             ->assertSee('SEZ Business Pitching')
-            ->assertSee('17.10 – selesai')
+            ->assertSee('16.55 – selesai')
             ->assertSee('Bahasa pengantar acara adalah Bahasa Indonesia.')
             ->assertSee('Discussion Panel 1')
             ->assertSee('Beyond Investment: Measuring Economic Impact and Shaping the Future of SEZs')
@@ -259,7 +261,7 @@ class AdminLandingTest extends TestCase
 
         $this->get('/')->assertOk()
             ->assertSee('Agenda Senin, 21 Desember 2026.')
-            ->assertDontSee('14.35 – 14.45');
+            ->assertDontSee('14.25 – 14.35');
     }
 
     public function test_rename_migration_updates_saved_content_and_archives_old_agenda(): void
@@ -294,7 +296,7 @@ class AdminLandingTest extends TestCase
 
         $this->assertSame(count(config('landing.lists.agenda.defaults')), LandingItem::query()->ofList('agenda')->count());
         $this->assertStringContainsString('12.00 WIB', $faq->refresh()->text('answer'));
-        $this->get('/')->assertSee('Strategic Partnership Signing Ceremony')->assertSee('17.10 – selesai');
+        $this->get('/')->assertSee('Strategic Partnership Signing Ceremony')->assertSee('16.55 – selesai');
     }
 
     public function test_concept_v10_migration_replaces_previous_default_agenda_and_speakers_only(): void
@@ -317,5 +319,26 @@ class AdminLandingTest extends TestCase
         $this->assertSame(count(config('landing.lists.agenda.defaults')), LandingItem::query()->ofList('agenda')->count());
         $this->assertSame(1, LandingItem::query()->ofList('speakers')->count());
         $this->get('/')->assertSee('SEZ Business Pitching')->assertDontSee('SEZ Promotion')->assertSee('Pembicara pilihan panitia');
+    }
+
+    public function test_concept_v12_migration_archives_cms_edits_and_installs_new_line_up(): void
+    {
+        LandingItem::query()->create(['list' => 'speakers', 'sort_order' => 99, 'content' => [
+            'section' => 'sesi1', 'badge' => ['id' => 'KEK', 'en' => 'SEZ'], 'name' => 'Narasumber versi lama', 'role' => ['id' => 'Pembicara', 'en' => 'Speaker'],
+        ]]);
+        LandingItem::query()->create(['list' => 'agenda', 'sort_order' => 99, 'content' => [
+            'time' => ['id' => '17.15 – selesai', 'en' => '17.15 – end'], 'title' => ['id' => 'Agenda versi lama', 'en' => 'Old agenda'],
+        ]]);
+
+        (require database_path('migrations/2026_12_14_100000_apply_event_concept_v12.php'))->up();
+
+        $this->assertSame(count(config('landing.lists.speakers.defaults')), LandingItem::query()->ofList('speakers')->count());
+        $this->assertSame(count(config('landing.lists.agenda.defaults')), LandingItem::query()->ofList('agenda')->count());
+        $this->assertTrue(LandingItem::query()->where('list', 'speakers_arsip')->get()->contains(fn (LandingItem $item): bool => $item->text('name') === 'Narasumber versi lama'));
+        $this->get('/')->assertOk()
+            ->assertDontSee('Narasumber versi lama')
+            ->assertDontSee('Agenda versi lama')
+            ->assertSee('Ministerial Remarks: Menteri Sekretaris Negara')
+            ->assertSee('Customs Facilities and Investment Facilitation in SEZ');
     }
 }
