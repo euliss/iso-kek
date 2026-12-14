@@ -31,9 +31,12 @@ class InvitationResponseReceived extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: __("rsvp.email_subject.{$this->invitation->rsvp_status}", [], $this->invitation->emailLang()),
-        );
+        $status = $this->invitation->rsvp_status;
+        $key = $this->invitation->attendance_mode === 'daring' && $status !== 'tidak_hadir'
+            ? "rsvp.email_subject_online.{$status}"
+            : "rsvp.email_subject.{$status}";
+
+        return new Envelope(subject: __($key, [], $this->invitation->emailLang()));
     }
 
     public function content(): Content

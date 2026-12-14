@@ -30,7 +30,9 @@ class RepresentativeCurated extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __('rsvp.curated_subject', [], $this->invitation->emailLang()));
+        $key = $this->invitation->attendance_mode === 'daring' ? 'rsvp.curated_subject_online' : 'rsvp.curated_subject';
+
+        return new Envelope(subject: __($key, [], $this->invitation->emailLang()));
     }
 
     public function content(): Content

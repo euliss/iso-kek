@@ -71,13 +71,20 @@ return [
         'diwakilkan' => 'Panitia telah memverifikasi perwakilan :name, yaitu :rep (:rep_title). Perwakilan menerima email konfirmasi tersendiri.',
         'tidak_hadir' => 'Terima kasih atas tanggapan :name. Kami menghargai kabar yang Anda sampaikan dan berharap dapat bertemu pada kesempatan berikutnya.',
     ],
+    'email_subject_online' => [
+        'hadir' => '[Indonesia SEZ Outlook 2027] Konfirmasi Kehadiran Daring',
+        'diwakilkan' => '[Indonesia SEZ Outlook 2027] Data Perwakilan Diterima – Hadir Daring',
+    ],
+    'email_body_online_hadir' => 'Panitia telah memverifikasi konfirmasi kehadiran :name pada Indonesia SEZ Outlook 2027.',
     'email_materials' => 'Materi dan rekaman acara akan kami kirimkan setelah acara.',
     'curated_subject' => '[Indonesia SEZ Outlook 2027] Konfirmasi Kehadiran Perwakilan',
     'curated_body' => 'Panitia telah mengonfirmasi kehadiran Anda sebagai perwakilan :name pada Indonesia SEZ Outlook 2027.',
+    'curated_subject_online' => '[Indonesia SEZ Outlook 2027] Konfirmasi Kehadiran Daring Perwakilan',
     'curated_tier' => 'Kategori kehadiran',
 
     'change_answer' => 'Ubah jawaban',
     'received_subject' => '[Indonesia SEZ Outlook 2027] Konfirmasi Diterima, Menunggu Verifikasi',
     'received_body' => 'Terima kasih. Konfirmasi kehadiran untuk :name telah kami terima dan sedang diverifikasi panitia. Kami akan mengirim email konfirmasi setelah verifikasi selesai.',
-    'online_note' => 'Karena keterbatasan kapasitas ruangan, kehadiran dialihkan menjadi daring (online). Tautan siaran langsung akan kami kirim melalui email menjelang acara.',
+    'online_note' => 'Kehadiran Bapak/Ibu akan kami fasilitasi secara daring (online), sehingga tidak perlu datang ke lokasi acara. Siaran langsung dapat diikuti melalui tautan di bawah ini. Mohon maaf atas penyesuaian ini, dan kami menantikan partisipasi Bapak/Ibu.',
+    'online_note_represented' => 'Kehadiran :rep akan kami fasilitasi secara daring (online), sehingga tidak perlu datang ke lokasi acara. Siaran langsung dapat diikuti melalui tautan di bawah ini. Mohon maaf atas penyesuaian ini.',
 ];

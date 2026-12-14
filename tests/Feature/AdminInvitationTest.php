@@ -111,7 +111,13 @@ class AdminInvitationTest extends TestCase
         $this->assertSame('disetujui', $invitation->approval_status);
         $this->assertSame('daring', $invitation->attendance_mode);
         Mail::assertQueued(InvitationResponseReceived::class, 1);
-        $this->assertStringContainsString('dialihkan menjadi daring', (new InvitationResponseReceived($invitation))->render());
+        $mail = new InvitationResponseReceived($invitation);
+        $html = $mail->render();
+        $this->assertStringContainsString('akan kami fasilitasi secara daring', $html);
+        $this->assertStringContainsString(route('live'), $html);
+        $this->assertStringNotContainsString('Kami menantikan kehadiran', $html);
+        $this->assertStringNotContainsString('keterbatasan kapasitas', $html);
+        $this->assertStringContainsString('Daring', $mail->envelope()->subject);
 
         $this->asAdmin()->post(route('admin.invitations.decide', $invitation), [
             'decision' => 'online', 'category' => 'vvip', 'tier' => 'vvip',

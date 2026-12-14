@@ -117,6 +117,8 @@ class AdminRegistrationDecisionTest extends TestCase
         $this->assertStringContainsString('resmi terdaftar', $html);
         $this->assertStringNotContainsString('peserta daring', $html);
         $this->assertStringContainsString('Tunjukkan kode ini di meja registrasi', $html);
+        $this->assertStringNotContainsString(route('live'), $html);
+        $this->assertSame('[Indonesia SEZ Outlook 2027] Pendaftaran Disetujui', (new RegistrationApproved($registration))->envelope()->subject);
         $this->assertStringContainsString('Hotel Borobudur Jakarta', $html);
         $this->assertStringContainsString('Bahasa Indonesia', $html);
     }
@@ -128,7 +130,10 @@ class AdminRegistrationDecisionTest extends TestCase
 
         $html = (new RegistrationApproved($registration))->render();
 
-        $this->assertStringContainsString('Online. The live stream link', $html);
+        $this->assertStringContainsString('Online via live stream', $html);
+        $this->assertStringContainsString('unable to accommodate your in-person attendance', $html);
+        $this->assertStringContainsString(route('live'), $html);
+        $this->assertStringContainsString('Online Participant', (new RegistrationApproved($registration))->envelope()->subject);
         $this->assertStringNotContainsString('Hotel Borobudur Jakarta', $html);
         $this->assertStringNotContainsString('registration desk', $html);
         $this->assertStringContainsString('National Council for Special Economic Zones', $html);

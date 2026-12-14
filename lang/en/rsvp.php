@@ -71,13 +71,20 @@ return [
         'diwakilkan' => 'The committee has verified the representative for :name: :rep (:rep_title). The representative will receive a separate confirmation email.',
         'tidak_hadir' => 'Thank you for the response from :name. We appreciate you letting us know and hope to meet on a future occasion.',
     ],
+    'email_subject_online' => [
+        'hadir' => '[Indonesia SEZ Outlook 2027] Online Attendance Confirmed',
+        'diwakilkan' => '[Indonesia SEZ Outlook 2027] Representative Details Received – Online Attendance',
+    ],
+    'email_body_online_hadir' => 'The committee has verified the attendance confirmation for :name at Indonesia SEZ Outlook 2027.',
     'email_materials' => 'We will send the event materials and recording after the event.',
     'curated_subject' => '[Indonesia SEZ Outlook 2027] Representative Attendance Confirmed',
     'curated_body' => 'The committee has confirmed your attendance as the representative of :name at Indonesia SEZ Outlook 2027.',
+    'curated_subject_online' => '[Indonesia SEZ Outlook 2027] Representative Online Attendance Confirmed',
     'curated_tier' => 'Attendance category',
 
     'change_answer' => 'Change your answer',
     'received_subject' => '[Indonesia SEZ Outlook 2027] Confirmation Received, Pending Verification',
     'received_body' => 'Thank you. The attendance confirmation for :name has been received and is being verified by the committee. We will send a confirmation email once verification is complete.',
-    'online_note' => 'Due to limited venue capacity, attendance has been moved online. We will email the live stream link ahead of the event.',
+    'online_note' => 'Your participation will be facilitated online, so there is no need to come to the venue. You can follow the live stream at the link below. We apologise for this adjustment and look forward to your participation.',
+    'online_note_represented' => 'The participation of :rep will be facilitated online, so there is no need to come to the venue. The live stream can be followed at the link below. We apologise for this adjustment.',
 ];

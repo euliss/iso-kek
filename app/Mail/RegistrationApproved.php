@@ -30,7 +30,9 @@ class RegistrationApproved extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __('email.approved_subject', [], $this->registration->emailLang()));
+        $key = $this->registration->attendance_type === 'daring' ? 'email.approved_subject_online' : 'email.approved_subject';
+
+        return new Envelope(subject: __($key, [], $this->registration->emailLang()));
     }
 
     public function content(): Content
