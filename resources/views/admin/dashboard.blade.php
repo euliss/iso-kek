@@ -64,7 +64,7 @@
                 <span class="{{ $monitorToken ? 'text-emerald-700' : 'text-slate-500' }}">{{ $monitorToken ? 'aktif' : 'mati' }}</span>
             </summary>
             <div class="mt-3 space-y-3">
-                <p class="text-slate-600">Pemegang link bisa melihat semua pendaftar dan tamu undangan, termasuk email dan nomor HP, tetapi tidak bisa mengubah apa pun. Bagikan hanya ke orang yang berwenang. Jika link tersebar, klik <strong>Buat link baru</strong> atau <strong>Matikan</strong>.</p>
+                <p class="text-slate-600">Pemegang link bisa melihat semua pendaftar dan tamu undangan, dengan email dan nomor HP yang disamarkan (mis. bu***@gmail.com, +6281****890), tetapi tidak bisa mengubah apa pun. Bagikan hanya ke orang yang berwenang. Jika link tersebar, klik <strong>Buat link baru</strong> atau <strong>Matikan</strong>.</p>
                 @if($monitorToken)
                     <div class="flex flex-col sm:flex-row gap-2">
                         <label for="monitorLink" class="sr-only">Link pantau</label>

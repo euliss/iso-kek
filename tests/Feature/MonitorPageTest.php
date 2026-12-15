@@ -77,13 +77,15 @@ class MonitorPageTest extends TestCase
         Invitation::factory()->create(['full_name' => 'Tamu Belum Jawab', 'rsvp_status' => 'belum_menjawab']);
 
         $response = $this->get('/pantau/token-pantau-1234567890')->assertOk()
-            ->assertSee('Budi Investor')->assertSee('budi@example.com')->assertSee('Menunggu verifikasi')
+            ->assertSee('Budi Investor')->assertSee('bu***@example.com')->assertSee('+6281****890')->assertSee('Menunggu verifikasi')
             ->assertSee('Sari Daring')->assertSee('Daring')
             ->assertSee('Ibu Menteri Contoh')
-            ->assertSee('Wakil Contoh')->assertSee('wakil@example.com')
+            ->assertSee('Wakil Contoh')->assertSee('wa***@example.com')
             ->assertDontSee('Tamu Belum Jawab')
-            ->assertSee('href="mailto:budi@example.com"', false)
-            ->assertSee('href="tel:+6281234567890"', false)
+            ->assertDontSee('budi@example.com')
+            ->assertDontSee('wakil@example.com')
+            ->assertDontSee('+6281234567890')
+            ->assertDontSee('mailto:', false)
             ->assertSee('data-kategori="investor" data-status="menunggu"', false)
             ->assertSee('data-kategori="undangan" data-status="diwakilkan"', false)
             ->assertSee('data-hadir="daring"', false)
@@ -94,5 +96,15 @@ class MonitorPageTest extends TestCase
 
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
         $this->assertStringContainsString('noindex', (string) $response->headers->get('X-Robots-Tag'));
+    }
+
+    public function test_contact_masking_rules(): void
+    {
+        $this->assertSame('bu***@example.com', \App\Http\Controllers\MonitorController::maskEmail('budi@example.com'));
+        $this->assertSame('a***@kek.go.id', \App\Http\Controllers\MonitorController::maskEmail('ab@kek.go.id'));
+        $this->assertSame('', \App\Http\Controllers\MonitorController::maskEmail(null));
+        $this->assertSame('+6281****890', \App\Http\Controllers\MonitorController::maskPhone('+62 812-3456-7890'));
+        $this->assertSame('0812****890', \App\Http\Controllers\MonitorController::maskPhone('081234567890'));
+        $this->assertSame('', \App\Http\Controllers\MonitorController::maskPhone(''));
     }
 }

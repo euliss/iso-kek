@@ -30,8 +30,8 @@ class MonitorController extends Controller
             'category' => $registration->companionOf
                 ? 'Pendamping '.$registration->companionOf->attendeeName()
                 : $registration->typeLabel().($registration->isOnsite() ? ' · daftar di tempat' : ''),
-            'email' => $registration->email,
-            'phone' => $registration->phone,
+            'email' => self::maskEmail($registration->email),
+            'phone' => self::maskPhone($registration->phone),
             'contact_note' => null,
             'status' => $registration->status === 'approved' ? 'Disetujui' : 'Menunggu verifikasi',
             'status_tone' => $registration->status === 'approved' ? 'ok' : 'wait',
@@ -50,8 +50,8 @@ class MonitorController extends Controller
                 'organization' => $invitation->organization,
                 'job_title' => $represented ? (string) $invitation->rep_job_title : $invitation->job_title,
                 'category' => 'Undangan · '.$invitation->categoryLabel(),
-                'email' => $represented ? $invitation->rep_email : ($usesAide ? $invitation->aide_email : $invitation->email),
-                'phone' => $represented ? $invitation->rep_phone : ($usesAide ? $invitation->aide_phone : $invitation->phone),
+                'email' => self::maskEmail($represented ? $invitation->rep_email : ($usesAide ? $invitation->aide_email : $invitation->email)),
+                'phone' => self::maskPhone($represented ? $invitation->rep_phone : ($usesAide ? $invitation->aide_phone : $invitation->phone)),
                 'contact_note' => $usesAide && filled($invitation->aide_name) ? 'Ajudan: '.$invitation->aide_name : null,
                 'status' => $invitation->statusLabel().($waiting ? ' · menunggu verifikasi' : ''),
                 'status_tone' => match (true) {
@@ -87,5 +87,36 @@ class MonitorController extends Controller
             ->view('monitor', ['lang' => 'id', 'wide' => true, 'rows' => $rows, 'summary' => $summary])
             ->header('Cache-Control', 'no-store, private')
             ->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    /**
+     * Email disamarkan di server (alamat asli tidak pernah dikirim ke browser): budi@example.com → bu***@example.com.
+     * Domain tetap terlihat supaya instansi/penyedia email masih bisa dikenali.
+     */
+    public static function maskEmail(?string $email): string
+    {
+        if (blank($email) || ! str_contains($email, '@')) {
+            return '';
+        }
+
+        [$local, $domain] = explode('@', $email, 2);
+
+        return mb_substr($local, 0, mb_strlen($local) > 2 ? 2 : 1).'***@'.$domain;
+    }
+
+    /**
+     * Nomor HP disamarkan: +6281234567890 → +6281****890, 081234567890 → 0812****890.
+     */
+    public static function maskPhone(?string $phone): string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+
+        if ($digits === '') {
+            return '';
+        }
+
+        $prefix = str_starts_with(trim((string) $phone), '+') ? '+' : '';
+
+        return strlen($digits) <= 7 ? $prefix.'****' : $prefix.substr($digits, 0, 4).'****'.substr($digits, -3);
     }
 }

@@ -51,7 +51,7 @@
   </div>
 
   <p role="note" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-    Halaman ini memuat data pribadi (email dan nomor HP). Mohon tidak diteruskan ke pihak lain.
+    Email dan nomor HP disamarkan, tetapi halaman ini tetap memuat data peserta. Mohon tidak diteruskan ke pihak lain.
   </p>
 
   <dl class="mt-6 grid grid-cols-2 lg:grid-cols-5 gap-3">
@@ -74,8 +74,8 @@
   <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <h2 class="font-display text-lg font-extrabold text-brand-navy">Daftar peserta <span id="monitorCount" class="text-slate-400 font-semibold tabular-nums">({{ $rows->count() }})</span></h2>
     <div class="w-full sm:w-80">
-      <label for="monitorSearch" class="sr-only">Cari nama, instansi, atau email</label>
-      <input id="monitorSearch" type="search" placeholder="Cari nama, instansi, atau email…" autocomplete="off" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30">
+      <label for="monitorSearch" class="sr-only">Cari nama, instansi, atau jabatan</label>
+      <input id="monitorSearch" type="search" placeholder="Cari nama, instansi, atau jabatan…" autocomplete="off" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30">
     </div>
   </div>
 
@@ -106,7 +106,7 @@
   {{-- HP: satu kartu per orang --}}
   <ul class="mt-3 space-y-2 md:hidden">
     @forelse($rows as $row)
-      <li {!! $filterAttributes($row) !!} data-search="{{ \Illuminate\Support\Str::lower($row['name'].' '.$row['organization'].' '.$row['job_title'].' '.$row['email'].' '.$row['category']) }}" class="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+      <li {!! $filterAttributes($row) !!} data-search="{{ \Illuminate\Support\Str::lower($row['name'].' '.$row['organization'].' '.$row['job_title'].' '.$row['category']) }}" class="rounded-2xl border border-slate-200 bg-white px-4 py-3">
         <div class="flex items-start justify-between gap-2">
           <p class="font-bold text-slate-900 leading-snug">{{ $row['name'] }}</p>
           <span class="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold {{ $tones[$row['status_tone']] }}">{{ $row['status'] }}</span>
@@ -116,8 +116,8 @@
         @if($row['email'] || $row['phone'])
           <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-sm">
             @if($row['contact_note'])<span class="w-full text-xs text-slate-500">{{ $row['contact_note'] }}</span>@endif
-            @if($row['email'])<a href="mailto:{{ $row['email'] }}" class="break-all text-brand-blue">{{ $row['email'] }}</a>@endif
-            @if($row['phone'])<a href="tel:{{ preg_replace('/[^0-9+]/', '', $row['phone']) }}" class="tabular-nums text-brand-blue">{{ $row['phone'] }}</a>@endif
+            @if($row['email'])<span class="break-all text-slate-700">{{ $row['email'] }}</span>@endif
+            @if($row['phone'])<span class="tabular-nums text-slate-700">{{ $row['phone'] }}</span>@endif
           </div>
         @endif
       </li>
@@ -144,7 +144,7 @@
       </thead>
       <tbody class="divide-y divide-slate-100">
         @forelse($rows as $row)
-          <tr {!! $filterAttributes($row) !!} data-search="{{ \Illuminate\Support\Str::lower($row['name'].' '.$row['organization'].' '.$row['job_title'].' '.$row['email'].' '.$row['category']) }}" class="align-top">
+          <tr {!! $filterAttributes($row) !!} data-search="{{ \Illuminate\Support\Str::lower($row['name'].' '.$row['organization'].' '.$row['job_title'].' '.$row['category']) }}" class="align-top">
             <td class="px-4 py-3 font-semibold text-slate-900">{{ $row['name'] }}</td>
             <td class="px-4 py-3 text-slate-700">{{ $row['organization'] }}<span class="block text-xs text-slate-500">{{ $row['job_title'] }}</span></td>
             <td class="px-4 py-3 text-slate-700">{{ $row['category'] }}</td>
