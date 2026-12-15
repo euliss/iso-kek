@@ -38,6 +38,8 @@ class MonitorController extends Controller
             'mode' => $registration->status === 'approved' ? ($registration->attendance_type === 'daring' ? 'Daring' : 'Luring') : '–',
             'checked_in_at' => $registration->is_checked_in ? $registration->checked_in_at : null,
             'registered_at' => $registration->created_at,
+            'filter_category' => $registration->companionOf ? 'pendamping' : (string) $registration->type,
+            'filter_status' => $registration->status === 'approved' ? 'disetujui' : 'menunggu',
         ])->concat($answered->map(function (Invitation $invitation): array {
             $represented = $invitation->rsvp_status === 'diwakilkan' && $invitation->rep_name;
             $usesAide = ! $represented && blank($invitation->email) && blank($invitation->phone);
@@ -60,6 +62,8 @@ class MonitorController extends Controller
                 'mode' => $invitation->rsvp_status === 'tidak_hadir' ? '–' : ($invitation->attendance_mode === 'daring' ? 'Daring' : 'Luring'),
                 'checked_in_at' => $invitation->checked_in_at,
                 'registered_at' => $invitation->responded_at ?? $invitation->created_at,
+                'filter_category' => 'undangan',
+                'filter_status' => $waiting ? 'menunggu' : (string) $invitation->rsvp_status,
             ];
         }))->sortByDesc(fn (array $row) => $row['registered_at']?->getTimestamp() ?? 0)->values();
 

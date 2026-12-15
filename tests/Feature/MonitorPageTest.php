@@ -84,6 +84,12 @@ class MonitorPageTest extends TestCase
             ->assertDontSee('Tamu Belum Jawab')
             ->assertSee('href="mailto:budi@example.com"', false)
             ->assertSee('href="tel:+6281234567890"', false)
+            ->assertSee('data-kategori="investor" data-status="menunggu"', false)
+            ->assertSee('data-kategori="undangan" data-status="diwakilkan"', false)
+            ->assertSee('data-hadir="daring"', false)
+            ->assertSee('Hapus filter')
+            ->assertSee('Urutkan: Nama A–Z')
+            ->assertSee('data-nama="Budi Investor"', false)
             ->assertDontSee('<form', false);
 
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
