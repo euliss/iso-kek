@@ -54,6 +54,39 @@
             </div>
         </div>
 
+        <!-- Link pantau pendaftar (hanya lihat) untuk pimpinan / panitia lain -->
+        @php($monitorToken = \App\Models\AppSetting::monitorToken())
+        <details class="group rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs" @if(session('success') && str_contains((string) session('success'), 'Link pantau')) open @endif>
+            <summary class="cursor-pointer font-bold text-slate-700">
+                👁️ Link pantau untuk pimpinan (hanya lihat):
+                <span class="{{ $monitorToken ? 'text-emerald-700' : 'text-slate-500' }}">{{ $monitorToken ? 'aktif' : 'mati' }}</span>
+            </summary>
+            <div class="mt-3 space-y-3">
+                <p class="text-slate-600">Pemegang link bisa melihat semua pendaftar dan tamu undangan, termasuk email dan nomor HP, tetapi tidak bisa mengubah apa pun. Bagikan hanya ke orang yang berwenang. Jika link tersebar, klik <strong>Buat link baru</strong> atau <strong>Matikan</strong>.</p>
+                @if($monitorToken)
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <label for="monitorLink" class="sr-only">Link pantau</label>
+                        <input id="monitorLink" type="text" readonly value="{{ route('monitor', $monitorToken) }}" onclick="this.select()" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-[11px] text-slate-700">
+                        <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('monitorLink').value).then(() => { this.textContent = 'Tersalin ✓'; setTimeout(() => this.textContent = 'Salin link', 2000); })" class="rounded-xl bg-slate-800 px-4 py-2 font-bold text-white hover:bg-slate-700">Salin link</button>
+                        <a href="{{ route('monitor', $monitorToken) }}" target="_blank" rel="noopener" class="rounded-xl border border-slate-300 px-4 py-2 text-center font-bold text-slate-700 hover:bg-slate-50">Buka</a>
+                    </div>
+                @endif
+                <div class="flex flex-wrap gap-2">
+                    <form method="POST" action="{{ route('admin.monitor.link.store') }}" @if($monitorToken) onsubmit="return confirm('Buat link baru? Link lama yang sudah dibagikan tidak bisa dibuka lagi.')" @endif>
+                        @csrf
+                        <button type="submit" class="rounded-xl bg-blue-700 px-4 py-2 font-bold text-white hover:bg-blue-800">{{ $monitorToken ? 'Buat link baru' : 'Aktifkan link pantau' }}</button>
+                    </form>
+                    @if($monitorToken)
+                        <form method="POST" action="{{ route('admin.monitor.link.destroy') }}" onsubmit="return confirm('Matikan link pantau? Semua yang memegang link tidak bisa membukanya lagi.')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="rounded-xl border border-rose-300 px-4 py-2 font-bold text-rose-700 hover:bg-rose-50">Matikan</button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        </details>
+
         <!-- Metric KPI Cards Grid -->
         <div id="liveMetrics" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 tabular-nums">
             <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">

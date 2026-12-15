@@ -1,0 +1,92 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AppSetting;
+use App\Models\Invitation;
+use App\Models\Registration;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MonitorPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function asAdmin(): self
+    {
+        return $this->withSession(['admin_authenticated' => true]);
+    }
+
+    private function registration(array $attributes = []): Registration
+    {
+        return Registration::create(array_merge([
+            'reg_code' => Registration::generateRegCode('investor'),
+            'type' => 'investor',
+            'full_name' => 'Budi Investor',
+            'job_title' => 'Direktur',
+            'organization' => 'PT Contoh Modal',
+            'email' => 'budi@example.com',
+            'phone' => '+6281234567890',
+            'email_lang' => 'id',
+            'attendance_type' => 'luring',
+            'status' => 'under_review',
+        ], $attributes));
+    }
+
+    public function test_monitor_link_is_off_by_default_and_wrong_tokens_are_not_found(): void
+    {
+        $this->get('/pantau/apa-saja')->assertNotFound();
+
+        AppSetting::put(AppSetting::MONITOR_TOKEN, 'token-benar-1234567890');
+
+        $this->get('/pantau/token-salah')->assertNotFound();
+        $this->get('/pantau/token-benar-1234567890')->assertOk();
+    }
+
+    public function test_guest_cannot_manage_the_monitor_link(): void
+    {
+        $this->post(route('admin.monitor.link.store'))->assertRedirect(route('admin.login'));
+        $this->assertNull(AppSetting::monitorToken());
+    }
+
+    public function test_admin_can_enable_replace_and_disable_the_link(): void
+    {
+        $this->asAdmin()->post(route('admin.monitor.link.store'))->assertRedirect(route('admin.dashboard'));
+        $first = AppSetting::monitorToken();
+        $this->assertNotNull($first);
+        $this->asAdmin()->get(route('admin.dashboard'))->assertSee(route('monitor', $first));
+
+        $this->asAdmin()->post(route('admin.monitor.link.store'));
+        $second = AppSetting::monitorToken();
+        $this->assertNotSame($first, $second);
+        $this->get(route('monitor', $first))->assertNotFound();
+        $this->get(route('monitor', $second))->assertOk();
+
+        $this->asAdmin()->delete(route('admin.monitor.link.destroy'))->assertRedirect(route('admin.dashboard'));
+        $this->assertNull(AppSetting::monitorToken());
+        $this->get(route('monitor', $second))->assertNotFound();
+    }
+
+    public function test_page_lists_registrants_and_answered_invitations_read_only(): void
+    {
+        AppSetting::put(AppSetting::MONITOR_TOKEN, 'token-pantau-1234567890');
+        $this->registration();
+        $this->registration(['full_name' => 'Sari Daring', 'email' => 'sari@example.com', 'status' => 'approved', 'attendance_type' => 'daring']);
+        Invitation::factory()->approved()->create(['full_name' => 'Ibu Menteri Contoh', 'rsvp_status' => 'hadir', 'attendance_mode' => 'luring']);
+        Invitation::factory()->approved()->create(['full_name' => 'Bapak Diwakili', 'rsvp_status' => 'diwakilkan', 'rep_name' => 'Wakil Contoh', 'rep_email' => 'wakil@example.com']);
+        Invitation::factory()->create(['full_name' => 'Tamu Belum Jawab', 'rsvp_status' => 'belum_menjawab']);
+
+        $response = $this->get('/pantau/token-pantau-1234567890')->assertOk()
+            ->assertSee('Budi Investor')->assertSee('budi@example.com')->assertSee('Menunggu verifikasi')
+            ->assertSee('Sari Daring')->assertSee('Daring')
+            ->assertSee('Ibu Menteri Contoh')
+            ->assertSee('Wakil Contoh')->assertSee('wakil@example.com')
+            ->assertDontSee('Tamu Belum Jawab')
+            ->assertSee('href="mailto:budi@example.com"', false)
+            ->assertSee('href="tel:+6281234567890"', false)
+            ->assertDontSee('<form', false);
+
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('noindex', (string) $response->headers->get('X-Robots-Tag'));
+    }
+}

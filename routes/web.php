@@ -7,8 +7,10 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminInvitationController;
 use App\Http\Controllers\AdminLandingController;
 use App\Http\Controllers\AdminLiveUpdateController;
+use App\Http\Controllers\AdminMonitorLinkController;
 use App\Http\Controllers\AdminOnsiteRegistrationController;
 use App\Http\Controllers\InvitationRsvpController;
+use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\PublicRegistrationController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +18,7 @@ use Illuminate\Support\Facades\Route;
 // Microsite
 Route::get('/', [RegistrationController::class, 'index'])->name('landing');
 Route::get('/live', [RegistrationController::class, 'live'])->name('live');
+Route::get('/pantau/{token}', MonitorController::class)->middleware('throttle:60,1')->name('monitor');
 
 // Form publik: Investor, Media, Umum
 Route::get('/daftar/terima-kasih', [PublicRegistrationController::class, 'thanks'])->name('daftar.thanks');
@@ -41,6 +44,8 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::post('/registrations/{id}/check-in', [AdminController::class, 'toggleCheckIn'])->name('registrations.checkin');
     Route::delete('/registrations/{id}', [AdminController::class, 'destroy'])->name('registrations.destroy');
     Route::get('/export-excel', [AdminController::class, 'exportExcel'])->name('export.excel');
+    Route::post('/link-pantau', [AdminMonitorLinkController::class, 'store'])->name('monitor.link.store');
+    Route::delete('/link-pantau', [AdminMonitorLinkController::class, 'destroy'])->name('monitor.link.destroy');
 
     Route::get('/undangan', [AdminInvitationController::class, 'index'])->name('invitations.index');
     Route::get('/undangan/export', [AdminInvitationController::class, 'export'])->name('invitations.export');

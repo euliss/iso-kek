@@ -19,6 +19,11 @@ class AppSetting extends Model
 
     public const REGISTRATION_CLOSES_AT = 'registration_closes_at';
 
+    /**
+     * Token link pantau pendaftar (hanya lihat) untuk pimpinan/panitia lain. Kosong = link mati.
+     */
+    public const MONITOR_TOKEN = 'monitor_token';
+
     protected $primaryKey = 'key';
 
     public $incrementing = false;
@@ -35,6 +40,13 @@ class AppSetting extends Model
     public static function put(string $key, ?string $value): void
     {
         self::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+    }
+
+    public static function monitorToken(): ?string
+    {
+        $token = self::value(self::MONITOR_TOKEN);
+
+        return filled($token) ? $token : null;
     }
 
     /**
