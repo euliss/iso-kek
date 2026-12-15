@@ -6,6 +6,8 @@ use App\Models\AppSetting;
 use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * Halaman pantau pendaftar (hanya lihat) lewat link rahasia /pantau/{token} untuk pimpinan dan panitia lain.
@@ -67,16 +69,24 @@ class MonitorController extends Controller
             ];
         }))->sortByDesc(fn (array $row) => $row['registered_at']?->getTimestamp() ?? 0)->values();
 
-        $approved = $registrations->where('status', 'approved');
-        $attending = $answered->where('rsvp_status', '!=', 'tidak_hadir');
+        // Satu definisi untuk semua angka: "akan hadir" = pendaftar disetujui + tamu undangan terverifikasi yang hadir/diwakilkan
+        $active = $rows->whereIn('filter_status', ['disetujui', 'hadir', 'diwakilkan']);
+        $waiting = $rows->where('filter_status', 'menunggu');
 
         $summary = [
             'total' => $rows->count(),
-            'public' => $registrations->count(),
-            'waiting' => $registrations->where('status', 'under_review')->count(),
-            'offline' => $approved->where('attendance_type', '!=', 'daring')->count() + $attending->where('attendance_mode', '!=', 'daring')->count(),
-            'online' => $approved->where('attendance_type', 'daring')->count() + $attending->where('attendance_mode', 'daring')->count(),
+            'today' => $rows->filter(fn (array $row): bool => (bool) $row['registered_at']?->isToday())->count(),
+            'categories' => collect(['undangan' => 'Undangan', 'umum' => 'Umum', 'investor' => 'Investor', 'media' => 'Media', 'pendamping' => 'Pendamping'])
+                ->map(fn (string $label, string $key): array => ['label' => $label, 'count' => $rows->where('filter_category', $key)->count()])
+                ->reject(fn (array $category, string $key): bool => $key === 'pendamping' && $category['count'] === 0),
+            'waiting' => $waiting->count(),
+            'waiting_public' => $waiting->where('filter_category', '!=', 'undangan')->count(),
+            'waiting_invited' => $waiting->where('filter_category', 'undangan')->count(),
+            'active' => $active->count(),
+            'offline' => $active->where('mode', 'Luring')->count(),
+            'online' => $active->where('mode', 'Daring')->count(),
             'checked_in' => $rows->whereNotNull('checked_in_at')->count(),
+            'onsite' => $registrations->filter(fn (Registration $registration): bool => $registration->isOnsite())->count(),
             'inv_present' => $invitations->where('rsvp_status', 'hadir')->count(),
             'inv_represented' => $invitations->where('rsvp_status', 'diwakilkan')->count(),
             'inv_absent' => $invitations->where('rsvp_status', 'tidak_hadir')->count(),
@@ -84,9 +94,45 @@ class MonitorController extends Controller
         ];
 
         return response()
-            ->view('monitor', ['lang' => 'id', 'wide' => true, 'rows' => $rows, 'summary' => $summary])
+            ->view('monitor', ['lang' => 'id', 'wide' => true, 'rows' => $rows, 'summary' => $summary, 'trend' => self::trend($rows)])
             ->header('Cache-Control', 'no-store, private')
             ->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    /**
+     * Data grafik kumulatif dari jam daftar dan jam check-in:
+     * "Hari ini" per 30 menit sejak pukul 07.00 (atau 00.00 bila masih dini hari), "7 hari" per hari.
+     *
+     * @param  Collection<int, array<string, mixed>>  $rows
+     * @return array{day: array{labels: list<string>, registered: list<int>, checked_in: list<int>}, week: array{labels: list<string>, registered: list<int>, checked_in: list<int>}}
+     */
+    private static function trend(Collection $rows): array
+    {
+        $registered = $rows->map(fn (array $row): int => $row['registered_at']?->getTimestamp() ?? 0)->all();
+        $checkedIn = $rows->map(fn (array $row): ?int => $row['checked_in_at']?->getTimestamp())->filter()->all();
+        $upTo = fn (array $times, Carbon $moment): int => count(array_filter($times, fn (int $time): bool => $time <= $moment->getTimestamp()));
+
+        $now = now();
+        $start = $now->copy()->setTime(7, 0);
+        if ($now->lt($start)) {
+            $start = $now->copy()->startOfDay();
+        }
+
+        $moments = [];
+        for ($moment = $start->copy(); $moment->lt($now); $moment->addMinutes(30)) {
+            $moments[] = $moment->copy();
+        }
+        $moments[] = $now->copy();
+
+        $days = collect(range(6, 0))->map(fn (int $daysAgo): Carbon => $daysAgo === 0 ? $now->copy() : $now->copy()->subDays($daysAgo)->endOfDay())->all();
+
+        $series = fn (array $points, string $format): array => [
+            'labels' => array_map(fn (Carbon $point): string => $point->translatedFormat($format), $points),
+            'registered' => array_map(fn (Carbon $point): int => $upTo($registered, $point), $points),
+            'checked_in' => array_map(fn (Carbon $point): int => $upTo($checkedIn, $point), $points),
+        ];
+
+        return ['day' => $series($moments, 'H.i'), 'week' => $series($days, 'j M')];
     }
 
     /**

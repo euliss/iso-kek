@@ -92,7 +92,20 @@ class MonitorPageTest extends TestCase
             ->assertSee('Hapus filter')
             ->assertSee('Urutkan: Nama A–Z')
             ->assertSee('data-nama="Budi Investor"', false)
+            ->assertSee('Disetujui / akan hadir')
+            ->assertSee('data-card="kategori" data-card-value="undangan"', false)
+            ->assertSee('data-card="status" data-card-value="aktif"', false)
+            ->assertSee('id="monitorChart"', false)
             ->assertDontSee('<form', false);
+
+        $response->assertViewHas('summary', fn (array $summary): bool => $summary['total'] === 4
+            && $summary['waiting'] === 1
+            && $summary['active'] === 3
+            && $summary['offline'] === 2
+            && $summary['online'] === 1
+            && $summary['categories']['undangan']['count'] === 2
+            && ! $summary['categories']->has('pendamping'));
+        $response->assertViewHas('trend', fn (array $trend): bool => end($trend['day']['registered']) === 4 && count($trend['week']['labels']) === 7);
 
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
         $this->assertStringContainsString('noindex', (string) $response->headers->get('X-Robots-Tag'));
