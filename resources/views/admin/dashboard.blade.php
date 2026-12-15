@@ -55,7 +55,9 @@
         </div>
 
         <!-- Link pantau pendaftar (hanya lihat) untuk pimpinan / panitia lain -->
-        @php($monitorToken = \App\Models\AppSetting::monitorToken())
+        @php
+            $monitorToken = \App\Models\AppSetting::monitorToken();
+        @endphp
         <details class="group rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs" @if(session('success') && str_contains((string) session('success'), 'Link pantau')) open @endif>
             <summary class="cursor-pointer font-bold text-slate-700">
                 👁️ Link pantau untuk pimpinan (hanya lihat):
