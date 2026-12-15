@@ -24,6 +24,7 @@ class AdminLiveUpdateController extends Controller
             'registrations' => $this->fingerprint(Registration::query()),
             'invitations' => $this->fingerprint(Invitation::query()),
             'checkins' => self::checkInFingerprint(),
+            'overview' => self::overviewFingerprint(),
         ]);
     }
 
@@ -50,6 +51,23 @@ class AdminLiveUpdateController extends Controller
      *
      * @return array{count: int, version: string}
      */
+    /**
+     * Penanda halaman Dashboard: berubah bila ada pendaftar, jawaban undangan, persetujuan, atau check-in baru
+     * (check-in juga memperbarui updated_at).
+     *
+     * @return array{count: int, version: string}
+     */
+    public static function overviewFingerprint(): array
+    {
+        $registrations = self::fingerprint(Registration::query());
+        $invitations = self::fingerprint(Invitation::query());
+
+        return [
+            'count' => $registrations['count'] + $invitations['count'],
+            'version' => $registrations['version'].'#'.$invitations['version'],
+        ];
+    }
+
     public static function fingerprint(Builder $query): array
     {
         $row = $query->toBase()->selectRaw('COUNT(*) AS total, MAX(updated_at) AS latest, MAX(id) AS last_id')->first();

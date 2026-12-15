@@ -1,6 +1,6 @@
 {{--
     Pembaruan otomatis daftar admin tanpa refresh.
-    Variabel: $liveKey ('registrations' | 'invitations' | 'checkins'), $liveRegions (selector bagian yang diganti), $live (penanda awal dari controller).
+    Variabel: $liveKey ('registrations' | 'invitations' | 'checkins' | 'overview'), $liveRegions (selector bagian yang diganti), $live (penanda awal dari controller).
     Cara kerja: tiap 15 detik menanyakan penanda ke server. Bila berubah, halaman yang sama diambil ulang di belakang layar
     dan hanya bagian $liveRegions yang ditukar. Saat panitia sedang mengetik/klik di daftar, penukaran ditunda
     dan muncul tombol "Tampilkan" supaya baris tidak bergeser di bawah kursor.
@@ -18,7 +18,7 @@
         const REGIONS = @json($liveRegions);
         const POLL_EVERY = 15000;
         const IDLE_AFTER = 8000;
-        const NOUN = { invitations: 'isian tamu undangan', checkins: 'check-in', registrations: 'pendaftar' }[KEY] || 'data';
+        const NOUN = { invitations: 'isian tamu undangan', checkins: 'check-in', registrations: 'pendaftar', overview: 'data kehadiran' }[KEY] || 'data';
 
         let version = @json($live['version']);
         let count = @json($live['count']);

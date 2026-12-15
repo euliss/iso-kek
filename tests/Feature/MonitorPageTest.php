@@ -95,7 +95,7 @@ class MonitorPageTest extends TestCase
             ->assertSee('Disetujui / akan hadir')
             ->assertSee('data-card="kategori" data-card-value="undangan"', false)
             ->assertSee('data-card="status" data-card-value="aktif"', false)
-            ->assertSee('id="monitorChart"', false)
+            ->assertSee('data-attendance-chart', false)
             ->assertDontSee('<form', false);
 
         $response->assertViewHas('summary', fn (array $summary): bool => $summary['total'] === 4
@@ -113,11 +113,35 @@ class MonitorPageTest extends TestCase
 
     public function test_contact_masking_rules(): void
     {
-        $this->assertSame('bu***@example.com', \App\Http\Controllers\MonitorController::maskEmail('budi@example.com'));
-        $this->assertSame('a***@kek.go.id', \App\Http\Controllers\MonitorController::maskEmail('ab@kek.go.id'));
-        $this->assertSame('', \App\Http\Controllers\MonitorController::maskEmail(null));
-        $this->assertSame('+6281****890', \App\Http\Controllers\MonitorController::maskPhone('+62 812-3456-7890'));
-        $this->assertSame('0812****890', \App\Http\Controllers\MonitorController::maskPhone('081234567890'));
-        $this->assertSame('', \App\Http\Controllers\MonitorController::maskPhone(''));
+        $this->assertSame('bu***@example.com', \App\Support\AttendanceSummary::maskEmail('budi@example.com'));
+        $this->assertSame('a***@kek.go.id', \App\Support\AttendanceSummary::maskEmail('ab@kek.go.id'));
+        $this->assertSame('', \App\Support\AttendanceSummary::maskEmail(null));
+        $this->assertSame('+6281****890', \App\Support\AttendanceSummary::maskPhone('+62 812-3456-7890'));
+        $this->assertSame('0812****890', \App\Support\AttendanceSummary::maskPhone('081234567890'));
+        $this->assertSame('', \App\Support\AttendanceSummary::maskPhone(''));
+    }
+
+    public function test_cms_has_its_own_dashboard_page_and_peserta_page_is_unchanged(): void
+    {
+        $this->registration();
+        $this->registration(['full_name' => 'Sari Daring', 'email' => 'sari@example.com', 'status' => 'approved', 'attendance_type' => 'daring']);
+        Invitation::factory()->approved()->create(['full_name' => 'Ibu Menteri Contoh', 'rsvp_status' => 'hadir', 'attendance_mode' => 'luring']);
+
+        $this->get(route('admin.overview'))->assertRedirect(route('admin.login'));
+
+        $this->asAdmin()->get(route('admin.overview'))->assertOk()
+            ->assertSee('Dashboard kehadiran')
+            ->assertSee('Disetujui / akan hadir')
+            ->assertSee('href="'.route('admin.invitations.index').'"', false)
+            ->assertSee('href="'.e(route('admin.dashboard', ['status' => 'approved'])).'"', false)
+            ->assertSee('data-attendance-chart', false)
+            ->assertDontSee('data-card="kategori"', false)
+            ->assertViewHas('summary', fn (array $summary): bool => $summary['total'] === 3 && $summary['active'] === 2);
+
+        $this->asAdmin()->get(route('admin.dashboard'))->assertOk()
+            ->assertSee('href="'.route('admin.overview').'"', false)
+            ->assertDontSee('data-attendance-chart', false);
+
+        $this->asAdmin()->getJson(route('admin.live'))->assertOk()->assertJsonPath('overview.count', 3);
     }
 }

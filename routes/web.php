@@ -9,6 +9,7 @@ use App\Http\Controllers\AdminLandingController;
 use App\Http\Controllers\AdminLiveUpdateController;
 use App\Http\Controllers\AdminMonitorLinkController;
 use App\Http\Controllers\AdminOnsiteRegistrationController;
+use App\Http\Controllers\AdminOverviewController;
 use App\Http\Controllers\InvitationRsvpController;
 use App\Http\Controllers\MonitorController;
 use App\Http\Controllers\PublicRegistrationController;
@@ -39,6 +40,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
 
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/ringkasan', AdminOverviewController::class)->name('overview');
     Route::get('/pembaruan', AdminLiveUpdateController::class)->middleware('throttle:120,1')->name('live');
     Route::post('/registrations/keputusan', [AdminController::class, 'decide'])->name('registrations.decide');
     Route::post('/registrations/{id}/check-in', [AdminController::class, 'toggleCheckIn'])->name('registrations.checkin');
