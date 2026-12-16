@@ -144,4 +144,12 @@ class MonitorPageTest extends TestCase
 
         $this->asAdmin()->getJson(route('admin.live'))->assertOk()->assertJsonPath('overview.count', 3);
     }
+
+    public function test_login_opens_the_dashboard_first(): void
+    {
+        config(['app.admin_password' => 'rahasia-tes-123']);
+
+        $this->post(route('admin.login.submit'), ['password' => 'rahasia-tes-123'])->assertRedirect(route('admin.overview'));
+        $this->get(route('admin.login'))->assertRedirect(route('admin.overview'));
+    }
 }

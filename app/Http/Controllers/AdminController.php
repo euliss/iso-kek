@@ -24,7 +24,7 @@ class AdminController extends Controller
     public function showLogin()
     {
         if (session('admin_authenticated')) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('admin.overview');
         }
 
         return view('admin.login');
@@ -43,7 +43,8 @@ class AdminController extends Controller
             $request->session()->regenerate();
             session(['admin_authenticated' => true]);
 
-            return redirect()->route('admin.dashboard')->with('success', 'Selamat datang di CMS Indonesia SEZ Outlook 2027');
+            // Halaman pertama setelah login: Dashboard ringkasan kehadiran
+            return redirect()->route('admin.overview')->with('success', 'Selamat datang di CMS Indonesia SEZ Outlook 2027');
         }
 
         return back()->with('error', 'Kata sandi salah. Silakan coba lagi.');
