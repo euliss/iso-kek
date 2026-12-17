@@ -70,6 +70,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->middleware('operator.re
     Route::post('/operator/buat-sekaligus', [AdminOperatorController::class, 'generate'])->name('operators.generate');
     Route::post('/operator', [AdminOperatorController::class, 'store'])->name('operators.store');
     Route::post('/operator/{operator}/reset-sandi', [AdminOperatorController::class, 'resetPassword'])->name('operators.reset');
+    Route::post('/operator/{operator}/sandi', [AdminOperatorController::class, 'setPassword'])->name('operators.password');
     Route::post('/operator/{operator}/status', [AdminOperatorController::class, 'toggle'])->name('operators.toggle');
 
     Route::get('/blasting', [AdminBlastController::class, 'index'])->name('blasts.index');

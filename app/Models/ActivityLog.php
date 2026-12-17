@@ -19,6 +19,7 @@ class ActivityLog extends Model
         'undo_check_in' => 'Batal check-in',
         'onsite' => 'Daftar di tempat',
         'import' => 'Impor offline',
+        'set_password' => 'Ganti sandi',
     ];
 
     /**

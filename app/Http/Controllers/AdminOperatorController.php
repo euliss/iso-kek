@@ -80,9 +80,12 @@ class AdminOperatorController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:60'],
             'username' => ['required', 'string', 'max:30', 'regex:/^[a-z0-9._-]+$/', 'unique:operators,username'],
-        ], [], ['name' => 'Nama akun', 'username' => 'Nama pengguna']);
+            'password' => ['nullable', 'string', 'min:8', 'max:100'],
+        ], [], ['name' => 'Nama akun', 'username' => 'Nama pengguna', 'password' => 'Sandi']);
 
-        $password = Operator::generatePassword();
+        // Sandi boleh ditentukan admin; kosong = dibuatkan acak
+        $password = filled($validated['password'] ?? null) ? $validated['password'] : Operator::generatePassword();
+        unset($validated['password']);
         Operator::query()->create([...$validated, 'password' => $password]);
 
         return redirect()->route('admin.operators.index')
@@ -102,6 +105,26 @@ class AdminOperatorController extends Controller
         return redirect()->route('admin.operators.index')
             ->with('success', "Sandi {$operator->name} direset. Sandi lama tidak berlaku lagi.")
             ->with('credentials', [['name' => $operator->name, 'username' => $operator->username, 'password' => $password]]);
+    }
+
+    /**
+     * Admin menentukan sendiri sandi baru untuk satu akun operator.
+     */
+    public function setPassword(Request $request, Operator $operator): RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        $validated = $request->validateWithBag("password{$operator->id}", [
+            'password' => ['required', 'string', 'min:8', 'max:100'],
+        ], [], ['password' => 'Sandi baru']);
+
+        $operator->update(['password' => $validated['password']]);
+        ActivityLog::record('set_password', "Sandi {$operator->name} diganti oleh admin", $operator);
+
+        return redirect()->route('admin.operators.index')
+            ->with('success', "Sandi {$operator->name} sudah diganti. Sandi lama tidak berlaku lagi.");
     }
 
     public function toggle(Operator $operator): RedirectResponse

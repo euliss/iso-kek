@@ -173,4 +173,33 @@ class OperatorAccessTest extends TestCase
         $this->assertSame('Admin', $registration->fresh()->checked_in_by);
         $this->assertSame(1, ActivityLog::query()->where('actor', 'Admin')->count());
     }
+
+    public function test_admin_can_set_a_custom_password(): void
+    {
+        $operator = $this->operator();
+
+        $this->asAdmin()->post(route('admin.operators.password', $operator), ['password' => 'pendek'])
+            ->assertSessionHasErrorsIn("password{$operator->id}", 'password');
+        $this->assertNotNull(Operator::attempt('meja3', 'sandi-meja3'));
+
+        $this->asAdmin()->post(route('admin.operators.password', $operator), ['password' => 'borobudur2026'])
+            ->assertRedirect(route('admin.operators.index'))
+            ->assertSessionMissing('credentials');
+
+        $this->assertNull(Operator::attempt('meja3', 'sandi-meja3'));
+        $this->assertNotNull(Operator::attempt('meja3', 'borobudur2026'));
+        $this->assertDatabaseHas('activity_logs', ['actor' => 'Admin', 'action' => 'set_password']);
+
+        $this->asOperator($operator)->post(route('admin.operators.password', $operator), ['password' => 'operatorbebas1'])
+            ->assertRedirect(route('admin.checkin.index'));
+        $this->assertNull(Operator::attempt('meja3', 'operatorbebas1'));
+    }
+
+    public function test_new_account_can_use_a_password_chosen_by_admin(): void
+    {
+        $this->asAdmin()->post(route('admin.operators.store'), ['name' => 'Meja VIP', 'username' => 'mejavip', 'password' => 'tamuvip2026'])
+            ->assertSessionHas('credentials', fn (array $credentials): bool => $credentials[0]['password'] === 'tamuvip2026');
+
+        $this->assertNotNull(Operator::attempt('mejavip', 'tamuvip2026'));
+    }
 }

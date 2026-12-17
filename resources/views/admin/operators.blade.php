@@ -5,7 +5,7 @@
 @section('content')
     <div>
         <h1 class="text-lg font-extrabold text-slate-900">Akun operator hari H</h1>
-        <p class="mt-1 text-xs text-slate-500">Operator login dengan nama pengguna + sandi dan hanya bisa membuka Check-in dan Daftar di Tempat. Setiap check-in dan pendaftaran di tempat tercatat atas nama akunnya.</p>
+        <p class="mt-1 text-xs text-slate-500">Sandi bisa ditentukan sendiri lewat <strong>Ubah sandi</strong>, atau dibuatkan acak lewat <strong>Sandi acak</strong>. Operator login dengan nama pengguna + sandi dan hanya bisa membuka Check-in dan Daftar di Tempat. Setiap check-in dan pendaftaran di tempat tercatat atas nama akunnya.</p>
     </div>
 
     @if(session('credentials'))
@@ -66,10 +66,20 @@
                                 <td class="px-3 py-2.5 tabular-nums text-slate-600">{{ $operator->last_login_at?->translatedFormat('j M, H.i') ?? '–' }}</td>
                                 <td class="px-3 py-2.5 text-right tabular-nums font-bold">{{ $checkIns[$operator->name] ?? 0 }}</td>
                                 <td class="px-3 py-2.5">
-                                    <div class="flex justify-end gap-2">
-                                        <form method="POST" action="{{ route('admin.operators.reset', $operator) }}" onsubmit="return confirm('Reset sandi {{ $operator->name }}? Sandi lama langsung tidak berlaku.')">
+                                    <div class="flex flex-wrap justify-end gap-2">
+                                        <details class="relative" @if($errors->{"password{$operator->id}"}->any()) open @endif>
+                                            <summary class="cursor-pointer list-none rounded-lg border border-slate-300 px-3 py-1.5 font-bold text-slate-700 hover:bg-slate-50">Ubah sandi</summary>
+                                            <form method="POST" action="{{ route('admin.operators.password', $operator) }}" class="absolute right-0 z-10 mt-1 w-64 space-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                                                @csrf
+                                                <label for="pw{{ $operator->id }}" class="block font-semibold text-slate-600">Sandi baru {{ $operator->name }} <span class="font-normal text-slate-500">(min. 8 karakter)</span></label>
+                                                <input id="pw{{ $operator->id }}" type="text" name="password" minlength="8" maxlength="100" required autocomplete="off" autocapitalize="none" spellcheck="false" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 font-mono text-sm">
+                                                @error('password', "password{$operator->id}")<p class="font-semibold text-rose-700">{{ $message }}</p>@enderror
+                                                <button type="submit" class="w-full rounded-lg bg-[#16256F] px-3 py-2 font-bold text-white hover:bg-[#0E1A52]">Simpan sandi</button>
+                                            </form>
+                                        </details>
+                                        <form method="POST" action="{{ route('admin.operators.reset', $operator) }}" onsubmit="return confirm('Buat sandi acak baru untuk {{ $operator->name }}? Sandi lama langsung tidak berlaku.')">
                                             @csrf
-                                            <button type="submit" class="rounded-lg border border-slate-300 px-3 py-1.5 font-bold text-slate-700 hover:bg-slate-50">Reset sandi</button>
+                                            <button type="submit" class="rounded-lg border border-slate-300 px-3 py-1.5 font-bold text-slate-700 hover:bg-slate-50">Sandi acak</button>
                                         </form>
                                         <form method="POST" action="{{ route('admin.operators.toggle', $operator) }}">
                                             @csrf
@@ -84,7 +94,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('admin.operators.store') }}" class="mt-5 grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <form method="POST" action="{{ route('admin.operators.store') }}" class="mt-5 grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
             @csrf
             <div>
                 <label for="opName" class="block font-semibold text-slate-600">Tambah akun lain: nama</label>
@@ -95,6 +105,11 @@
                 <label for="opUsername" class="block font-semibold text-slate-600">Nama pengguna (huruf kecil/angka)</label>
                 <input id="opUsername" name="username" value="{{ old('username') }}" placeholder="mis. mejavip" maxlength="30" required autocapitalize="none" spellcheck="false" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono">
                 @error('username')<p class="mt-1 font-semibold text-rose-700">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="opPassword" class="block font-semibold text-slate-600">Sandi <span class="font-normal text-slate-500">(kosongkan = acak)</span></label>
+                <input id="opPassword" type="text" name="password" minlength="8" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono">
+                @error('password')<p class="mt-1 font-semibold text-rose-700">{{ $message }}</p>@enderror
             </div>
             <button type="submit" class="rounded-xl border border-slate-300 px-4 py-2 font-bold text-slate-700 hover:bg-slate-50">Tambah</button>
         </form>
