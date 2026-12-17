@@ -157,6 +157,13 @@
               <span data-i18n="btn_register">{{ $t('btn_register') }}</span>
             </a>
           @endif
+          {{-- Tombol tambahan supaya Daftar dan Unduh foto tetap terjangkau (juga di HP) saat bukan tombol utama --}}
+          @if($registrationOpen && $primaryAction !== 'register')
+            <a class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="#register" data-i18n="btn_register">{{ $t('btn_register') }}</a>
+          @endif
+          @if($photosUrl && $primaryAction !== 'photos')
+            <a class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="{{ $photosUrl }}" target="_blank" rel="noopener" data-i18n="nav_photos">{{ $t('nav_photos') }}</a>
+          @endif
           <a class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="#agenda" data-i18n="btn_explore">{{ $t('btn_explore') }}</a>
         </div>
       </div>
