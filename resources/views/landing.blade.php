@@ -85,6 +85,12 @@
         <a class="hidden hover:text-brand-kv transition-colors md:block" href="#agenda" data-i18n="nav_agenda">{{ $t('nav_agenda') }}</a>
         <a class="hidden hover:text-brand-kv transition-colors md:block" href="#venue" data-i18n="nav_venue">{{ $t('nav_venue') }}</a>
         <a class="hidden hover:text-brand-kv transition-colors md:block" href="#faq" data-i18n="nav_faq">{{ $t('nav_faq') }}</a>
+        @if($liveVisible)
+          <a class="hidden md:inline-flex items-center gap-1.5 hover:text-brand-kv transition-colors" href="{{ route('live') }}"><span class="h-2 w-2 rounded-full bg-red-600 {{ $photosUrl ? '' : 'motion-safe:animate-pulse' }}" aria-hidden="true"></span><span data-i18n="{{ $photosUrl ? 'nav_recording' : 'nav_live' }}">{{ $t($photosUrl ? 'nav_recording' : 'nav_live') }}</span></a>
+        @endif
+        @if($photosUrl)
+          <a class="hidden hover:text-brand-kv transition-colors md:block" href="{{ $photosUrl }}" target="_blank" rel="noopener" data-i18n="nav_photos">{{ $t('nav_photos') }}</a>
+        @endif
 
         <!-- Bilingual Switcher -->
         <div class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-bold">
@@ -96,9 +102,22 @@
           </button>
         </div>
 
-        <a class="hidden sm:inline-flex items-center gap-2 rounded-xl bg-brand-kv px-4 py-2.5 font-bold text-white hover:bg-brand-kvdeep transition shadow-md shadow-blue-900/15" href="#register">
-          <span data-i18n="btn_register">{{ $t('btn_register') }}</span>
-        </a>
+        {{-- Tombol utama berganti sesuai tahap acara; untuk Live & Unduh foto juga tampil di HP --}}
+        @if($primaryAction === 'live')
+          <a class="inline-flex items-center gap-2 rounded-xl bg-red-600 px-3 sm:px-4 py-2.5 font-bold text-white hover:bg-red-700 transition shadow-md shadow-red-900/15" href="{{ route('live') }}">
+            <span class="h-2 w-2 rounded-full bg-white motion-safe:animate-pulse" aria-hidden="true"></span>
+            <span class="sm:hidden" data-i18n="nav_live">{{ $t('nav_live') }}</span>
+            <span class="hidden sm:inline" data-i18n="btn_watch_live">{{ $t('btn_watch_live') }}</span>
+          </a>
+        @elseif($primaryAction === 'photos')
+          <a class="inline-flex items-center gap-2 rounded-xl bg-brand-kv px-3 sm:px-4 py-2.5 font-bold text-white hover:bg-brand-kvdeep transition shadow-md shadow-blue-900/15" href="{{ $photosUrl }}" target="_blank" rel="noopener">
+            <span data-i18n="nav_photos">{{ $t('nav_photos') }}</span>
+          </a>
+        @else
+          <a class="hidden sm:inline-flex items-center gap-2 rounded-xl bg-brand-kv px-4 py-2.5 font-bold text-white hover:bg-brand-kvdeep transition shadow-md shadow-blue-900/15" href="#register">
+            <span data-i18n="btn_register">{{ $t('btn_register') }}</span>
+          </a>
+        @endif
       </nav>
     </div>
   </header>
@@ -124,9 +143,25 @@
         </div>
 
         <div class="mt-10 lg:mt-14 flex flex-wrap items-center gap-4">
-          <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
-            <span data-i18n="btn_register">{{ $t('btn_register') }}</span>
-          </a>
+          @if($primaryAction === 'live')
+            <a href="{{ route('live') }}" class="inline-flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
+              <span class="h-2.5 w-2.5 rounded-full bg-white motion-safe:animate-pulse" aria-hidden="true"></span>
+              <span data-i18n="btn_watch_live">{{ $t('btn_watch_live') }}</span>
+            </a>
+          @elseif($primaryAction === 'photos')
+            <a href="{{ $photosUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
+              <span data-i18n="nav_photos">{{ $t('nav_photos') }}</span>
+            </a>
+            @if($liveVisible)
+              <a href="{{ route('live') }}" class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition">
+                <span data-i18n="nav_recording">{{ $t('nav_recording') }}</span>
+              </a>
+            @endif
+          @else
+            <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
+              <span data-i18n="btn_register">{{ $t('btn_register') }}</span>
+            </a>
+          @endif
           <a class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition" href="#agenda" data-i18n="btn_explore">{{ $t('btn_explore') }}</a>
         </div>
       </div>

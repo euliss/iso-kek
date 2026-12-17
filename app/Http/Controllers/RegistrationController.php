@@ -21,6 +21,17 @@ class RegistrationController extends Controller
     {
         $texts = LandingText::resolved();
         $lists = LandingItem::allLists();
+        $registrationOpen = AppSetting::registrationIsOpen();
+
+        // Tahap acara untuk menu & tombol utama: Daftar → (pendaftaran tutup + link live ada) Live → (link foto ada) Unduh foto
+        $photosUrl = filled($texts['photos_url']['id']) ? $texts['photos_url']['id'] : null;
+        $liveVisible = ! $registrationOpen && filled($texts['live_url']['id']);
+        $primaryAction = match (true) {
+            $registrationOpen => 'register',
+            $photosUrl !== null => 'photos',
+            $liveVisible => 'live',
+            default => 'register',
+        };
 
         return view('landing', [
             'texts' => $texts,
@@ -29,7 +40,10 @@ class RegistrationController extends Controller
             'faqs' => $lists['faqs'],
             'translations' => $this->translations($texts, $lists),
             'youtubeId' => LandingText::youtubeId($texts['sec4_video']['id']),
-            'registrationOpen' => AppSetting::registrationIsOpen(),
+            'registrationOpen' => $registrationOpen,
+            'liveVisible' => $liveVisible,
+            'photosUrl' => $photosUrl,
+            'primaryAction' => $primaryAction,
         ]);
     }
 
