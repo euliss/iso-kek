@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Invitation;
 use App\Models\Registration;
 use Illuminate\Contracts\View\View;
@@ -78,8 +79,9 @@ class AdminCheckInController extends Controller
         }
 
         $person->forceFill($person instanceof Registration
-            ? ['is_checked_in' => true, 'checked_in_at' => now()]
-            : ['checked_in_at' => now()])->save();
+            ? ['is_checked_in' => true, 'checked_in_at' => now(), 'checked_in_by' => ActivityLog::actor()]
+            : ['checked_in_at' => now(), 'checked_in_by' => ActivityLog::actor()])->save();
+        ActivityLog::record('check_in', "Check-in {$name}", $person);
 
         return $this->respond($request, 'checked_in', "{$name} tercatat hadir pukul {$person->checked_in_at->format('H.i')}.");
     }
@@ -92,8 +94,9 @@ class AdminCheckInController extends Controller
 
         $person = $this->find($kind, $id);
         $person->forceFill($person instanceof Registration
-            ? ['is_checked_in' => false, 'checked_in_at' => null]
-            : ['checked_in_at' => null])->save();
+            ? ['is_checked_in' => false, 'checked_in_at' => null, 'checked_in_by' => null]
+            : ['checked_in_at' => null, 'checked_in_by' => null])->save();
+        ActivityLog::record('undo_check_in', 'Batal check-in '.($person instanceof Registration ? $person->full_name : $person->attendeeLabel()), $person);
 
         return $this->respond($request, 'undone', "Check-in {$this->arrivingName($person)} dibatalkan.");
     }
@@ -270,13 +273,14 @@ class AdminCheckInController extends Controller
             }
 
             $person->forceFill($person instanceof Registration
-                ? ['is_checked_in' => true, 'checked_in_at' => $checkedInAt]
-                : ['checked_in_at' => $checkedInAt])->save();
+                ? ['is_checked_in' => true, 'checked_in_at' => $checkedInAt, 'checked_in_by' => 'Impor offline']
+                : ['checked_in_at' => $checkedInAt, 'checked_in_by' => 'Impor offline'])->save();
             $added++;
         }
         fclose($handle);
 
         $message = "Impor selesai: {$added} check-in ditambahkan, {$kept} sudah tercatat sebelumnya.";
+        ActivityLog::record('import', $message);
         if ($skipped > 0) {
             $message .= " {$skipped} baris dilewati karena datanya tidak dikenali.";
         }
@@ -366,6 +370,7 @@ class AdminCheckInController extends Controller
             'companions' => 0,
             'extra' => null,
             'checkedInAt' => $registration->checked_in_at,
+            'checkedInBy' => $registration->checked_in_by,
             'warning' => match (true) {
                 $registration->status !== 'approved' => 'Belum diverifikasi panitia',
                 $isOnline => 'Terdaftar sebagai peserta daring',
@@ -403,6 +408,7 @@ class AdminCheckInController extends Controller
             'companions' => (int) $invitation->companions_count,
             'extra' => $invitation->companion ? "Pendamping: {$invitation->companion->full_name}" : null,
             'checkedInAt' => $invitation->checked_in_at,
+            'checkedInBy' => $invitation->checked_in_by,
             'warning' => match (true) {
                 ! $invitation->isApproved() => 'Belum diverifikasi panitia',
                 $invitation->rsvp_status === 'tidak_hadir' => 'Menjawab tidak hadir',

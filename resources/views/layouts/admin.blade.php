@@ -22,6 +22,9 @@
                 <span class="h-7 w-px bg-white/60" aria-hidden="true"></span>
                 <img class="h-9 w-auto object-contain" src="{{ \App\Models\AppSetting::imageUrl('logo_white') }}" width="409" height="480" alt="Indonesia SEZ Outlook 2027">
                 <span class="font-extrabold text-xs sm:text-sm tracking-tight uppercase">Indonesia SEZ Outlook 2027 – CMS Panitia</span>
+                @if(\App\Http\Middleware\RestrictOperator::isOperator())
+                    <span class="rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-900">Operator: {{ session('operator_name') }}</span>
+                @endif
             </div>
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf

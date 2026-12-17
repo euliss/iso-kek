@@ -42,7 +42,12 @@
             <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="password" class="block text-xs font-bold text-slate-600 mb-2">Kata sandi administrator</label>
+                    <label for="username" class="block text-xs font-bold text-slate-600 mb-2">Nama pengguna <span class="font-normal text-slate-500">(operator meja, mis. meja3; kosongkan untuk admin)</span></label>
+                    <input type="text" id="username" name="username" value="{{ old('username') }}" autocomplete="username" autocapitalize="none" spellcheck="false"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#16256F] focus:border-[#16256F] text-sm">
+                </div>
+                <div>
+                    <label for="password" class="block text-xs font-bold text-slate-600 mb-2">Kata sandi</label>
                     <input type="password" id="password" name="password" required autofocus autocomplete="current-password"
                         class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#16256F] focus:border-[#16256F] text-sm">
                 </div>

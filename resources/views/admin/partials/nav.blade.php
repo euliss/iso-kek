@@ -15,12 +15,21 @@
         'Hari H' => [
             ['admin.checkin.index', 'admin.checkin.*', 'Check-in', 'M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
             ['admin.onsite.create', 'admin.onsite.*', 'Daftar di Tempat', 'M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z'],
+            ['admin.operators.index', 'admin.operators.*', 'Akun Operator', 'M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z'],
         ],
         'Komunikasi & situs' => [
             ['admin.blasts.index', 'admin.blasts.*', 'Blasting & Log', 'M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5'],
             ['admin.landing.edit', 'admin.landing.*', 'Tampilan Depan', 'M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25'],
         ],
     ];
+
+    // Akun operator hari H hanya melihat menu yang boleh dibukanya (Check-in & Daftar di Tempat)
+    if (\App\Http\Middleware\RestrictOperator::isOperator()) {
+        $menuGroups = ['Hari H' => array_values(array_filter(
+            $menuGroups['Hari H'],
+            fn (array $item): bool => in_array($item[0], \App\Http\Middleware\RestrictOperator::ALLOWED_ROUTES, true),
+        ))];
+    }
 @endphp
 <nav aria-label="Menu CMS" class="bg-white border-b border-slate-200 lg:border-b-0 lg:border-r lg:w-60 lg:shrink-0 lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto">
     <div class="flex gap-1 overflow-x-auto px-4 sm:px-6 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-3 lg:py-4">

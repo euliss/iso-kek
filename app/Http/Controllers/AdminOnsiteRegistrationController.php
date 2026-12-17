@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\OnsiteRegistered;
+use App\Models\ActivityLog;
 use App\Models\AppSetting;
 use App\Models\Invitation;
 use App\Models\Registration;
@@ -91,8 +92,11 @@ class AdminOnsiteRegistrationController extends Controller
             'decided_at' => now(),
             'is_checked_in' => true,
             'checked_in_at' => now(),
+            'checked_in_by' => ActivityLog::actor(),
+            'registered_by' => ActivityLog::actor(),
             'admin_notes' => 'Didaftarkan di meja registrasi (on-site).',
         ]);
+        ActivityLog::record('onsite', "Daftar di tempat {$registration->full_name} ({$registration->reg_code}), {$registration->typeLabel()}", $registration);
 
         Mail::to($email)->queue(new OnsiteRegistered($registration));
 

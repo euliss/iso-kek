@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
             '2a06:98c0::/29', '2c0f:f248::/32',
         ]);
 
+        $middleware->alias(['operator.restrict' => \App\Http\Middleware\RestrictOperator::class]);
+
         $middleware->validateCsrfTokens(except: [
             'api/*',
         ]);

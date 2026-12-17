@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Mail\RegistrationApproved;
+use App\Models\ActivityLog;
+use App\Models\Operator;
 use App\Models\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +26,7 @@ class AdminController extends Controller
     public function showLogin()
     {
         if (session('admin_authenticated')) {
-            return redirect()->route('admin.overview');
+            return redirect()->route(session('admin_role') === 'operator' ? 'admin.checkin.index' : 'admin.overview');
         }
 
         return view('admin.login');
@@ -36,12 +38,35 @@ class AdminController extends Controller
     public function login(Request $request)
     {
         $password = (string) $request->input('password');
+        $username = trim((string) $request->input('username'));
+
+        // Nama pengguna diisi = akun operator hari H (hanya Check-in & Daftar di Tempat)
+        if ($username !== '') {
+            $operator = Operator::attempt($username, $password);
+            if (! $operator) {
+                return back()->withInput($request->only('username'))->with('error', 'Nama pengguna atau kata sandi operator salah, atau akun nonaktif.');
+            }
+
+            $request->session()->regenerate();
+            session([
+                'admin_authenticated' => true,
+                'admin_role' => 'operator',
+                'operator_id' => $operator->id,
+                'operator_name' => $operator->name,
+            ]);
+            $operator->forceFill(['last_login_at' => now()])->save();
+            ActivityLog::record('login', "{$operator->name} login");
+
+            return redirect()->route('admin.checkin.index')->with('success', "Masuk sebagai {$operator->name}. Semua check-in dan daftar di tempat tercatat atas nama akun ini.");
+        }
+
         $adminPassword = (string) config('app.admin_password');
 
         // Password diambil dari config (ADMIN_PASSWORD di .env), tanpa default
         if ($adminPassword !== '' && hash_equals($adminPassword, $password)) {
             $request->session()->regenerate();
-            session(['admin_authenticated' => true]);
+            session(['admin_authenticated' => true, 'admin_role' => 'admin']);
+            session()->forget(['operator_id', 'operator_name']);
 
             // Halaman pertama setelah login: Dashboard ringkasan kehadiran
             return redirect()->route('admin.overview')->with('success', 'Selamat datang di CMS Indonesia SEZ Outlook 2027');
@@ -55,7 +80,7 @@ class AdminController extends Controller
      */
     public function logout()
     {
-        session()->forget('admin_authenticated');
+        session()->forget(['admin_authenticated', 'admin_role', 'operator_id', 'operator_name']);
 
         return redirect()->route('admin.login')->with('info', 'Anda telah keluar dari CMS.');
     }
@@ -178,7 +203,13 @@ class AdminController extends Controller
         $registration = Registration::findOrFail($id);
         $registration->is_checked_in = ! $registration->is_checked_in;
         $registration->checked_in_at = $registration->is_checked_in ? now() : null;
+        $registration->checked_in_by = $registration->is_checked_in ? ActivityLog::actor() : null;
         $registration->save();
+        ActivityLog::record(
+            $registration->is_checked_in ? 'check_in' : 'undo_check_in',
+            ($registration->is_checked_in ? 'Check-in ' : 'Batal check-in ').$registration->full_name." ({$registration->reg_code}) dari halaman Peserta",
+            $registration,
+        );
 
         return response()->json([
             'success' => true,

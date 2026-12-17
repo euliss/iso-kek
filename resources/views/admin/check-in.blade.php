@@ -58,7 +58,7 @@
                                 </div>
                                 <div class="shrink-0 sm:text-right">
                                     @if($isCheckedIn)
-                                        <div class="text-sm font-bold text-emerald-700 tabular-nums">Sudah hadir · {{ $row['checkedInAt']->format('H.i') }}</div>
+                                        <div class="text-sm font-bold text-emerald-700 tabular-nums">Sudah hadir · {{ $row['checkedInAt']->format('H.i') }}@if($row['checkedInBy']) <span class="font-semibold text-slate-500">· oleh {{ $row['checkedInBy'] }}</span>@endif</div>
                                         <form method="POST" action="{{ route('admin.checkin.undo', [$row['kind'], $row['id']]) }}" data-checkin-form
                                               data-confirm="Batalkan check-in {{ $row['name'] }}?">
                                             @csrf
@@ -116,6 +116,7 @@
                                 </div>
                                 <div class="shrink-0 text-right">
                                     <div class="font-bold text-slate-700 tabular-nums">{{ $row['checkedInAt']->format('H.i') }}</div>
+                                    @if($row['checkedInBy'])<div class="text-[11px] text-slate-500">{{ $row['checkedInBy'] }}</div>@endif
                                     <form method="POST" action="{{ route('admin.checkin.undo', [$row['kind'], $row['id']]) }}" data-checkin-form
                                           data-confirm="Batalkan check-in {{ $row['name'] }}?">
                                         @csrf
@@ -132,9 +133,12 @@
                 <h2 id="checkinBackupHeading" class="text-sm font-extrabold text-slate-900">Cadangan bila internet bermasalah</h2>
                 <p class="mt-1 text-slate-600">Unduh keduanya sebelum acara mulai dan simpan di laptop meja registrasi.</p>
                 <div class="mt-3 grid gap-2">
-                    <a href="{{ route('admin.checkin.export') }}" class="block text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Export Excel (daftar cetak)</a>
+                    @unless(\App\Http\Middleware\RestrictOperator::isOperator())
+                        <a href="{{ route('admin.checkin.export') }}" class="block text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Export Excel (daftar cetak)</a>
+                    @endunless
                     <a href="{{ route('admin.checkin.offline') }}" class="block text-center px-3 py-2 rounded-xl bg-[#16256F] hover:bg-[#0f1a52] text-white font-bold">Unduh versi offline (.html)</a>
                 </div>
+                @unless(\App\Http\Middleware\RestrictOperator::isOperator())
                 <form method="POST" action="{{ route('admin.checkin.import') }}" enctype="multipart/form-data" class="mt-4 border-t border-slate-200 pt-3">
                     @csrf
                     <label for="offlineResult" class="block font-bold text-slate-800">Impor hasil offline (.csv)</label>
@@ -142,6 +146,7 @@
                     @error('file')<p class="mt-1 text-rose-700 font-semibold">{{ $message }}</p>@enderror
                     <button type="submit" class="mt-2 w-full px-3 py-2 rounded-xl border border-slate-300 font-bold hover:bg-slate-50">Impor hasil</button>
                 </form>
+                @endunless
             </section>
         </aside>
     </div>

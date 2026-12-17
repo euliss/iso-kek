@@ -8,7 +8,9 @@
             <a href="{{ route('admin.checkin.index') }}" class="text-xs font-bold text-[#16256F] underline">Kembali ke meja check-in</a>
             <h1 class="mt-2 text-lg font-extrabold text-slate-900">Daftar yang sudah hadir</h1>
         </div>
-        <a href="{{ route('admin.checkin.export') }}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Export Excel</a>
+        @unless(\App\Http\Middleware\RestrictOperator::isOperator())
+            <a href="{{ route('admin.checkin.export') }}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Export Excel</a>
+        @endunless
     </div>
 
     {{-- Ringkasan: angka besar + jumlah hadir per kelompok, sekaligus filter --}}
@@ -63,6 +65,7 @@
                             <th scope="col" class="py-2.5 px-4">Jabatan · Instansi</th>
                             <th scope="col" class="py-2.5 px-4">Kelompok</th>
                             <th scope="col" class="py-2.5 px-4">Kode</th>
+                            <th scope="col" class="py-2.5 px-4">Dicatat oleh</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -77,6 +80,7 @@
                                 <td data-l="Jabatan · Instansi" class="py-2.5 px-4 text-slate-600 break-words">{{ $row['detail'] }}</td>
                                 <td data-l="Kelompok" class="py-2.5 px-4 text-slate-700">{{ $row['group'] }}</td>
                                 <td data-l="Kode" class="py-2.5 px-4 font-mono text-[11px] text-slate-500" translate="no">{{ $row['code'] ?? '–' }}</td>
+                                <td data-l="Dicatat oleh" class="py-2.5 px-4 text-slate-600">{{ $row['checkedInBy'] ?? '–' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

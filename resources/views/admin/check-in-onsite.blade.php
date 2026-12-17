@@ -104,6 +104,9 @@
                 @endif
             </p>
             <p class="mt-1 text-slate-500">Berlaku untuk form Investor/Media/Umum, /und-vip, /und-tamu, dan link pendamping. Daftar di tempat, check-in, dan admin tetap berjalan.</p>
+            @if(\App\Http\Middleware\RestrictOperator::isOperator())
+                <p class="mt-3 text-slate-500">Buka/tutup pendaftaran online diatur oleh admin.</p>
+            @else
             <form method="POST" action="{{ route('admin.onsite.window') }}" class="mt-3 space-y-3">
                 @csrf
                 <fieldset>
@@ -125,6 +128,7 @@
                 </div>
                 <button type="submit" class="w-full px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold">Simpan pengaturan</button>
             </form>
+            @endif
         </section>
 
         <aside aria-labelledby="onsiteRecentHeading" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">

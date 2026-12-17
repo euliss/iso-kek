@@ -9,6 +9,7 @@ use App\Http\Controllers\AdminLandingController;
 use App\Http\Controllers\AdminLiveUpdateController;
 use App\Http\Controllers\AdminMonitorLinkController;
 use App\Http\Controllers\AdminOnsiteRegistrationController;
+use App\Http\Controllers\AdminOperatorController;
 use App\Http\Controllers\AdminOverviewController;
 use App\Http\Controllers\InvitationRsvpController;
 use App\Http\Controllers\MonitorController;
@@ -34,7 +35,7 @@ Route::post('/und-{link}', [InvitationRsvpController::class, 'store'])->whereIn(
 Route::get('/und-{link}/terima-kasih', [InvitationRsvpController::class, 'thanks'])->whereIn('link', $invitationLinks)->name('undangan.thanks');
 
 // CMS Admin Routes (alamat bisa diganti lewat ADMIN_PATH di .env, tidak ditautkan dari halaman publik)
-Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
+Route::prefix(config('app.admin_path'))->name('admin.')->middleware('operator.restrict')->group(function () {
     Route::get('/login', [AdminController::class, 'showLogin'])->name('login');
     Route::post('/login', [AdminController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
     Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
@@ -64,6 +65,12 @@ Route::prefix(config('app.admin_path'))->name('admin.')->group(function () {
     Route::post('/check-in/impor', [AdminCheckInController::class, 'import'])->middleware('throttle:10,1')->name('checkin.import');
     Route::post('/check-in/{kind}/{id}', [AdminCheckInController::class, 'checkIn'])->whereIn('kind', AdminCheckInController::KINDS)->whereNumber('id')->name('checkin.store');
     Route::post('/check-in/{kind}/{id}/batal', [AdminCheckInController::class, 'undo'])->whereIn('kind', AdminCheckInController::KINDS)->whereNumber('id')->name('checkin.undo');
+
+    Route::get('/operator', [AdminOperatorController::class, 'index'])->name('operators.index');
+    Route::post('/operator/buat-sekaligus', [AdminOperatorController::class, 'generate'])->name('operators.generate');
+    Route::post('/operator', [AdminOperatorController::class, 'store'])->name('operators.store');
+    Route::post('/operator/{operator}/reset-sandi', [AdminOperatorController::class, 'resetPassword'])->name('operators.reset');
+    Route::post('/operator/{operator}/status', [AdminOperatorController::class, 'toggle'])->name('operators.toggle');
 
     Route::get('/blasting', [AdminBlastController::class, 'index'])->name('blasts.index');
     Route::post('/blasting/pratinjau', [AdminBlastController::class, 'preview'])->middleware('throttle:60,1')->name('blasts.preview');
