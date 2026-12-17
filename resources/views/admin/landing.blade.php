@@ -77,7 +77,14 @@
                                 @endphp
                                 <label class="block">
                                     @if($langLabel)<span class="block text-[11px] font-semibold text-slate-500 mb-1">{{ $langLabel }}</span>@endif
-                                    @if($type === 'textarea')
+                                    @if($type === 'toggle')
+                                        {{-- Saklar: kotak tidak dicentang mengirim nilai kosong (= mati) --}}
+                                        <input type="hidden" name="{{ $name }}" value="">
+                                        <span class="inline-flex items-center gap-2 min-h-[44px]">
+                                            <input type="checkbox" name="{{ $name }}" value="1" @checked($value === '1') class="h-5 w-5 rounded border-slate-300 text-[#16256F] focus:ring-[#16256F]" aria-label="{{ $definition['label'] }}">
+                                            <span class="font-semibold text-slate-700">{{ $value === '1' ? 'Menyala' : 'Mati' }}</span>
+                                        </span>
+                                    @elseif($type === 'textarea')
                                         <textarea name="{{ $name }}" rows="3" maxlength="2000" class="{{ $input }}" @if(! $langLabel) aria-label="{{ $definition['label'] }}" @endif>{{ $value }}</textarea>
                                     @else
                                         <input type="{{ $inputType }}" name="{{ $name }}" value="{{ $value }}" maxlength="{{ $type === 'text' ? 2000 : 500 }}" autocomplete="off"

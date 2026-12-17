@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\AppSetting;
 use App\Models\LandingText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -11,42 +10,62 @@ class LandingPhaseTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_registration_phase_keeps_the_register_button_and_hides_live(): void
+    public function test_live_stays_hidden_until_the_cms_toggle_is_on(): void
     {
         LandingText::store('live_url', 'https://www.youtube.com/live/dQw4w9WgXcQ', null);
 
         $this->get('/')->assertOk()
             ->assertSee('data-i18n="btn_register"', false)
             ->assertDontSee('data-i18n="btn_watch_live"', false)
-            ->assertDontSee('data-i18n="nav_photos"', false);
+            ->assertDontSee('data-i18n="nav_live"', false);
     }
 
-    public function test_live_appears_when_registration_closes_and_a_live_link_exists(): void
+    public function test_toggle_without_a_live_link_shows_nothing(): void
     {
-        AppSetting::put(AppSetting::REGISTRATION_CLOSES_AT, now()->subMinute()->format('Y-m-d\\TH:i'));
+        LandingText::store('live_nav', '1', null);
 
-        // Tanpa link live: tetap tombol daftar seperti biasa
         $this->get('/')->assertOk()->assertDontSee('data-i18n="btn_watch_live"', false);
+    }
 
+    public function test_toggle_on_with_a_live_link_shows_the_live_menu_and_button(): void
+    {
         LandingText::store('live_url', 'https://www.youtube.com/live/dQw4w9WgXcQ', null);
+        LandingText::store('live_nav', '1', null);
 
         $this->get('/')->assertOk()
             ->assertSee('href="'.route('live').'"', false)
             ->assertSee('data-i18n="btn_watch_live"', false)
-            ->assertSee('data-i18n="nav_live"', false)
-            ->assertSee('Tonton siaran langsung');
+            ->assertSee('data-i18n="nav_live"', false);
     }
 
-    public function test_photos_link_becomes_the_main_action_and_live_turns_into_recording(): void
+    public function test_photos_link_becomes_the_main_action_and_live_keeps_its_name(): void
     {
-        AppSetting::put(AppSetting::REGISTRATION_OPEN, '0');
-        LandingText::store('live_url', 'https://www.youtube.com/live/dQw4w9WgXcQ', null);
         LandingText::store('photos_url', 'https://drive.google.com/drive/folders/contoh123', null);
 
         $this->get('/')->assertOk()
             ->assertSee('href="https://drive.google.com/drive/folders/contoh123"', false)
             ->assertSee('data-i18n="nav_photos"', false)
-            ->assertSee('data-i18n="nav_recording"', false)
-            ->assertDontSee('data-i18n="btn_watch_live"', false);
+            ->assertDontSee('data-i18n="btn_register"', false);
+
+        LandingText::store('live_url', 'https://www.youtube.com/live/dQw4w9WgXcQ', null);
+        LandingText::store('live_nav', '1', null);
+
+        $this->get('/')->assertOk()
+            ->assertSee('data-i18n="nav_live"', false)
+            ->assertSee('data-i18n="nav_photos"', false)
+            ->assertDontSee('nav_recording', false);
+    }
+
+    public function test_admin_can_switch_the_live_toggle_on_and_off(): void
+    {
+        $this->withSession(['admin_authenticated' => true])->put(route('admin.landing.texts.update', 'live'), [
+            'texts' => ['live_nav' => ['id' => '1']],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('1', LandingText::resolved()['live_nav']['id']);
+
+        $this->withSession(['admin_authenticated' => true])->put(route('admin.landing.texts.update', 'live'), [
+            'texts' => ['live_nav' => ['id' => '']],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('', LandingText::resolved()['live_nav']['id']);
     }
 }

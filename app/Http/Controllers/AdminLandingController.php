@@ -195,6 +195,7 @@ class AdminLandingController extends Controller
         return match ($definition['type'] ?? 'text') {
             'url' => ['nullable', 'url:http,https', 'max:500'],
             'email' => ['nullable', 'email', 'max:255'],
+            'toggle' => ['nullable', 'in:1'],
             'youtube' => ['nullable', 'string', 'max:500', function (string $attribute, mixed $value, Closure $fail) {
                 if (LandingText::youtubeId((string) $value) === null) {
                     $fail('Link video harus link YouTube, mis. https://www.youtube.com/watch?v=xxxxxxxxxxx.');

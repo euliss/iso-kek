@@ -23,13 +23,12 @@ class RegistrationController extends Controller
         $lists = LandingItem::allLists();
         $registrationOpen = AppSetting::registrationIsOpen();
 
-        // Tahap acara untuk menu & tombol utama: Daftar → (pendaftaran tutup + link live ada) Live → (link foto ada) Unduh foto
+        // Menu & tombol utama: Live diatur saklar di CMS (perlu link live), Unduh foto muncul begitu linknya diisi
         $photosUrl = filled($texts['photos_url']['id']) ? $texts['photos_url']['id'] : null;
-        $liveVisible = ! $registrationOpen && filled($texts['live_url']['id']);
+        $liveVisible = $texts['live_nav']['id'] === '1' && filled($texts['live_url']['id']);
         $primaryAction = match (true) {
-            $registrationOpen => 'register',
-            $photosUrl !== null => 'photos',
             $liveVisible => 'live',
+            $photosUrl !== null => 'photos',
             default => 'register',
         };
 

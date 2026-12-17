@@ -86,7 +86,7 @@
         <a class="hidden hover:text-brand-kv transition-colors md:block" href="#venue" data-i18n="nav_venue">{{ $t('nav_venue') }}</a>
         <a class="hidden hover:text-brand-kv transition-colors md:block" href="#faq" data-i18n="nav_faq">{{ $t('nav_faq') }}</a>
         @if($liveVisible)
-          <a class="hidden md:inline-flex items-center gap-1.5 hover:text-brand-kv transition-colors" href="{{ route('live') }}"><span class="h-2 w-2 rounded-full bg-red-600 {{ $photosUrl ? '' : 'motion-safe:animate-pulse' }}" aria-hidden="true"></span><span data-i18n="{{ $photosUrl ? 'nav_recording' : 'nav_live' }}">{{ $t($photosUrl ? 'nav_recording' : 'nav_live') }}</span></a>
+          <a class="hidden md:inline-flex items-center gap-1.5 hover:text-brand-kv transition-colors" href="{{ route('live') }}"><span class="h-2 w-2 rounded-full bg-red-600 motion-safe:animate-pulse" aria-hidden="true"></span><span data-i18n="nav_live">{{ $t('nav_live') }}</span></a>
         @endif
         @if($photosUrl)
           <a class="hidden hover:text-brand-kv transition-colors md:block" href="{{ $photosUrl }}" target="_blank" rel="noopener" data-i18n="nav_photos">{{ $t('nav_photos') }}</a>
@@ -152,11 +152,6 @@
             <a href="{{ $photosUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
               <span data-i18n="nav_photos">{{ $t('nav_photos') }}</span>
             </a>
-            @if($liveVisible)
-              <a href="{{ route('live') }}" class="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-bold px-5 py-3.5 text-xs sm:text-sm backdrop-blur-sm transition">
-                <span data-i18n="nav_recording">{{ $t('nav_recording') }}</span>
-              </a>
-            @endif
           @else
             <a href="#register" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-blue-50 active:scale-[0.98] text-brand-kv font-extrabold px-6 py-3.5 text-xs sm:text-sm shadow-lg shadow-black/20 transition">
               <span data-i18n="btn_register">{{ $t('btn_register') }}</span>

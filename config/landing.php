@@ -220,14 +220,16 @@ return [
 
         // Siaran langsung: iso.kek.go.id/live diarahkan ke link ini
         'live_url' => ['group' => 'live', 'label' => 'Link siaran langsung', 'type' => 'url', 'bilingual' => false,
-            'help' => 'Link video YouTube Live (youtube.com/live/… atau watch?v=…) tampil langsung di iso.kek.go.id/live. Link lain (mis. Zoom) dibuka langsung. Begitu pendaftaran online tutup, menu "Live" dan tombol "Tonton siaran langsung" otomatis muncul di halaman depan. Selama kosong, /live membuka halaman depan.',
+            'help' => 'Link video YouTube Live (youtube.com/live/… atau watch?v=…) tampil langsung di iso.kek.go.id/live. Link lain (mis. Zoom) dibuka langsung. Menu "Live" di halaman depan diatur lewat saklar di bawah. Selama kosong, /live membuka halaman depan.',
             'id' => ''],
         'photos_url' => ['group' => 'live', 'label' => 'Link unduh foto (folder Google Drive)', 'type' => 'url', 'bilingual' => false,
-            'help' => 'Isi setelah acara. Begitu diisi, menu "Unduh foto" muncul di halaman depan dan tombol utama berganti menjadi Unduh foto. Gunakan folder milik akun instansi dengan akses "Siapa saja yang memiliki link".',
+            'help' => 'Isi setelah acara. Begitu diisi, menu "Unduh foto" muncul di halaman depan dan tombol utama berganti menjadi Unduh foto (kecuali saklar Live sedang menyala). Gunakan folder milik akun instansi dengan akses "Siapa saja yang memiliki link".',
+            'id' => ''],
+        'live_nav' => ['group' => 'live', 'label' => 'Tampilkan menu Live di halaman depan', 'type' => 'toggle', 'bilingual' => false,
+            'help' => 'Nyalakan saat siaran dimulai, matikan setelah selesai. Menu "Live" dan tombol "Tonton siaran langsung" hanya tampil bila saklar ini menyala dan link siaran langsung sudah diisi.',
             'id' => ''],
         'nav_live' => ['group' => 'live', 'label' => 'Menu: live', 'id' => 'Live', 'en' => 'Live'],
         'btn_watch_live' => ['group' => 'live', 'label' => 'Tombol: tonton siaran langsung', 'id' => 'Tonton siaran langsung', 'en' => 'Watch the live stream'],
-        'nav_recording' => ['group' => 'live', 'label' => 'Menu: rekaman (setelah link foto diisi)', 'id' => 'Rekaman', 'en' => 'Recording'],
         'nav_photos' => ['group' => 'live', 'label' => 'Menu & tombol: unduh foto', 'id' => 'Unduh foto', 'en' => 'Download photos'],
     ],
 
