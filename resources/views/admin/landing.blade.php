@@ -169,7 +169,7 @@
         @endphp
 
         <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
-            <p class="text-slate-500">Urutan di sini = urutan di halaman depan. Pakai tombol ↑ ↓ untuk memindahkan.</p>
+            <p class="text-slate-500">Urutan di sini = urutan di halaman depan. Pakai tombol ↑ ↓ untuk memindahkan.@if($listKey === 'speaker_groups') Isi tiap bagian (foto/logo, nama, topik) diatur di tab Narasumber lewat pilihan "Tampil di bagian". Bagian yang belum ada isinya tidak tampil di halaman depan.@endif</p>
             <form method="POST" action="{{ route('admin.landing.items.reset', $listKey) }}" onsubmit="return confirm('Kembalikan daftar {{ $list['label'] }} ke isi awal? Semua perubahan, tambahan, dan foto upload di daftar ini akan hilang.')">
                 @csrf
                 <button type="submit" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-600 hover:border-rose-400 hover:text-rose-700">Kembalikan daftar ke isi awal</button>
@@ -181,7 +181,8 @@
             <article id="item-{{ $item->id }}" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs scroll-mt-32">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <h2 class="text-sm font-extrabold text-slate-900 min-w-0 break-words">
-                        <span class="text-slate-400 tabular-nums">{{ $loop->iteration }}.</span> {{ $item->text($titleField) }}@if($listKey === 'speakers' && filled($item->text('role')))<span class="font-normal text-slate-500"> · {{ $item->text('role') }}</span>@endif
+                        <span class="text-slate-400 tabular-nums">{{ $loop->iteration }}.</span> {{ filled($item->text($titleField)) ? $item->text($titleField) : '(tanpa judul)' }}@if($listKey === 'speaker_groups')<span class="font-normal text-slate-500"> · {{ trim((string) strtok($list['fields']['style']['options'][$item->text('style')] ?? '', '(')) }} · {{ $speakerCounts[$item->groupCode()] ?? 0 }} orang/logo</span>@endif
+                        @if($listKey === 'speakers' && filled($item->text('role')))<span class="font-normal text-slate-500"> · {{ $item->text('role') }}</span>@endif
                     </h2>
                     <div class="flex items-center gap-2">
                         @foreach(['up' => ['↑', 'Naikkan', $loop->first], 'down' => ['↓', 'Turunkan', $loop->last]] as $direction => [$arrow, $moveLabel, $disabled])
@@ -191,7 +192,7 @@
                                 <button type="submit" @disabled($disabled) aria-label="{{ $moveLabel }}" title="{{ $moveLabel }}" class="w-8 h-8 rounded-lg border border-slate-300 font-bold text-slate-700 hover:border-slate-500 disabled:opacity-30 disabled:cursor-not-allowed">{{ $arrow }}</button>
                             </form>
                         @endforeach
-                        <form method="POST" action="{{ route('admin.landing.items.destroy', $item) }}" onsubmit="return confirm('Hapus {{ $list['singular'] }} ini dari halaman depan?')">
+                        <form method="POST" action="{{ route('admin.landing.items.destroy', $item) }}" onsubmit="return confirm('Hapus {{ $list['singular'] }} ini dari halaman depan?{{ $listKey === 'speaker_groups' ? ' Narasumber di bagian ini tidak ikut terhapus, tapi pindah ke baris tanpa judul di bawah sampai dipindah ke bagian lain.' : '' }}')">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="px-3 h-8 rounded-lg border border-rose-200 text-rose-700 font-bold hover:bg-rose-50">Hapus</button>

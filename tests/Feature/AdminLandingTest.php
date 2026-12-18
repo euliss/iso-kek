@@ -84,7 +84,7 @@ class AdminLandingTest extends TestCase
 
     public function test_every_cms_tab_renders(): void
     {
-        foreach (['teks', 'speakers', 'agenda', 'faqs'] as $section) {
+        foreach (['teks', 'speakers', 'speaker_groups', 'agenda', 'faqs'] as $section) {
             $this->asAdmin()->get(route('admin.landing.edit', ['bagian' => $section]))->assertOk()->assertSee('Tampilan Depan');
         }
     }

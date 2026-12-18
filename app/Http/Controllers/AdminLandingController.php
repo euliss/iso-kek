@@ -23,7 +23,8 @@ class AdminLandingController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $lists = config('landing.lists');
+        $lists = $this->lists();
+        $items = LandingItem::allLists();
         $section = $request->query('bagian', 'teks');
         $section = in_array($section, ['teks', 'gambar'], true) || array_key_exists($section, $lists) ? $section : 'teks';
 
@@ -34,7 +35,8 @@ class AdminLandingController extends Controller
             'texts' => LandingText::resolved(),
             'changedKeys' => LandingText::query()->pluck('key')->all(),
             'lists' => $lists,
-            'items' => LandingItem::allLists(),
+            'items' => $items,
+            'speakerCounts' => $items['speakers']->countBy(fn (LandingItem $speaker) => $speaker->text('section'))->all(),
             'images' => config('landing.images'),
         ]);
     }
@@ -133,7 +135,14 @@ class AdminLandingController extends Controller
 
         $request->validateWithBag('item'.$item->id, $this->itemRules($item->list), [], $this->itemAttributeNames($item->list));
 
-        $item->content = $this->itemContent($request, $item->list);
+        $content = $this->itemContent($request, $item->list);
+
+        // Kode bagian narasumber tidak bisa diubah lewat form, jadi narasumber di bagian ini tetap terkait.
+        if (isset($item->content['code'])) {
+            $content['code'] = $item->content['code'];
+        }
+
+        $item->content = $content;
         $this->applyPhoto($request, $item);
         $item->save();
 
@@ -176,6 +185,19 @@ class AdminLandingController extends Controller
 
         return redirect()->route('admin.landing.edit', ['bagian' => $list])
             ->with('success', 'Daftar '.config("landing.lists.{$list}.label").' dikembalikan ke isi awal.');
+    }
+
+    /**
+     * Daftar halaman depan dari config, dengan pilihan "Tampil di bagian" narasumber dari daftar Bagian narasumber.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function lists(): array
+    {
+        $lists = config('landing.lists');
+        $lists['speakers']['fields']['section']['options'] = LandingItem::speakerSectionOptions();
+
+        return $lists;
     }
 
     /**
@@ -228,7 +250,7 @@ class AdminLandingController extends Controller
     {
         $rules = [];
 
-        foreach (config("landing.lists.{$list}.fields") as $field => $definition) {
+        foreach ($this->lists()[$list]['fields'] as $field => $definition) {
             $type = $definition['type'] ?? 'text';
             $max = 'max:'.($definition['max'] ?? 2000);
 

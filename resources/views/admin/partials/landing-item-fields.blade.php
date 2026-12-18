@@ -63,7 +63,7 @@
                 <img src="{{ $photo }}" alt="Foto {{ $item->text('name') }}" width="48" height="64" class="w-12 h-16 rounded-lg object-cover border border-slate-200 bg-slate-100">
             @endif
             <label class="block">
-                <span class="block font-semibold text-slate-600 mb-1">{{ $item?->photo_path ? 'Ganti foto' : 'Upload foto' }} (JPG/PNG/WebP, maks. 2 MB, potret 3:4)</span>
+                <span class="block font-semibold text-slate-600 mb-1">{{ $item?->photo_path ? 'Ganti foto' : 'Upload foto' }} (JPG/PNG/WebP, maks. 2 MB; foto orang potret 3:4, logo sebaiknya PNG latar transparan)</span>
                 <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="block text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-2 file:text-white">
             </label>
             @if($item?->photo_path)

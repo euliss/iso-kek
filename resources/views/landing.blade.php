@@ -237,22 +237,36 @@
         </div>
 
         @php
-          // Kelompok tampilan: opening (foto besar) → panel Sesi 1 → panel Sesi 2 → lainnya → closing (foto besar)
+          // Bagian narasumber diatur di CMS (Bagian narasumber): urutan, judul, dan gaya tampilan (featured/panel/logo).
+          // Narasumber yang bagiannya sudah dihapus tetap tampil di baris tanpa judul paling bawah.
           $sectionOf = fn ($speaker) => $speaker->text('section') ?: ($speaker->flag('featured') ? 'opening' : 'lainnya');
           $grouped = $speakers->groupBy($sectionOf);
-          $speakerBlocks = [
-            ['type' => 'featured', 'items' => $grouped->get('opening', collect())],
-            ['type' => 'panel', 'title' => 'session1_title', 'subtitle' => 'session1_subtitle', 'items' => $grouped->get('sesi1', collect())],
-            ['type' => 'panel', 'title' => 'session2_title', 'subtitle' => 'session2_subtitle', 'items' => $grouped->get('sesi2', collect())],
-            ['type' => 'panel', 'title' => null, 'subtitle' => null, 'items' => $grouped->get('lainnya', collect())],
-            ['type' => 'featured', 'items' => $grouped->get('closing', collect())],
-          ];
+          $speakerBlocks = $speakerGroups->map(fn ($group) => [
+            'type' => in_array($group->text('style'), ['featured', 'panel', 'logo'], true) ? $group->text('style') : 'panel',
+            'group' => $group,
+            'items' => $grouped->get($group->groupCode(), collect()),
+          ])->all();
+          $knownCodes = $speakerGroups->map(fn ($group) => $group->groupCode())->all();
+          $speakerBlocks[] = ['type' => 'panel', 'group' => null, 'items' => $speakers->reject(fn ($speaker) => in_array($sectionOf($speaker), $knownCodes, true))->values()];
           $personIcon = '<svg class="w-1/2 h-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M5 20c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>';
         @endphp
 
         <div class="space-y-12">
           @foreach($speakerBlocks as $block)
             @continue($block['items']->isEmpty())
+
+            @php
+              $group = $block['group'];
+            @endphp
+            <div>
+            @if($group && filled($group->text('title')))
+              <div class="mb-6 text-center">
+                <h3 class="font-display text-xl sm:text-2xl font-extrabold text-brand-navy" data-i18n="item_{{ $group->id }}_title">{{ $group->text('title') }}</h3>
+                @if(filled($group->text('subtitle')))
+                  <p class="mt-1 text-sm sm:text-base italic text-slate-600" data-i18n="item_{{ $group->id }}_subtitle">{{ $group->text('subtitle') }}</p>
+                @endif
+              </div>
+            @endif
 
             @if($block['type'] === 'featured')
               {{-- Opening & Closing Remarks: satu baris penuh, foto besar --}}
@@ -281,26 +295,27 @@
                 @endforeach
               </div>
             @else
-              {{-- Panel Investment Forum: judul sesi + tema, lalu pembicara dan moderator dalam satu baris --}}
+              {{-- Panel / logo: pembicara dan moderator (atau logo BUPP) berjajar di bawah judul bagian --}}
               <div>
-                @if($block['title'])
-                  <div class="mb-6 text-center">
-                    <h3 class="font-display text-xl sm:text-2xl font-extrabold text-brand-navy" data-i18n="{{ $block['title'] }}">{{ $t($block['title']) }}</h3>
-                    <p class="mt-1 text-sm sm:text-base italic text-slate-600" data-i18n="{{ $block['subtitle'] }}">{{ $t($block['subtitle']) }}</p>
-                  </div>
-                @endif
                 @php
                   /* Enam orang (5 pembicara + moderator) dibagi 3 + 3, selain itu maksimal 5 per baris. */
                   $isSixPeople = $block['items']->count() === 6;
+                  $isLogo = $block['type'] === 'logo';
                 @endphp
                 <div class="flex flex-wrap justify-center gap-y-10">
                   @foreach($block['items'] as $speaker)
                     @php
                       $isModerator = $speaker->text('badge') === 'Moderator';
                     @endphp
-                    <article @class(['w-1/2 sm:w-1/3 px-2 flex flex-col items-center text-center', 'lg:w-1/3 xl:w-1/6' => $isSixPeople, 'lg:w-1/5' => ! $isSixPeople])>
-                      {{-- Foto bulat di atas, lalu nama dan jabatan --}}
-                      @if($photo = $speaker->photoUrl())
+                    <article @class(['w-1/2 sm:w-1/3 px-2 flex flex-col items-center text-center', 'lg:w-1/4' => $isLogo, 'lg:w-1/3 xl:w-1/6' => ! $isLogo && $isSixPeople, 'lg:w-1/5' => ! $isLogo && ! $isSixPeople])>
+                      {{-- Foto bulat (atau logo utuh tanpa dipotong) di atas, lalu nama dan jabatan --}}
+                      @if($isLogo)
+                        @if($photo = $speaker->photoUrl())
+                          <img src="{{ $photo }}" alt="Logo {{ $speaker->text('name') }}" width="192" height="112" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-40 h-24 sm:w-48 sm:h-28 rounded-2xl object-contain bg-white border border-slate-200 p-4 shadow-sm">
+                        @else
+                          <div class="w-40 h-24 sm:w-48 sm:h-28 rounded-2xl bg-white border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400">Logo menyusul</div>
+                        @endif
+                      @elseif($photo = $speaker->photoUrl())
                         <img src="{{ $photo }}" alt="{{ $speaker->text('name') }}" width="144" height="144" loading="lazy" decoding="async" class="text-[0px] overflow-hidden w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover object-top bg-slate-100 ring-4 ring-white outline outline-2 outline-offset-2 outline-brand-kv/70 shadow-md">
                       @else
                         <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white text-slate-400 flex items-center justify-center ring-4 ring-white outline outline-2 outline-offset-2 outline-brand-kv/40" title="Foto menyusul">{!! $personIcon !!}</div>
@@ -321,6 +336,7 @@
                 </div>
               </div>
             @endif
+            </div>
           @endforeach
         </div>
       </div>

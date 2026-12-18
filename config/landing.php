@@ -110,15 +110,6 @@ return [
             'id' => 'Para menteri memaparkan arah kebijakan dan prospek investasi di sektor kesehatan, ekonomi kreatif, dan digital, serta arahan Presiden untuk pengembangan KEK, ditutup keynote Menteri Koordinator Bidang Perekonomian. Dua Discussion Panel mempertemukan pemerintah, ekonom, dan akademisi.',
             'en' => 'Ministers share policy directions and the investment outlook for health, the creative economy, and digital, together with the President\'s direction for SEZ development, followed by a keynote from the Coordinating Minister for Economic Affairs. Two Discussion Panels bring together government officials, economists, and academics.'],
 
-        'session1_title' => ['group' => 'speakers', 'label' => 'Sesi 1: judul panel',
-            'id' => 'Discussion Panel 1', 'en' => 'Discussion Panel 1'],
-        'session1_subtitle' => ['group' => 'speakers', 'label' => 'Sesi 1: tema panel',
-            'id' => 'Beyond Investment: Measuring Economic Impact and Shaping the Future of SEZs', 'en' => 'Beyond Investment: Measuring Economic Impact and Shaping the Future of SEZs'],
-        'session2_title' => ['group' => 'speakers', 'label' => 'Sesi 2: judul panel',
-            'id' => 'Discussion Panel 2', 'en' => 'Discussion Panel 2'],
-        'session2_subtitle' => ['group' => 'speakers', 'label' => 'Sesi 2: tema panel',
-            'id' => 'Strengthening Investment Certainty and Business Enabling Environment in SEZs', 'en' => 'Strengthening Investment Certainty and Business Enabling Environment in SEZs'],
-
         // Agenda
         'sec3_title' => ['group' => 'agenda', 'label' => 'Judul section',
             'id' => 'Agenda Senin, 21 Desember 2026.', 'en' => 'Agenda for Monday, 21 December 2026.'],
@@ -246,6 +237,7 @@ return [
                 'topic' => ['label' => 'Topik paparan', 'type' => 'textarea', 'max' => 300],
                 'description' => ['label' => 'Deskripsi singkat (opsional)', 'type' => 'textarea', 'max' => 600],
                 'photo_url' => ['label' => 'Link foto (opsional, kalau tidak upload)', 'type' => 'url', 'bilingual' => false, 'max' => 500],
+                // Pilihan bagian diambil dari daftar "Bagian narasumber" (speaker_groups); options di bawah hanya cadangan bila daftar itu kosong.
                 'section' => ['label' => 'Tampil di bagian', 'type' => 'select', 'bilingual' => false, 'required' => true,
                     'options' => [
                         'opening' => 'Pembuka & menteri (paling atas, foto besar)',
@@ -306,6 +298,33 @@ return [
                 ['section' => 'sesi2', 'badge' => ['id' => 'Moderator', 'en' => 'Moderator'], 'name' => 'Budi Santoso',
                     'role' => ['id' => 'Wakil Ketua II Tim Pelaksana Dewan Nasional KEK', 'en' => 'Deputy Chair II, Implementation Team of the National Council for SEZs'],
                     'topic' => ['id' => 'Policy Alignment and Investment Certainty', 'en' => 'Policy Alignment and Investment Certainty']],
+            ],
+        ],
+
+        'speaker_groups' => [
+            'label' => 'Bagian narasumber',
+            'singular' => 'bagian',
+            'photo' => false,
+            'title_field' => 'title',
+            'fields' => [
+                'title' => ['label' => 'Judul bagian (kosongkan untuk tanpa judul)', 'max' => 120],
+                'subtitle' => ['label' => 'Tema / keterangan di bawah judul', 'max' => 200],
+                'style' => ['label' => 'Gaya tampilan', 'type' => 'select', 'bilingual' => false, 'required' => true,
+                    'options' => [
+                        'panel' => 'Foto bulat berjajar (seperti Discussion Panel)',
+                        'logo' => 'Logo berjajar (mis. logo BUPP untuk Business Pitching)',
+                        'featured' => 'Foto besar, satu orang per baris (pembuka/penutup)',
+                    ]],
+            ],
+            // 'code' menjaga kaitan dengan isian "Tampil di bagian" narasumber yang sudah ada; bagian baru memakai g{id}.
+            'defaults' => [
+                ['code' => 'opening', 'style' => 'featured', 'title' => ['id' => '', 'en' => ''], 'subtitle' => ['id' => '', 'en' => '']],
+                ['code' => 'sesi1', 'style' => 'panel', 'title' => ['id' => 'Discussion Panel 1', 'en' => 'Discussion Panel 1'],
+                    'subtitle' => ['id' => 'Beyond Investment: Measuring Economic Impact and Shaping the Future of SEZs', 'en' => 'Beyond Investment: Measuring Economic Impact and Shaping the Future of SEZs']],
+                ['code' => 'sesi2', 'style' => 'panel', 'title' => ['id' => 'Discussion Panel 2', 'en' => 'Discussion Panel 2'],
+                    'subtitle' => ['id' => 'Strengthening Investment Certainty and Business Enabling Environment in SEZs', 'en' => 'Strengthening Investment Certainty and Business Enabling Environment in SEZs']],
+                ['code' => 'pitching', 'style' => 'logo', 'title' => ['id' => 'Business Pitching', 'en' => 'Business Pitching'], 'subtitle' => ['id' => '', 'en' => '']],
+                ['code' => 'closing', 'style' => 'featured', 'title' => ['id' => '', 'en' => ''], 'subtitle' => ['id' => '', 'en' => '']],
             ],
         ],
 

@@ -78,6 +78,34 @@ class LandingItem extends Model
     }
 
     /**
+     * Kode bagian narasumber (speaker_groups) yang dipakai isian "Tampil di bagian": kode bawaan, atau g{id} untuk bagian baru.
+     */
+    public function groupCode(): string
+    {
+        return (string) ($this->content['code'] ?? 'g'.$this->id);
+    }
+
+    /**
+     * Pilihan "Tampil di bagian" untuk narasumber, mengikuti daftar Bagian narasumber di CMS.
+     * Bila daftar itu kosong, memakai pilihan cadangan di config.
+     *
+     * @return array<string, string>
+     */
+    public static function speakerSectionOptions(): array
+    {
+        $styles = config('landing.lists.speaker_groups.fields.style.options');
+        $untitled = ['opening' => 'Pembuka (tanpa judul)', 'closing' => 'Penutup (tanpa judul)'];
+        $options = static::query()->ofList('speaker_groups')->get()->values()->mapWithKeys(function (LandingItem $group, int $index) use ($styles, $untitled) {
+            $style = $styles[$group->text('style')] ?? $group->text('style');
+            $title = filled($group->text('title')) ? $group->text('title') : ($untitled[$group->groupCode()] ?? 'Tanpa judul');
+
+            return [$group->groupCode() => ($index + 1).'. '.$title.' · '.trim((string) strtok($style, '('))];
+        })->all();
+
+        return $options !== [] ? $options : config('landing.lists.speakers.fields.section.options');
+    }
+
+    /**
      * Foto yang di-upload lewat CMS, atau link foto, atau null bila belum ada foto.
      */
     public function photoUrl(): ?string

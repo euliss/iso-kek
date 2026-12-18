@@ -37,6 +37,7 @@ class RegistrationController extends Controller
         return view('landing', [
             'texts' => $texts,
             'speakers' => $lists['speakers'],
+            'speakerGroups' => $lists['speaker_groups'],
             'agendaItems' => $lists['agenda'],
             'faqs' => $lists['faqs'],
             'translations' => $this->translations($texts, $lists),
