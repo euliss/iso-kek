@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\RestrictOperator;
 use App\Models\ActivityLog;
 use App\Models\Invitation;
 use App\Models\Registration;
+use App\Support\AttendanceSummary;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -156,31 +158,48 @@ class AdminCheckInController extends Controller
             return redirect()->route('admin.login');
         }
 
+        // Akun operator meja hanya mendapat data umum: kolom Email (data kontak) dibuang. Nomor HP memang tidak pernah ikut diekspor.
+        $limited = RestrictOperator::isOperator();
         $headers = ['No', 'Nama (yang datang)', 'Mewakili / Pendamping', 'Jabatan · Instansi', 'Kelompok', 'Kursi', 'Pendamping', 'Kode', 'Email', 'Keterangan', 'Jam Check-in', 'Paraf'];
+        $emailColumn = array_search('Email', $headers, true);
+
+        if ($limited) {
+            array_splice($headers, $emailColumn, 1);
+        }
+
+        $lastColumn = Coordinate::stringFromColumnIndex(count($headers));
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Check-in');
         $sheet->fromArray($headers, null, 'A1');
-        $sheet->getStyle('A1:L1')->applyFromArray([
+        $sheet->getStyle("A1:{$lastColumn}1")->applyFromArray([
             'font' => ['bold' => true, 'color' => ['argb' => 'FFFFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF16256F']],
         ]);
 
         foreach ($this->allRows()->values() as $index => $row) {
-            $sheet->fromArray([[
+            $values = [
                 $index + 1, $row['name'], $row['relation'], $row['detail'], $row['group'], $row['seat'],
                 $row['extra'] ?? ($row['companions'] ?: ''), $row['code'], $row['email'], $row['warning'],
                 $row['checkedInAt']?->format('Y-m-d H:i'), '',
-            ]], null, 'A'.($index + 2), true);
+            ];
+
+            if ($limited) {
+                array_splice($values, $emailColumn, 1);
+            }
+
+            $sheet->fromArray([$values], null, 'A'.($index + 2), true);
         }
 
         for ($column = 1; $column <= count($headers); $column++) {
             $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($column))->setAutoSize(true);
         }
         $sheet->freezePane('A2');
-        $sheet->setAutoFilter('A1:L1');
+        $sheet->setAutoFilter("A1:{$lastColumn}1");
 
-        $fileName = 'Checkin_Indonesia_SEZ_Business_Forum_2026_'.now()->format('Ymd_His').'.xlsx';
+        ActivityLog::record('export', $limited ? 'Unduh daftar peserta tanpa data kontak' : 'Unduh daftar peserta lengkap');
+
+        $fileName = ($limited ? 'Daftar_Peserta_ISO_2027_tanpa_kontak_' : 'Checkin_Indonesia_SEZ_Business_Forum_2026_').now()->format('Ymd_His').'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet): void {
             (new Xlsx($spreadsheet))->save('php://output');
@@ -198,6 +217,7 @@ class AdminCheckInController extends Controller
         }
 
         $generatedAt = now();
+        $limited = RestrictOperator::isOperator();
         $people = $this->allRows()->map(fn (array $row): array => [
             'key' => "{$row['kind']}-{$row['id']}",
             'name' => $row['name'],
@@ -208,7 +228,8 @@ class AdminCheckInController extends Controller
             'companions' => $row['companions'],
             'extra' => $row['extra'],
             'code' => $row['code'],
-            'email' => $row['email'],
+            // Operator meja hanya mendapat email yang disamarkan (bu***@example.com); pencarian per domain tetap jalan.
+            'email' => $limited ? AttendanceSummary::maskEmail($row['email']) : $row['email'],
             'warning' => $row['warning'],
             'checkedInAt' => $row['checkedInAt']?->format('H.i'),
         ])->values();

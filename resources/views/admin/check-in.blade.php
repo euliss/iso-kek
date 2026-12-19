@@ -133,9 +133,11 @@
                 <h2 id="checkinBackupHeading" class="text-sm font-extrabold text-slate-900">Cadangan bila internet bermasalah</h2>
                 <p class="mt-1 text-slate-600">Unduh keduanya sebelum acara mulai dan simpan di laptop meja registrasi.</p>
                 <div class="mt-3 grid gap-2">
-                    @unless(\App\Http\Middleware\RestrictOperator::isOperator())
+                    @if(\App\Http\Middleware\RestrictOperator::isOperator())
+                        <a href="{{ route('admin.checkin.export') }}" class="block text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Unduh daftar peserta (tanpa data kontak)</a>
+                    @else
                         <a href="{{ route('admin.checkin.export') }}" class="block text-center px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Export Excel (daftar cetak)</a>
-                    @endunless
+                    @endif
                     <a href="{{ route('admin.checkin.offline') }}" class="block text-center px-3 py-2 rounded-xl bg-[#16256F] hover:bg-[#0f1a52] text-white font-bold">Unduh versi offline (.html)</a>
                 </div>
                 @unless(\App\Http\Middleware\RestrictOperator::isOperator())

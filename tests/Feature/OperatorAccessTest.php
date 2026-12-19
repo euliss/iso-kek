@@ -8,6 +8,8 @@ use App\Models\Invitation;
 use App\Models\Operator;
 use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class OperatorAccessTest extends TestCase
@@ -132,7 +134,7 @@ class OperatorAccessTest extends TestCase
         $this->asOperator($operator)->get(route('admin.onsite.create'))->assertOk()
             ->assertSee('Buka/tutup pendaftaran online diatur oleh admin.');
 
-        foreach (['admin.dashboard', 'admin.overview', 'admin.invitations.index', 'admin.blasts.index', 'admin.landing.edit', 'admin.export.excel', 'admin.checkin.export', 'admin.operators.index'] as $route) {
+        foreach (['admin.dashboard', 'admin.overview', 'admin.invitations.index', 'admin.blasts.index', 'admin.landing.edit', 'admin.export.excel', 'admin.operators.index'] as $route) {
             $this->asOperator($operator)->get(route($route))
                 ->assertRedirect(route('admin.checkin.index'))
                 ->assertSessionHas('warning');
@@ -201,5 +203,62 @@ class OperatorAccessTest extends TestCase
             ->assertSessionHas('credentials', fn (array $credentials): bool => $credentials[0]['password'] === 'tamuvip2026');
 
         $this->assertNotNull(Operator::attempt('mejavip', 'tamuvip2026'));
+    }
+
+    /**
+     * @return list<list<mixed>>
+     */
+    private function sheetRows(TestResponse $response): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $response->streamedContent());
+
+        try {
+            return IOFactory::load($path)->getActiveSheet()->toArray();
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function test_operator_downloads_participant_list_without_contact_data(): void
+    {
+        $operator = $this->operator();
+        $this->registration();
+
+        $this->asOperator($operator)->get(route('admin.checkin.index'))->assertOk()
+            ->assertSee('Unduh daftar peserta (tanpa data kontak)')
+            ->assertDontSee('Export Excel (daftar cetak)');
+
+        $response = $this->asOperator($operator)->get(route('admin.checkin.export'))->assertOk();
+        $this->assertStringContainsString('tanpa_kontak', (string) $response->headers->get('content-disposition'));
+
+        $rows = $this->sheetRows($response);
+        $this->assertNotContains('Email', $rows[0]);
+        $this->assertSame('Tamu Contoh', $rows[1][1]);
+        $flat = implode(' ', array_map('strval', array_merge(...$rows)));
+        $this->assertStringNotContainsString('tamu@example.com', $flat);
+        $this->assertStringNotContainsString('81234567890', $flat);
+
+        $this->assertDatabaseHas('activity_logs', ['actor' => 'Meja 3', 'action' => 'export']);
+    }
+
+    public function test_admin_export_still_has_email_column(): void
+    {
+        $this->registration();
+
+        $rows = $this->sheetRows($this->asAdmin()->get(route('admin.checkin.export'))->assertOk());
+
+        $this->assertContains('Email', $rows[0]);
+        $this->assertStringContainsString('tamu@example.com', implode(' ', array_map('strval', $rows[1])));
+    }
+
+    public function test_operator_offline_file_masks_email(): void
+    {
+        $this->registration();
+
+        $this->asOperator($this->operator())->get(route('admin.checkin.offline'))->assertOk()
+            ->assertSee('Tamu Contoh')
+            ->assertSee('ta***@example.com')
+            ->assertDontSee('tamu@example.com');
     }
 }

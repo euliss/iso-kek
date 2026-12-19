@@ -21,6 +21,7 @@ class RestrictOperator
         'admin.live',
         'admin.checkin.index',
         'admin.checkin.attended',
+        'admin.checkin.export',
         'admin.checkin.offline',
         'admin.checkin.store',
         'admin.checkin.undo',

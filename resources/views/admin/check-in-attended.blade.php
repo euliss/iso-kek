@@ -8,9 +8,7 @@
             <a href="{{ route('admin.checkin.index') }}" class="text-xs font-bold text-[#16256F] underline">Kembali ke meja check-in</a>
             <h1 class="mt-2 text-lg font-extrabold text-slate-900">Daftar yang sudah hadir</h1>
         </div>
-        @unless(\App\Http\Middleware\RestrictOperator::isOperator())
-            <a href="{{ route('admin.checkin.export') }}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Export Excel</a>
-        @endunless
+        <a href="{{ route('admin.checkin.export') }}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">{{ \App\Http\Middleware\RestrictOperator::isOperator() ? 'Unduh daftar peserta (tanpa data kontak)' : 'Export Excel' }}</a>
     </div>
 
     {{-- Ringkasan: angka besar + jumlah hadir per kelompok, sekaligus filter --}}

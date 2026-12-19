@@ -20,6 +20,7 @@ class ActivityLog extends Model
         'onsite' => 'Daftar di tempat',
         'import' => 'Impor offline',
         'set_password' => 'Ganti sandi',
+        'export' => 'Unduh daftar peserta',
     ];
 
     /**
