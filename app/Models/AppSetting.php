@@ -24,6 +24,11 @@ class AppSetting extends Model
      */
     public const MONITOR_TOKEN = 'monitor_token';
 
+    /**
+     * Token link pantau log kerja operator (hanya lihat). Kosong = link mati.
+     */
+    public const OPERATOR_LOG_TOKEN = 'operator_log_token';
+
     protected $primaryKey = 'key';
 
     public $incrementing = false;
@@ -45,6 +50,13 @@ class AppSetting extends Model
     public static function monitorToken(): ?string
     {
         $token = self::value(self::MONITOR_TOKEN);
+
+        return filled($token) ? $token : null;
+    }
+
+    public static function operatorLogToken(): ?string
+    {
+        $token = self::value(self::OPERATOR_LOG_TOKEN);
 
         return filled($token) ? $token : null;
     }

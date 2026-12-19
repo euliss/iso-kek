@@ -47,6 +47,11 @@ class RestrictOperator
             return redirect()->route('admin.login')->with('error', 'Akun operator sudah dinonaktifkan. Hubungi admin.');
         }
 
+        // Nama akun bisa diganti admin saat operator sedang login: pakai nama terbaru untuk catatan berikutnya.
+        if (session('operator_name') !== $operator->name) {
+            session(['operator_name' => $operator->name]);
+        }
+
         if ($request->routeIs(...self::ALLOWED_ROUTES)) {
             return $next($request);
         }

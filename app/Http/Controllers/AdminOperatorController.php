@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\AppSetting;
 use App\Models\Invitation;
 use App\Models\Operator;
 use App\Models\Registration;
+use App\Support\OperatorStats;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /**
  * CMS > Akun Operator (khusus admin): akun petugas meja registrasi hari H dan catatan aktivitasnya.
@@ -22,24 +27,15 @@ class AdminOperatorController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $operators = Operator::query()->orderBy('id')->get();
-        $checkIns = Registration::query()->whereNotNull('checked_in_by')->selectRaw('checked_in_by, count(*) as total')->groupBy('checked_in_by')->pluck('total', 'checked_in_by')
-            ->mergeRecursive(Invitation::query()->whereNotNull('checked_in_by')->selectRaw('checked_in_by, count(*) as total')->groupBy('checked_in_by')->pluck('total', 'checked_in_by'))
-            ->map(fn ($total): int => is_array($total) ? array_sum($total) : (int) $total);
-
         $actor = (string) $request->query('pelaku', '');
-        $logs = ActivityLog::query()
-            ->when($actor !== '', fn ($query) => $query->where('actor', $actor))
-            ->latest('id')
-            ->limit(300)
-            ->get();
 
         return view('admin.operators', [
-            'operators' => $operators,
-            'checkIns' => $checkIns,
-            'logs' => $logs,
+            'operators' => Operator::query()->orderBy('id')->get(),
+            'checkIns' => OperatorStats::checkIns(),
+            'logs' => OperatorStats::logs($actor),
             'actor' => $actor,
-            'actors' => ActivityLog::query()->distinct()->orderBy('actor')->pluck('actor'),
+            'actors' => OperatorStats::actors(),
+            'logToken' => AppSetting::operatorLogToken(),
         ]);
     }
 
@@ -57,7 +53,7 @@ class AdminOperatorController extends Controller
 
         for ($number = 1; count($credentials) < $count && $number <= 100; $number++) {
             $username = "meja{$number}";
-            if (Operator::query()->where('username', $username)->exists()) {
+            if (Operator::query()->where('username', $username)->orWhere('name', "Meja {$number}")->exists()) {
                 continue;
             }
 
@@ -78,7 +74,7 @@ class AdminOperatorController extends Controller
         }
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:60'],
+            'name' => ['required', 'string', 'max:60', 'unique:operators,name', Rule::notIn(['Admin', 'Impor offline'])],
             'username' => ['required', 'string', 'max:30', 'regex:/^[a-z0-9._-]+$/', 'unique:operators,username'],
             'password' => ['nullable', 'string', 'min:8', 'max:100'],
         ], [], ['name' => 'Nama akun', 'username' => 'Nama pengguna', 'password' => 'Sandi']);
@@ -125,6 +121,73 @@ class AdminOperatorController extends Controller
 
         return redirect()->route('admin.operators.index')
             ->with('success', "Sandi {$operator->name} sudah diganti. Sandi lama tidak berlaku lagi.");
+    }
+
+    /**
+     * Ganti nama tampilan akun (mis. "Meja 3" → "Meja VIP 1"); nama pengguna untuk login tidak berubah.
+     * Catatan lama (check-in, daftar di tempat, log) ikut memakai nama baru supaya rekap per akun tetap utuh,
+     * dan penggantian nama itu sendiri dicatat di log.
+     */
+    public function rename(Request $request, Operator $operator): RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        $validated = $request->validateWithBag("name{$operator->id}", [
+            'display_name' => [
+                'required', 'string', 'max:60',
+                Rule::unique('operators', 'name')->ignore($operator->id),
+                Rule::notIn(['Admin', 'Impor offline']),
+            ],
+        ], ['display_name.unique' => 'Nama ini sudah dipakai akun lain.', 'display_name.not_in' => 'Nama ini dipakai sistem, pilih nama lain.'], ['display_name' => 'Nama akun']);
+
+        $oldName = $operator->name;
+        $newName = trim($validated['display_name']);
+
+        if ($newName === $oldName) {
+            return redirect()->route('admin.operators.index');
+        }
+
+        DB::transaction(function () use ($operator, $oldName, $newName): void {
+            $operator->update(['name' => $newName]);
+            Registration::query()->where('checked_in_by', $oldName)->update(['checked_in_by' => $newName]);
+            Registration::query()->where('registered_by', $oldName)->update(['registered_by' => $newName]);
+            Invitation::query()->where('checked_in_by', $oldName)->update(['checked_in_by' => $newName]);
+            ActivityLog::query()->where('actor', $oldName)->update(['actor' => $newName]);
+            ActivityLog::record('rename', "Nama akun {$operator->username} diganti dari \"{$oldName}\" menjadi \"{$newName}\"", $operator);
+        });
+
+        return redirect()->route('admin.operators.index')
+            ->with('success', "Nama akun diganti menjadi {$newName}. Nama pengguna login tetap {$operator->username}.");
+    }
+
+    /**
+     * Nyalakan/ganti link pantau log operator (hanya lihat). Link baru otomatis mematikan link lama.
+     */
+    public function storeLogLink(): RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        $hadLink = AppSetting::operatorLogToken() !== null;
+        AppSetting::put(AppSetting::OPERATOR_LOG_TOKEN, Str::random(40));
+
+        return redirect()->route('admin.operators.index')->with('success', $hadLink
+            ? 'Link pantau log operator yang baru sudah dibuat. Link lama tidak bisa dibuka lagi.'
+            : 'Link pantau log operator sudah aktif. Bagikan hanya ke orang yang berwenang.');
+    }
+
+    public function destroyLogLink(): RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        AppSetting::put(AppSetting::OPERATOR_LOG_TOKEN, null);
+
+        return redirect()->route('admin.operators.index')->with('success', 'Link pantau log operator dimatikan.');
     }
 
     public function toggle(Operator $operator): RedirectResponse

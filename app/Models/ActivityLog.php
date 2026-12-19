@@ -21,6 +21,7 @@ class ActivityLog extends Model
         'import' => 'Impor offline',
         'set_password' => 'Ganti sandi',
         'export' => 'Unduh daftar peserta',
+        'rename' => 'Ganti nama akun',
     ];
 
     /**

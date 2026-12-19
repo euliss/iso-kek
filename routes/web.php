@@ -13,6 +13,7 @@ use App\Http\Controllers\AdminOperatorController;
 use App\Http\Controllers\AdminOverviewController;
 use App\Http\Controllers\InvitationRsvpController;
 use App\Http\Controllers\MonitorController;
+use App\Http\Controllers\OperatorLogMonitorController;
 use App\Http\Controllers\PublicRegistrationController;
 use App\Http\Controllers\RegistrationController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [RegistrationController::class, 'index'])->name('landing');
 Route::get('/live', [RegistrationController::class, 'live'])->name('live');
 Route::get('/pantau/{token}', MonitorController::class)->middleware('throttle:60,1')->name('monitor');
+Route::get('/pantau-operator/{token}', OperatorLogMonitorController::class)->middleware('throttle:60,1')->name('monitor.operators');
 
 // Form publik: Investor, Media, Umum
 Route::get('/daftar/terima-kasih', [PublicRegistrationController::class, 'thanks'])->name('daftar.thanks');
@@ -72,6 +74,9 @@ Route::prefix(config('app.admin_path'))->name('admin.')->middleware('operator.re
     Route::post('/operator/{operator}/reset-sandi', [AdminOperatorController::class, 'resetPassword'])->name('operators.reset');
     Route::post('/operator/{operator}/sandi', [AdminOperatorController::class, 'setPassword'])->name('operators.password');
     Route::post('/operator/{operator}/status', [AdminOperatorController::class, 'toggle'])->name('operators.toggle');
+    Route::post('/operator/{operator}/nama', [AdminOperatorController::class, 'rename'])->name('operators.rename');
+    Route::post('/operator/link-pantau-log', [AdminOperatorController::class, 'storeLogLink'])->name('operators.loglink.store');
+    Route::delete('/operator/link-pantau-log', [AdminOperatorController::class, 'destroyLogLink'])->name('operators.loglink.destroy');
 
     Route::get('/blasting', [AdminBlastController::class, 'index'])->name('blasts.index');
     Route::post('/blasting/pratinjau', [AdminBlastController::class, 'preview'])->middleware('throttle:60,1')->name('blasts.preview');

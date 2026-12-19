@@ -67,6 +67,17 @@
                                 <td class="px-3 py-2.5 text-right tabular-nums font-bold">{{ $checkIns[$operator->name] ?? 0 }}</td>
                                 <td class="px-3 py-2.5">
                                     <div class="flex flex-wrap justify-end gap-2">
+                                        <details class="relative" @if($errors->{"name{$operator->id}"}->any()) open @endif>
+                                            <summary class="cursor-pointer list-none rounded-lg border border-slate-300 px-3 py-1.5 font-bold text-slate-700 hover:bg-slate-50">Ganti nama</summary>
+                                            <form method="POST" action="{{ route('admin.operators.rename', $operator) }}" class="absolute right-0 z-10 mt-1 w-64 space-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
+                                                @csrf
+                                                <label for="nm{{ $operator->id }}" class="block font-semibold text-slate-600">Nama baru <span class="font-normal text-slate-500">(login tetap <span class="font-mono" translate="no">{{ $operator->username }}</span>)</span></label>
+                                                <input id="nm{{ $operator->id }}" name="display_name" value="{{ $errors->{"name{$operator->id}"}->any() ? old('display_name') : $operator->name }}" maxlength="60" required autocomplete="off" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm">
+                                                @error('display_name', "name{$operator->id}")<p class="font-semibold text-rose-700">{{ $message }}</p>@enderror
+                                                <p class="text-slate-500">Check-in dan catatan lama akun ini ikut memakai nama baru.</p>
+                                                <button type="submit" class="w-full rounded-lg bg-[#16256F] px-3 py-2 font-bold text-white hover:bg-[#0E1A52]">Simpan nama</button>
+                                            </form>
+                                        </details>
                                         <details class="relative" @if($errors->{"password{$operator->id}"}->any()) open @endif>
                                             <summary class="cursor-pointer list-none rounded-lg border border-slate-300 px-3 py-1.5 font-bold text-slate-700 hover:bg-slate-50">Ubah sandi</summary>
                                             <form method="POST" action="{{ route('admin.operators.password', $operator) }}" class="absolute right-0 z-10 mt-1 w-64 space-y-2 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
@@ -113,6 +124,34 @@
             </div>
             <button type="submit" class="rounded-xl border border-slate-300 px-4 py-2 font-bold text-slate-700 hover:bg-slate-50">Tambah</button>
         </form>
+    </section>
+
+    <section aria-labelledby="logLinkHeading" class="rounded-2xl border border-slate-200 bg-white p-5 text-xs print:hidden">
+        <h2 id="logLinkHeading" class="text-sm font-extrabold text-slate-900">Link pantau kerja operator
+            <span class="ml-1 rounded-md px-2 py-0.5 font-bold {{ $logToken ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">{{ $logToken ? 'aktif' : 'mati' }}</span>
+        </h2>
+        <p class="mt-1 text-slate-500">Untuk koordinator yang perlu memantau rekap per meja dan catatan aktivitas tanpa login. Hanya bisa dilihat; nama pengguna dan sandi tidak tampil.</p>
+        @if($logToken)
+            <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                <label for="logLink" class="sr-only">Link pantau kerja operator</label>
+                <input id="logLink" type="text" readonly value="{{ route('monitor.operators', $logToken) }}" onclick="this.select()" class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-[11px] text-slate-700">
+                <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('logLink').value).then(() => { this.textContent = 'Tersalin ✓'; setTimeout(() => this.textContent = 'Salin link', 2000); })" class="rounded-xl bg-slate-900 px-4 py-2 font-bold text-white hover:bg-slate-700">Salin link</button>
+                <a href="{{ route('monitor.operators', $logToken) }}" target="_blank" rel="noopener" class="rounded-xl border border-slate-300 px-4 py-2 text-center font-bold text-slate-700 hover:bg-slate-50">Buka</a>
+            </div>
+        @endif
+        <div class="mt-3 flex flex-wrap gap-2">
+            <form method="POST" action="{{ route('admin.operators.loglink.store') }}" @if($logToken) onsubmit="return confirm('Buat link baru? Link lama yang sudah dibagikan tidak bisa dibuka lagi.')" @endif>
+                @csrf
+                <button type="submit" class="rounded-xl bg-blue-700 px-4 py-2 font-bold text-white hover:bg-blue-800">{{ $logToken ? 'Buat link baru' : 'Aktifkan link pantau' }}</button>
+            </form>
+            @if($logToken)
+                <form method="POST" action="{{ route('admin.operators.loglink.destroy') }}" onsubmit="return confirm('Matikan link pantau kerja operator?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="rounded-xl border border-rose-300 px-4 py-2 font-bold text-rose-700 hover:bg-rose-50">Matikan link</button>
+                </form>
+            @endif
+        </div>
     </section>
 
     <section aria-labelledby="logHeading" class="rounded-2xl border border-slate-200 bg-white p-5 text-xs print:hidden">
