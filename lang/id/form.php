@@ -60,6 +60,8 @@ return [
     'companion_pending_taken' => 'Sudah ada pendamping yang terdaftar lewat tombol ini atas nama :name (maksimal 1 orang). Hubungi panitia bila ingin mengganti.',
     'closed_title' => 'Pendaftaran online sudah ditutup',
     'closed_body' => 'Terima kasih atas minat Anda. Pendaftaran dan konfirmasi kehadiran secara online sudah ditutup. Bila Anda tetap ingin hadir, silakan mendaftar di meja registrasi di lokasi acara.',
+    'media_closed_title' => 'Pendaftaran media sudah ditutup',
+    'media_closed_body' => 'Terima kasih atas minat Anda. Kuota pendaftaran online untuk media sudah terpenuhi sehingga pendaftaran media saat ini ditutup. Untuk informasi lebih lanjut, silakan hubungi panitia.',
     'email_is_invitation' => 'Email ini sudah terdaftar sebagai tamu undangan. Untuk mengubah jawaban, gunakan link pada surat undangan atau hubungi panitia.',
     'session_expired' => 'Sesi formulir sudah berakhir karena terlalu lama dibiarkan terbuka. Isian Anda masih ada, silakan periksa lalu kirim ulang.',
     'lang_switch_confirm' => 'Ganti bahasa akan memuat ulang formulir dan isian yang sudah diketik akan hilang. Lanjutkan?',

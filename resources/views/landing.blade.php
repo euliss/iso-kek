@@ -454,10 +454,12 @@
               <h3 class="font-display font-extrabold text-xl text-brand-navy mb-2" data-i18n="cat_media_title">{{ $t('cat_media_title') }}</h3>
               <p class="text-xs text-slate-600 leading-relaxed mb-6" data-i18n="cat_media_desc">{{ $t('cat_media_desc') }}</p>
             </div>
-            @if($registrationOpen)
+            @if($mediaRegistrationOpen)
               <a href="{{ route('daftar.show', ['type' => 'media']) }}" data-lang-link class="w-full py-3.5 px-5 rounded-xl bg-brand-kv hover:bg-brand-kvdeep active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
                 <span data-i18n="btn_reg_media">{{ $t('btn_reg_media') }}</span>
               </a>
+            @elseif($registrationOpen)
+              <p class="w-full py-3.5 px-5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm text-center">Pendaftaran media ditutup · Media registration closed</p>
             @else
               <p class="w-full py-3.5 px-5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm text-center">Pendaftaran online ditutup · Online registration closed</p>
             @endif

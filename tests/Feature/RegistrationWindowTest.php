@@ -79,4 +79,48 @@ class RegistrationWindowTest extends TestCase
             ->assertSessionHasErrors(['registration_status', 'closes_at']);
         $this->assertSame(0, Invitation::count());
     }
+
+    public function test_admin_can_close_and_reopen_media_registration_only(): void
+    {
+        $this->asAdmin()->post(route('admin.onsite.window'), [
+            'registration_status' => 'open',
+            'media_registration_status' => 'closed',
+        ])
+            ->assertRedirect(route('admin.onsite.create'))
+            ->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'Khusus Media DITUTUP') || str_contains($message, 'khusus Media DITUTUP'));
+
+        $this->assertTrue(AppSetting::registrationIsOpen());
+        $this->assertFalse(AppSetting::mediaRegistrationIsOpen());
+
+        $this->get('/daftar/media')->assertForbidden()->assertSee('Pendaftaran media sudah ditutup');
+        $this->get('/daftar/media?lang=en')->assertForbidden()->assertSee('Media registration is closed');
+
+        $this->post('/daftar/media', [
+            'form_token' => Crypt::encryptString((string) now()->subSeconds(30)->timestamp),
+            'full_name' => 'Jurnalis Telat', 'job_title' => 'Reporter', 'media_name' => 'Media Contoh',
+            'media_type' => 'online', 'media_desk' => 'Ekonomi', 'country' => 'ID',
+            'email' => 'jurnalis@example.com', 'phone' => '+62 812 0000 0000', 'email_lang' => 'id', 'consent' => '1',
+        ])->assertForbidden();
+        $this->assertSame(0, Registration::count());
+
+        // Investor, Umum, dan Undangan tetap buka
+        $this->get('/daftar/investor')->assertOk();
+        $this->get('/daftar/umum')->assertOk();
+        $this->get('/und-vip')->assertOk();
+
+        // Di landing page hanya kartu Media yang tertutup
+        $this->get('/')
+            ->assertSee('Pendaftaran media ditutup')
+            ->assertSee(route('daftar.show', ['type' => 'investor']), false)
+            ->assertSee(route('daftar.show', ['type' => 'umum']), false)
+            ->assertDontSee(route('daftar.show', ['type' => 'media']), false);
+
+        // Buka kembali
+        $this->asAdmin()->post(route('admin.onsite.window'), [
+            'registration_status' => 'open',
+            'media_registration_status' => 'open',
+        ]);
+        $this->assertTrue(AppSetting::mediaRegistrationIsOpen());
+        $this->get('/daftar/media')->assertOk();
+    }
 }

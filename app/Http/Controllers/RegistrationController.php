@@ -43,6 +43,7 @@ class RegistrationController extends Controller
             'translations' => $this->translations($texts, $lists),
             'youtubeId' => LandingText::youtubeId($texts['sec4_video']['id']),
             'registrationOpen' => $registrationOpen,
+            'mediaRegistrationOpen' => AppSetting::mediaRegistrationIsOpen(),
             'liveVisible' => $liveVisible,
             'photosUrl' => $photosUrl,
             'primaryAction' => $primaryAction,

@@ -60,6 +60,8 @@ return [
     'companion_pending_taken' => 'An accompanying person is already registered through this button (:name; maximum 1 person). Please contact the committee to change it.',
     'closed_title' => 'Online registration is closed',
     'closed_body' => 'Thank you for your interest. Online registration and attendance confirmation are now closed. If you would still like to attend, please register at the registration desk at the venue.',
+    'media_closed_title' => 'Media registration is closed',
+    'media_closed_body' => 'Thank you for your interest. Online registration for media has reached capacity and is now closed. Please contact the committee for further inquiries.',
     'email_is_invitation' => 'This email is already registered as an invited guest. To change your answer, use the link in your invitation letter or contact the committee.',
     'session_expired' => 'The form session expired because the page was left open for too long. Your answers are still here; please check them and submit again.',
     'lang_switch_confirm' => 'Switching language reloads the form and clears what you have typed. Continue?',

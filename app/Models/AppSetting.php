@@ -17,6 +17,8 @@ class AppSetting extends Model
 {
     public const REGISTRATION_OPEN = 'registration_open';
 
+    public const REGISTRATION_MEDIA_OPEN = 'registration_media_open';
+
     public const REGISTRATION_CLOSES_AT = 'registration_closes_at';
 
     /**
@@ -91,6 +93,22 @@ class AppSetting extends Model
         $closesAt = self::registrationClosesAt();
 
         return self::registrationSwitchOpen() && ($closesAt === null || now()->lt($closesAt));
+    }
+
+    /**
+     * Saklar manual khusus pendaftaran media dari admin; bawaannya terbuka.
+     */
+    public static function mediaRegistrationSwitchOpen(): bool
+    {
+        return self::value(self::REGISTRATION_MEDIA_OPEN, '1') === '1';
+    }
+
+    /**
+     * Pendaftaran media terbuka bila pendaftaran online umum terbuka dan saklar media juga terbuka.
+     */
+    public static function mediaRegistrationIsOpen(): bool
+    {
+        return self::registrationIsOpen() && self::mediaRegistrationSwitchOpen();
     }
 
     /**

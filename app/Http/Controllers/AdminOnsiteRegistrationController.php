@@ -36,6 +36,8 @@ class AdminOnsiteRegistrationController extends Controller
             'registrationSwitchOpen' => AppSetting::registrationSwitchOpen(),
             'registrationClosesAt' => AppSetting::registrationClosesAt(),
             'registrationIsOpen' => AppSetting::registrationIsOpen(),
+            'mediaRegistrationSwitchOpen' => AppSetting::mediaRegistrationSwitchOpen(),
+            'mediaRegistrationIsOpen' => AppSetting::mediaRegistrationIsOpen(),
             'onsiteCount' => (clone $onsite)->count(),
             'recentOnsite' => (clone $onsite)->latest('id')->limit(15)->get(['id', 'reg_code', 'full_name', 'job_title', 'organization', 'checked_in_at']),
         ]);
@@ -118,10 +120,18 @@ class AdminOnsiteRegistrationController extends Controller
 
         $validated = $request->validate([
             'registration_status' => ['required', Rule::in(['open', 'closed'])],
+            'media_registration_status' => ['nullable', Rule::in(['open', 'closed'])],
             'closes_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
-        ], [], ['registration_status' => 'Status pendaftaran online', 'closes_at' => 'Tutup otomatis pada']);
+        ], [], [
+            'registration_status' => 'Status pendaftaran online',
+            'media_registration_status' => 'Status pendaftaran media',
+            'closes_at' => 'Tutup otomatis pada',
+        ]);
 
         AppSetting::put(AppSetting::REGISTRATION_OPEN, $validated['registration_status'] === 'open' ? '1' : '0');
+        if (isset($validated['media_registration_status'])) {
+            AppSetting::put(AppSetting::REGISTRATION_MEDIA_OPEN, $validated['media_registration_status'] === 'open' ? '1' : '0');
+        }
         AppSetting::put(AppSetting::REGISTRATION_CLOSES_AT, $validated['closes_at'] ?? null);
 
         $closesAt = AppSetting::registrationClosesAt();
@@ -131,6 +141,9 @@ class AdminOnsiteRegistrationController extends Controller
             $closesAt !== null => 'Pendaftaran online DIBUKA dan akan tertutup otomatis '.$closesAt->translatedFormat('l, j F Y \p\u\k\u\l H.i').' WIB.',
             default => 'Pendaftaran online DIBUKA tanpa jam tutup otomatis.',
         };
+        if (AppSetting::registrationIsOpen() && ! AppSetting::mediaRegistrationSwitchOpen()) {
+            $message .= ' Pendaftaran khusus Media DITUTUP.';
+        }
         Log::info('Registration window updated: '.$message);
 
         return redirect()->route('admin.onsite.create')->with('success', $message);

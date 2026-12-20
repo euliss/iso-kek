@@ -28,7 +28,7 @@ class PublicRegistrationController extends Controller
 
     public function show(Request $request, string $type): View|Response
     {
-        if ($closed = $this->registrationClosedResponse($request)) {
+        if ($closed = $this->registrationClosedResponse($request, $type)) {
             return $closed;
         }
 
@@ -54,7 +54,7 @@ class PublicRegistrationController extends Controller
 
     public function store(Request $request, string $type): RedirectResponse|Response
     {
-        if ($closed = $this->registrationClosedResponse($request)) {
+        if ($closed = $this->registrationClosedResponse($request, $type)) {
             return $closed;
         }
 

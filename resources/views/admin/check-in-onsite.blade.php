@@ -120,6 +120,18 @@
                         </label>
                     </div>
                 </fieldset>
+                <fieldset>
+                    <legend class="block font-bold text-slate-800 mb-1">Khusus pendaftaran media</legend>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 py-2 font-bold cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50 has-[:checked]:text-emerald-800">
+                            <input type="radio" name="media_registration_status" value="open" @checked($mediaRegistrationSwitchOpen)> Buka
+                        </label>
+                        <label class="flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 py-2 font-bold cursor-pointer has-[:checked]:border-rose-600 has-[:checked]:bg-rose-50 has-[:checked]:text-rose-800">
+                            <input type="radio" name="media_registration_status" value="closed" @checked(! $mediaRegistrationSwitchOpen)> Tutup
+                        </label>
+                    </div>
+                    <p class="mt-1 text-slate-500">Status media saat ini: <strong class="{{ $mediaRegistrationIsOpen ? 'text-emerald-700' : 'text-rose-700' }}">{{ $mediaRegistrationIsOpen ? 'DIBUKA' : 'DITUTUP' }}</strong>.</p>
+                </fieldset>
                 <div>
                     <label for="closes_at" class="block font-bold text-slate-800">Tutup otomatis pada <span class="font-normal text-slate-500">(opsional, WIB)</span></label>
                     <input id="closes_at" name="closes_at" type="datetime-local" value="{{ $registrationClosesAt?->format('Y-m-d\TH:i') }}" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
