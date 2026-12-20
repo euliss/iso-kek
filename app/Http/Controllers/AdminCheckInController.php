@@ -353,12 +353,13 @@ class AdminCheckInController extends Controller
                     ->orWhere('rep_name', 'like', $like)
                     ->orWhere('rep_email', 'like', $like)
                     ->orWhere('aide_name', 'like', $like)
-                    ->orWhere('phone', 'like', $like);
+                    ->orWhere('phone', 'like', $like)
+                    ->orWhere('legacy_code', 'like', $like);
             })
             ->with('companion')
             ->limit(self::RESULT_LIMIT)
             ->get()
-            ->map(fn (Invitation $invitation): array => $this->invitationRow($invitation));
+            ->map(fn (Invitation $invitation): array => $this->invitationRow($invitation, $search));
 
         return $registrations->concat($invitations)
             ->sortBy(fn (array $row): array => [$row['exact'] ? 0 : 1, $row['warning'] === null ? 0 : 1, mb_strtolower($row['name'])])
@@ -404,7 +405,7 @@ class AdminCheckInController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function invitationRow(Invitation $invitation): array
+    private function invitationRow(Invitation $invitation, string $search = ''): array
     {
         $isRepresented = $invitation->rsvp_status === 'diwakilkan';
         $tier = $isRepresented && $invitation->rep_tier ? $invitation->rep_tier : $invitation->tier;
@@ -422,7 +423,8 @@ class AdminCheckInController extends Controller
             'detail' => $isRepresented
                 ? trim("{$invitation->rep_job_title} · {$invitation->organization}", ' ·')
                 : trim("{$invitation->job_title} · {$invitation->organization}", ' ·'),
-            'code' => null,
+            // Tamu VIP pindahan dari peserta Umum masih memegang kode SEZ lama di emailnya.
+            'code' => $invitation->legacy_code,
             'email' => $isRepresented && $invitation->rep_email ? $invitation->rep_email : ($invitation->email ?: $invitation->aide_email),
             'group' => 'Undangan · '.$invitation->categoryLabel(),
             'seat' => $seat,
@@ -436,7 +438,7 @@ class AdminCheckInController extends Controller
                 $invitation->attendance_mode === 'daring' => 'Terdaftar sebagai peserta daring',
                 default => null,
             },
-            'exact' => false,
+            'exact' => $invitation->legacy_code !== null && strcasecmp($invitation->legacy_code, $search) === 0,
         ];
     }
 

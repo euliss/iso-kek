@@ -416,7 +416,7 @@
                 </div>
 
                 <p class="text-[11px] text-slate-600 leading-relaxed">
-                    Data peserta akan dipindahkan dari daftar <strong>Peserta</strong> ke tab <strong>Tamu Undangan</strong> tanpa mengirim email otomatis. Kode registrasi lama, catatan, dan riwayat check-in tetap tersimpan.
+                    Data peserta akan dipindahkan dari daftar <strong>Peserta</strong> ke tab <strong>Tamu Undangan</strong> tanpa mengirim email otomatis. Riwayat check-in ikut pindah. Kode SEZ lama tetap bisa dipakai untuk mencari tamu di layar check-in, tetapi tidak tampil di daftar Peserta lagi. Perpindahan ini belum bisa dibatalkan, jadi pastikan datanya benar.
                 </p>
 
                 <div class="flex items-center justify-end gap-2 pt-1">

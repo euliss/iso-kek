@@ -264,6 +264,8 @@ class AdminController extends Controller
             }
 
             $invitation = Invitation::create([
+                // Kode SEZ lama tetap bisa dicari di layar check-in dan file offline.
+                'legacy_code' => $oldCode,
                 'category' => $validated['category'],
                 'tier' => 'vip',
                 'entry_link' => 'vip',

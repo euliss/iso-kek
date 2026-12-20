@@ -132,6 +132,9 @@
                     </div>
                     <div class="text-sm font-bold text-slate-900 break-words">{{ $item->full_name }}</div>
                     <div class="text-slate-600">{{ $item->job_title }} · {{ $item->organization }}</div>
+                    @if($item->legacy_code)
+                        <div class="text-[11px] text-slate-500">Pindahan dari peserta Umum · kode lama <span class="font-mono text-blue-800" translate="no">{{ $item->legacy_code }}</span></div>
+                    @endif
                     @if($item->email)<div class="text-[11px] text-slate-500">{{ $item->email }} · {{ $item->phone }}</div>@endif
                     @if($item->aide_name)<div class="text-[11px] text-slate-500">Ajudan: {{ $item->aide_name }} · {{ $item->aide_phone }} · {{ $item->aide_email }}</div>@endif
                     <div class="text-[11px] text-slate-400">Dikirim {{ $item->responded_at?->format('d M H:i') }}@if($item->decided_at) · diputuskan {{ $item->decided_at->format('d M H:i') }}@endif</div>

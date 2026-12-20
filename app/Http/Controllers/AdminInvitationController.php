@@ -207,7 +207,8 @@ class AdminInvitationController extends Controller
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('aide_name', 'like', "%{$search}%")
                     ->orWhere('aide_email', 'like', "%{$search}%")
-                    ->orWhere('rep_name', 'like', "%{$search}%");
+                    ->orWhere('rep_name', 'like', "%{$search}%")
+                    ->orWhere('legacy_code', 'like', "%{$search}%");
             });
         }
 
