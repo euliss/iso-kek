@@ -22,6 +22,7 @@ class ActivityLog extends Model
         'set_password' => 'Ganti sandi',
         'export' => 'Unduh daftar peserta',
         'rename' => 'Ganti nama akun',
+        'move_vip' => 'Pindah ke VIP',
     ];
 
     /**

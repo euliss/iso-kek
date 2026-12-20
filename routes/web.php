@@ -47,6 +47,7 @@ Route::prefix(config('app.admin_path'))->name('admin.')->middleware('operator.re
     Route::get('/pembaruan', AdminLiveUpdateController::class)->middleware('throttle:120,1')->name('live');
     Route::post('/registrations/keputusan', [AdminController::class, 'decide'])->name('registrations.decide');
     Route::post('/registrations/{id}/check-in', [AdminController::class, 'toggleCheckIn'])->name('registrations.checkin');
+    Route::post('/registrations/{registration}/pindah-vip', [AdminController::class, 'moveToVip'])->name('registrations.move_vip');
     Route::delete('/registrations/{id}', [AdminController::class, 'destroy'])->name('registrations.destroy');
     Route::get('/export-excel', [AdminController::class, 'exportExcel'])->name('export.excel');
     Route::post('/link-pantau', [AdminMonitorLinkController::class, 'store'])->name('monitor.link.store');

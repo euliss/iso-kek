@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\RegistrationApproved;
 use App\Models\ActivityLog;
+use App\Models\Invitation;
 use App\Models\Operator;
 use App\Models\Registration;
 use Illuminate\Http\RedirectResponse;
@@ -218,6 +219,94 @@ class AdminController extends Controller
                 ? "{$registration->full_name} berhasil check-in on-site."
                 : "Check-in {$registration->full_name} dibatalkan.",
         ]);
+    }
+
+    /**
+     * Pindahkan peserta kategori Umum dari tabel registrations ke tabel invitations dengan tingkat kursi terkunci VIP.
+     * Tidak mengirim email otomatis; kode lama dan riwayat check-in tetap dipertahankan.
+     */
+    public function moveToVip(Request $request, Registration $registration): RedirectResponse
+    {
+        if (! session('admin_authenticated')) {
+            return redirect()->route('admin.login');
+        }
+
+        if ($registration->type !== 'umum') {
+            return back()->withErrors(['move_vip' => 'Hanya peserta kategori Umum yang dapat dipindahkan ke VIP.']);
+        }
+
+        if ($registration->companion_of_invitation_id !== null) {
+            return back()->withErrors(['move_vip' => "Peserta {$registration->full_name} tercatat sebagai pendamping VIP sehingga tidak dapat dipindahkan."]);
+        }
+
+        $categories = config('forum.invitation_categories');
+        $validated = $request->validate([
+            'category' => ['required', Rule::in(array_keys($categories))],
+        ], [], ['category' => 'Kategori undangan']);
+
+        $email = strtolower(trim((string) $registration->email));
+        if ($email !== '' && Invitation::query()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
+            return back()->withErrors(['move_vip' => "Email {$registration->email} sudah terdaftar di daftar Tamu Undangan."]);
+        }
+
+        $oldCode = $registration->reg_code;
+        $notes = array_filter([
+            "Dipindahkan dari peserta Umum ({$oldCode}) oleh ".ActivityLog::actor().' pada '.now()->format('d/m/Y H:i').'.',
+            $registration->isOnsite() ? 'Sumber awal: daftar di tempat.' : null,
+            $registration->admin_notes ? 'Catatan sebelumnya: '.$registration->admin_notes : null,
+        ]);
+
+        $invitation = DB::transaction(function () use ($registration, $validated, $notes, $oldCode): Invitation {
+            $locked = Registration::query()->whereKey($registration->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->type !== 'umum' || $locked->companion_of_invitation_id !== null) {
+                abort(422, 'Data peserta berubah dan tidak dapat dipindahkan ke VIP.');
+            }
+
+            $invitation = Invitation::create([
+                'category' => $validated['category'],
+                'tier' => 'vip',
+                'entry_link' => 'vip',
+                'full_name' => $locked->full_name,
+                'job_title' => $locked->job_title,
+                'organization' => $locked->organization,
+                'email' => $locked->email,
+                'phone' => $locked->phone,
+                'email_lang' => $locked->emailLang(),
+                'institution_type' => $locked->category_type,
+                'rsvp_status' => 'hadir',
+                'attendance_mode' => $locked->attendance_type === 'daring' ? 'daring' : 'luring',
+                'approval_status' => $locked->status === 'approved' ? 'disetujui' : 'menunggu',
+                'decided_at' => $locked->decided_at,
+                'checked_in_at' => $locked->checked_in_at,
+                'checked_in_by' => $locked->checked_in_by,
+                'consented_at' => $locked->consented_at,
+                'agrees_future_contact' => (bool) $locked->agrees_future_contact,
+                'responded_at' => $locked->created_at ?? now(),
+                'committee_notes' => implode("\n", $notes),
+            ]);
+
+            $locked->delete();
+
+            ActivityLog::record(
+                'move_vip',
+                "Pindah {$invitation->full_name} ({$oldCode}) dari Umum ke VIP ({$invitation->categoryLabel()})",
+                $invitation,
+            );
+
+            return $invitation;
+        });
+
+        Log::info("Registration {$oldCode} moved to VIP invitation {$invitation->id} ({$invitation->category}/vip).");
+
+        return back()
+            ->with('success', "{$invitation->full_name} ({$oldCode}) berhasil dipindahkan ke Tamu Undangan VIP ({$invitation->categoryLabel()}). Tidak ada email yang dikirim.")
+            ->with('move_vip_success', [
+                'name' => $invitation->full_name,
+                'old_code' => $oldCode,
+                'category' => $invitation->categoryLabel(),
+                'url' => route('admin.invitations.index', ['search' => $invitation->full_name])."#tamu-{$invitation->id}",
+            ]);
     }
 
     /**

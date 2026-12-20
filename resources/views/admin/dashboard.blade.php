@@ -302,9 +302,29 @@
                                     </button>
                                 </td>
                                 <td class="py-3 px-4 text-right whitespace-nowrap">
-                                    <button onclick="deleteParticipant({{ $item->id }}, '{{ $item->reg_code }}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors" title="Hapus">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                    </button>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        @if($item->type === 'umum' && $item->companion_of_invitation_id === null)
+                                            <button type="button"
+                                                class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-bold transition-colors cursor-pointer"
+                                                data-move-vip
+                                                data-id="{{ $item->id }}"
+                                                data-url="{{ route('admin.registrations.move_vip', $item) }}"
+                                                data-name="{{ $item->full_name }}"
+                                                data-code="{{ $item->reg_code }}"
+                                                data-org="{{ $item->organization }}"
+                                                title="Pindahkan peserta Umum ini ke daftar Tamu Undangan VIP">
+                                                Pindahkan ke VIP
+                                            </button>
+                                        @elseif($item->type === 'umum' && $item->companion_of_invitation_id !== null)
+                                            <span class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 text-[10px] font-semibold cursor-not-allowed"
+                                                title="Peserta ini tercatat sebagai pendamping VIP sehingga tidak dapat dipindahkan">
+                                                Pendamping VIP
+                                            </span>
+                                        @endif
+                                        <button onclick="deleteParticipant({{ $item->id }}, '{{ $item->reg_code }}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors" title="Hapus">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -348,6 +368,98 @@
         @csrf
         <input type="hidden" name="decision" id="bulkDecision">
     </form>
+
+    <!-- Modal Pindahkan Peserta Umum ke Tamu Undangan VIP -->
+    @php
+        $vipCategories = config('forum.invitation_links.vip.categories', []);
+        $allInvitationCategories = config('forum.invitation_categories', []);
+    @endphp
+    <div id="moveVipModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="moveVipTitle">
+        <div class="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h2 id="moveVipTitle" class="text-sm font-extrabold text-slate-900">Pindahkan ke Tamu Undangan VIP</h2>
+                <button type="button" onclick="closeMoveVipModal()" aria-label="Tutup" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="moveVipForm" method="POST" action="" class="p-5 space-y-4 text-xs">
+                @csrf
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-0.5">
+                    <div class="font-bold text-slate-900 text-sm" id="moveVipName"></div>
+                    <div class="text-slate-600" id="moveVipOrg"></div>
+                    <div class="font-mono text-[11px] text-blue-800" id="moveVipCode"></div>
+                </div>
+
+                <label class="block">
+                    <span class="block font-bold text-slate-700 mb-1">Kategori Undangan</span>
+                    <select name="category" id="moveVipCategory" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <optgroup label="Kategori VIP / VVIP (/und-vip)">
+                            @foreach($vipCategories as $catKey)
+                                @if(isset($allInvitationCategories[$catKey]))
+                                    <option value="{{ $catKey }}" @selected($catKey === 'pejabat_pemerintahan')>{{ $allInvitationCategories[$catKey]['label'][0] }}</option>
+                                @endif
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="Kategori Undangan Lain">
+                            @foreach($allInvitationCategories as $catKey => $catDef)
+                                @if(! in_array($catKey, $vipCategories, true))
+                                    <option value="{{ $catKey }}">{{ $catDef['label'][0] }}</option>
+                                @endif
+                            @endforeach
+                        </optgroup>
+                    </select>
+                </label>
+
+                <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 flex items-center justify-between">
+                    <span class="font-semibold text-amber-900">Tingkat Kursi</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-900 font-extrabold text-[11px]">VIP (terkunci)</span>
+                </div>
+
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                    Data peserta akan dipindahkan dari daftar <strong>Peserta</strong> ke tab <strong>Tamu Undangan</strong> tanpa mengirim email otomatis. Kode registrasi lama, catatan, dan riwayat check-in tetap tersimpan.
+                </p>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeMoveVipModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold cursor-pointer">
+                        Ya, Pindahkan ke VIP
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if(session('move_vip_success'))
+        @php $movedVip = session('move_vip_success'); @endphp
+        <!-- Pop-up Sukses Pindah ke VIP -->
+        <div id="moveVipSuccessModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[1px]" role="alertdialog" aria-modal="true" aria-labelledby="moveVipSuccessTitle">
+            <div class="w-full max-w-sm rounded-2xl bg-white shadow-2xl border border-slate-200 p-6 text-center space-y-4">
+                <div class="mx-auto w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <div class="space-y-1">
+                    <h2 id="moveVipSuccessTitle" class="text-base font-extrabold text-slate-900">Berhasil Dipindahkan ke VIP</h2>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <strong class="text-slate-900">{{ $movedVip['name'] }}</strong>
+                        (<span class="font-mono text-blue-800">{{ $movedVip['old_code'] }}</span>)
+                        sekarang berada di daftar <strong>Tamu Undangan VIP</strong> dengan kategori
+                        <strong>{{ $movedVip['category'] }}</strong>.
+                    </p>
+                    <p class="text-[11px] text-slate-500">Tidak ada email otomatis yang dikirim.</p>
+                </div>
+                <div class="flex items-center justify-center gap-2 pt-1 text-xs">
+                    <button type="button" onclick="closeMoveVipSuccessModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                        Tutup
+                    </button>
+                    <a href="{{ $movedVip['url'] }}" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                        Lihat di Tamu Undangan
+                    </a>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <!-- AJAX Scripts -->
     <script>
@@ -507,6 +619,64 @@
             window.location.href = @json(route('admin.blasts.index')) + '?ids=' + ids.join(',');
         }
 
+
+        // ===== Pindahkan peserta Umum ke Tamu Undangan VIP =====
+        let moveVipTargetId = null;
+
+        function openMoveVipModal(btn) {
+            moveVipTargetId = btn.dataset.id;
+            document.getElementById('moveVipForm').action = btn.dataset.url;
+            document.getElementById('moveVipName').textContent = btn.dataset.name || '';
+            document.getElementById('moveVipOrg').textContent = btn.dataset.org || '';
+            document.getElementById('moveVipCode').textContent = btn.dataset.code || '';
+            document.getElementById('moveVipCategory').value = 'pejabat_pemerintahan';
+            document.getElementById('moveVipModal').classList.remove('hidden');
+            document.getElementById('moveVipCategory').focus();
+        }
+
+        function closeMoveVipModal() {
+            document.getElementById('moveVipModal').classList.add('hidden');
+            moveVipTargetId = null;
+        }
+
+        function closeMoveVipSuccessModal() {
+            const modal = document.getElementById('moveVipSuccessModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        document.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-move-vip]');
+            if (btn) {
+                openMoveVipModal(btn);
+                return;
+            }
+            const modal = document.getElementById('moveVipModal');
+            if (event.target === modal) {
+                closeMoveVipModal();
+            }
+            const successModal = document.getElementById('moveVipSuccessModal');
+            if (successModal && event.target === successModal) {
+                closeMoveVipSuccessModal();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                if (!document.getElementById('moveVipModal').classList.contains('hidden')) {
+                    closeMoveVipModal();
+                }
+                closeMoveVipSuccessModal();
+            }
+        });
+
+        document.getElementById('moveVipForm').addEventListener('submit', () => {
+            if (moveVipTargetId && blastSelection[moveVipTargetId]) {
+                delete blastSelection[moveVipTargetId];
+                saveSelection();
+            }
+        });
 
         renderSelection();
         document.addEventListener('admin:live-updated', renderSelection);
